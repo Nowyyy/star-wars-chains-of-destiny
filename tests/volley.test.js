@@ -1,7 +1,8 @@
-const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const assert=require('node:assert/strict'),vm=require('node:vm');
+const {loadScripts}=require('./helpers');
 const ctx={document:{querySelector:()=>null},window:{addEventListener(){}},performance:{now:()=>0},TeamManagement:require('../dist/team-management'),CombatProgression:require('../dist/progression'),CombatCore:require('../dist/combat-core')};
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync('dist/combat-test.js','utf8'),ctx);
+loadScripts('combat',ctx);
 const cfg=require('../dist/combat-config.json');cfg.momentum.initial=2;
 for(const hit of [true,false]){
  ctx.cfg=cfg;

@@ -1,5 +1,6 @@
 'use strict';
-const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const assert=require('node:assert/strict'),vm=require('node:vm');
+const {loadScripts}=require('./helpers');
 const CombatCore=require('../dist/combat-core.js'),CombatProgression=require('../dist/progression.js'),TeamManagement=require('../dist/team-management.js'),base={...require('../dist/combat-config.json'),atb:null};
 function element(tag='div'){
  return {tagName:tag.toUpperCase(),children:[],style:{},hidden:false,disabled:false,textContent:'',className:'',attributes:{},
@@ -17,7 +18,7 @@ async function main(){
   btn:(label,fn)=>{const b=element('button');b.textContent=label;b.onclick=fn;return b},stop:()=>{},title:(a,b)=>{tag.textContent=a;head.textContent=b},
   init:type=>{context.scene=type;main.className=type;panel.replaceChildren();turn.replaceChildren()}
  };
- vm.createContext(context);vm.runInContext(fs.readFileSync(require.resolve('../dist/combat-test.js'),'utf8'),context);
+ vm.createContext(context);loadScripts('combat',context);
  const defaultRoster=vm.runInContext("buildRoster(JSON.parse(JSON.stringify(cfg)),{players:2,enemies:1,layout:'auto'})",(context.cfg=config,context));assert.equal(defaultRoster.find(u=>u.id==='medic').name,'Aurek');
  const oldRandom=Math.random;Math.random=()=>.01;
  try{
