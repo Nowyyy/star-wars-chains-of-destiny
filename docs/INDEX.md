@@ -22,6 +22,7 @@ Commencer par [STATUS](STATUS.md) en reprise. Ouvrir seulement les documents uti
 | Combat ATB, simulation, armes, objets | [gameplay/COMBAT](gameplay/COMBAT.md) |
 | Déplacements, inventaire, objectifs | [gameplay/EXPLORATION](gameplay/EXPLORATION.md) |
 | Scénario, prologue, choix, personnages | [story/PROLOGUE](story/PROLOGUE.md) |
+| Archive de conception du 31/12/2026 (historique, spoilers ; non probante pour l’implémentation) | [story/archives/PROLOGUE](story/archives/PROLOGUE.md) |
 | Dialogues et édition textuelle | [story/DIALOGUES](story/DIALOGUES.md) |
 | Zones et données | [world/GEBOTH](world/GEBOTH.md) |
 | Architecture et arborescence source | [technical/ARCHITECTURE](technical/ARCHITECTURE.md) |
