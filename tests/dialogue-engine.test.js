@@ -9,6 +9,7 @@ async function main(){
  let pages=paginate(long,t=>t.length<=27);assert(pages.length>2);assert.equal(pages.join(' '),long);assert(pages.every(p=>p.length<=27));
  assert.deepEqual(paginate('Bonjour.',t=>t.length<=30),['Bonjour.']);
  assert.throws(()=>validate({'quai.ko':[{personnage:'X',texte:42}]}));
+ assert.deepEqual(paginate('va ici\u00a0!',x=>x.length<=5),['va','ici\u00a0!'],'espace insécable conservée');
  let calls=0;const good={'quai.test':[{personnage:'Mara',texte:'Salut {nom}'},{personnage:'Toi',texte:{garcon:'Prêt',fille:'Prête'}}]};
  let catalog=new DialogueCatalog([{prefix:'quai',path:'x.json'}],async()=>{calls++;return {ok:true,json:async()=>good}});
  assert.equal((await catalog.get('quai.test')).length,2);await catalog.get('quai.test');assert.equal(calls,1);

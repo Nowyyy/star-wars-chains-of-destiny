@@ -7,7 +7,8 @@
   return String(selected??'').replace(/\{([\wÀ-ÿ]+)\}/g,(all,key)=>context[key]==null?all:String(context[key]));
  }
  function paginate(text,fits){
-  const tokens=String(text).match(/\S+|\n/g)||[];let pages=[],current='';
+  // Les espaces insécables restent dans le mot : « ici ! » ne se coupe pas.
+  const tokens=String(text).match(/[^ \t\r\n]+|\n/g)||[];let pages=[],current='';
   for(const token of tokens){const candidate=token==='\n'?current+'\n':current+(current&&!current.endsWith('\n')?' ':'')+token;
    if(fits(candidate)){current=candidate;continue}
    if(current.trim())pages.push(current.trim());current=token==='\n'?'':token;

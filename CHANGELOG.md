@@ -1,5 +1,6 @@
 # Journal des modifications
 
+- Dialogues : la ponctuation précédée d’une espace insécable ne passe plus seule à la ligne.
 - Spatioport : CT-4092 posté près de l’ouverture du garde-corps ; il interpelle le joueur qui s’approche de la piste.
 - Spatioport : nouveau décor avec piste d’atterrissage inaccessible, limites de marche recalculées, caméra arrêtée aux bords de l’image, garde-corps devant le joueur. Anciens lampadaires, caisse et terminal superposés retirés.
 - Code réorganisé sans changement de comportement : `game.js` et `combat-test.js` découpés dans `exploration/`, `interface/` et `combat/`, styles généraux dans `base.css`, dessin du combat séparé en poses, effets et rendu.
