@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict');
+const {makeBattle}=require('../dist/combat-core');
+const cfg=structuredClone(require('../dist/combat-config.json'));
+cfg.atb=null;cfg.units.forEach(u=>u.maxHp=500);
+const b=makeBattle(cfg,{random:()=>0});
+const state=()=>b.snapshot();
+const unit=id=>state().units.find(u=>u.id===id);
+const act=(id,key,target)=>{assert(b.queue(id,key,target));let impact=b.impact();assert(impact);assert.equal(b.impact(),null);assert(b.complete());return impact};
+assert.equal(unit('hero').momentum,0);
+assert(!b.available('hero').includes('burst'));
+assert(b.available('hero',{includeUnaffordable:true}).includes('burst'));
+assert.equal(b.queue('hero','burst','droid'),null);
+act('hero','shoot','droid');assert.equal(unit('hero').momentum,1);assert.equal(unit('droid').momentum,1);
+act('droid','shoot','hero');assert.equal(unit('hero').momentum,2);assert.equal(unit('droid').momentum,2);
+assert(b.available('hero').includes('burst'));
+assert(b.queue('hero','burst','droid'));assert.equal(unit('hero').momentum,0);b.impact();b.complete();assert.equal(unit('hero').momentum,0);assert.equal(unit('droid').momentum,2);
+act('droid','shoot','hero');assert.equal(unit('droid').momentum,2);assert.equal(unit('hero').momentum,1);
+assert.equal(makeBattle(cfg,{random:()=>0}).snapshot().units[0].momentum,0);
+console.log('OK élan, coûts, dégâts, plafond et nouveau combat');
+
+const advanced=structuredClone(cfg);advanced.units[0].momentumMax=3;
+const extra=makeBattle(advanced,{random:()=>0});
+assert.equal(extra.snapshot().units[0].momentumMax,3);
+const m=makeBattle(cfg,{random:()=>0});
+function play(id,key,target){assert(m.queue(id,key,target));m.impact();m.complete()}
+play('hero','shoot','droid');play('droid','shoot','hero');play('hero','shoot','droid');
+assert(m.available('droid').includes('burst'));
+assert(m.queue('droid','burst','hero'));assert.equal(m.snapshot().units.find(u=>u.id==='droid').momentum,0);
+const hit=m.impact();assert.equal(hit.damage,28);m.complete();
+console.log('OK pastilles ennemies, rafale et progression individuelle');

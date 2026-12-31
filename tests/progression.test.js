@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {createStore,KEY}=require('../dist/progression.js');
+let data=null;const storage={getItem:k=>k===KEY?data:null,setItem:(k,v)=>{assert.equal(k,KEY);data=v}};
+const store=createStore(storage),units=[{id:'hero',name:'Toi',side:'player',hp:0},{id:'medic',name:'Aurek',side:'player',hp:20},{id:'droid',side:'enemy',hp:0}];
+assert.deepEqual(store.award(units,'defeat'),[]);assert.deepEqual(store.award(units,'escaped'),[]);assert.equal(data,null);
+const first=store.award(units,'victory');assert.equal(first.length,2);assert.equal(first[0].gain,50);assert.equal(store.get('hero').xp,50);assert.equal(store.get('medic').xp,50);
+const again=createStore(storage);const second=again.award(units,'victory');assert.equal(second[0].after.level,2);assert.equal(second[0].after.xp,0);assert.equal(second[1].after.level,2);assert.equal(createStore(storage).get('hero').level,2);
+const many=[...units,...Array.from({length:10},(_,i)=>({id:'extra'+i,side:'enemy',hp:0}))];assert(again.award(many,'victory')[0].after.level>2);
+assert.equal(createStore({getItem(){throw Error()},setItem(){throw Error()}}).award(units,'victory')[0].after.xp,50);
+console.log('OK XP, niveaux, K.O., défaites, fuite et stockage de simulation');
