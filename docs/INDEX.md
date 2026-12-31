@@ -1,0 +1,43 @@
+# Index documentaire
+
+Commencer par [STATUS](STATUS.md) en reprise. Ouvrir seulement les documents utiles ; les informations détaillées ne sont pas répétées dans les résumés.
+
+## Pilotage
+
+| Document | Quand le lire |
+|---|---|
+| [PROJECT](PROJECT.md) | Vision et contraintes générales |
+| [STATUS](STATUS.md) | État vérifié et mode actif |
+| [ROADMAP](ROADMAP.md) | Jalons de développement |
+| [TODO](TODO.md) | Travaux prioritaires |
+| [DECISIONS](DECISIONS.md) | Décisions validées et arbitrages |
+| [KNOWN_ISSUES](KNOWN_ISSUES.md) | Limites et divergences |
+| [CHANGELOG](../CHANGELOG.md) | Historique significatif |
+
+## Systèmes
+
+| Domaine | Document de référence |
+|---|---|
+| Groupe, équipement et composition du simulateur | [gameplay/EQUIPE](gameplay/EQUIPE.md) |
+| Combat ATB, simulation, armes, objets | [gameplay/COMBAT](gameplay/COMBAT.md) |
+| Déplacements, inventaire, objectifs | [gameplay/EXPLORATION](gameplay/EXPLORATION.md) |
+| Scénario, prologue, choix, personnages | [story/PROLOGUE](story/PROLOGUE.md) |
+| Dialogues et édition textuelle | [story/DIALOGUES](story/DIALOGUES.md) |
+| Zones et données | [world/GEBOTH](world/GEBOTH.md) |
+| Architecture et arborescence source | [technical/ARCHITECTURE](technical/ARCHITECTURE.md) |
+| Sauvegardes et isolation des essais | [technical/SAVE_SYSTEM](technical/SAVE_SYSTEM.md) |
+| Commandes et adaptation mobile | [technical/CONTROLS](technical/CONTROLS.md) |
+| Tests, vérifications et lancement | [technical/TESTING](technical/TESTING.md) |
+| Graphismes, modèles, animations, interface, audio | [art/ART_DIRECTION](art/ART_DIRECTION.md) |
+| Conventions techniques | [CONVENTIONS](CONVENTIONS.md) |
+
+## Légende
+
+- ✅ Implémenté : constaté dans la source ; préciser la preuve et le périmètre, pas une garantie d'absence de bugs.
+- 🟡 Partiellement implémenté : code existant mais incomplet, désactivé ou non intégré à son usage cible.
+- 🧪 Expérimental : test ou prototype volontairement isolé.
+- 📋 Planifié : demande ou décision de conception non réalisée.
+- ❓ À définir : décision ou preuve manquante.
+- 🐛 Problème connu : écart établi ; préciser s'il vient d'une lecture statique plutôt que d'une reproduction.
+
+Instructions transversales : [AGENTS.md](../AGENTS.md).
