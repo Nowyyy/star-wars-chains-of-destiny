@@ -69,15 +69,9 @@ function walkHouse(dx,dy,dt){
 }
 // Alley, street and mine share a horizontal axis from 0 to 850 and a depth from 0 to 1.
 function walkStreet(dx,dy,dt){
- const mag=Math.hypot(dx,dy)||1,across=dx/mag*132*dt,deep=dy/mag*.25*dt;
- if(zone==='mine'){
-  corridorX=Math.max(0,Math.min(850,corridorX+across));
-  corridorY=Math.max(.67,Math.min(.89,corridorY+deep));
-  if(corridorX<120&&corridorY<=.70&&dy<0)changeZone('corridor');
-  return
- }
- const [walk,scale]=zone==='corridor'?[ZoneTransitions.alleyStep,ZoneTransitions.alleyScale]:[ZoneTransitions.streetStep,ZoneTransitions.streetScale];
- const step=walk(corridorX,corridorY,across*(900/850)/scale,deep);
+ const mag=Math.hypot(dx,dy)||1;
+ const walk={corridor:ZoneTransitions.alleyStep,residential:ZoneTransitions.streetStep,mine:ZoneTransitions.mineStep}[zone];
+ const step=walk(corridorX,corridorY,dx/mag*132*dt*(900/850)/ZoneTransitions.zoneScale(zone)[0],dy/mag*.25*dt);
  corridorX=step.x;corridorY=step.y;
  if(step.to)changeZone(step.to)
 }

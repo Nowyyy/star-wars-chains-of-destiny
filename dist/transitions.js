@@ -79,10 +79,20 @@
  const alleyPoint=(x,y)=>[x*850/1536,y/614];
  const alleySteps=[alleyPoint(1186,548),alleyPoint(1186,574),alleyPoint(1186,610)];
  const arch=alleyPoint(1216,390);
+ // Mine forecourt, 1712 × 919 px backdrop: [x, back edge, front edge] of the floor at the feet.
+ // Left of it stands the tanker, right of it the rock face; the front edge is the kerb,
+ // so the road stays out of reach. The back edge recedes into the tunnel mouth.
+ const mineWidth=563*1712/919,mineScale=mineWidth/850;
+ const minePoint=(x,y)=>[x*850/1712,y/919];
+ const mineFloor=[[240,636,745],[1195,636,745],[1250,606,745],[1350,606,745],[1432,606,682],[1452,606,636],[1466,606,608]];
+ function mineStep(x,y,dx,dy){
+  const step=floorStep(mineFloor,x*1712/850,y*919,dx*1712/850,dy*919),[nextX,nextY]=minePoint(step.x,step.y);
+  return {x:nextX,y:nextY,to:dy<0&&step.atBack&&step.x<=340?'corridor':null};
+ }
  // Base scale at the usual arrival point, far depth, arrival depth.
  // In the house the horizontal floor axis slopes up to the right.
  const perspective={
-  port:[3.515,49,78],corridor:[3.2,390/614,.8],mine:[2.45,.67,.82],
+  port:[3.515,49,78],corridor:[3.2,390/614,.8],mine:[2.45,588/919,.77],
   residential:[3.55,.548,.898],home:[8.2,417+1141*52/395,737+1246*52/395],
   upstairs:[8.2,751+199*64/429,783+650*64/429]
  };
@@ -96,7 +106,7 @@
  function zoneScale(zone){
   if(zone==='home'||zone==='upstairs')return [1,1];
   if(zone==='port')return [10,10];
-  return [zone==='corridor'?alleyScale:zone==='residential'?streetScale:900/850,563];
+  return [zone==='corridor'?alleyScale:zone==='mine'?mineScale:streetScale,563];
  }
  function alleyStep(x,y,dx,dy){
   const py=clamp((y+dy)*614,451,536);
@@ -115,8 +125,8 @@
    case 'corridor>port':exit=[[0,p.y]];spawn=[50,49];enter=[[50,53]];break;
    case 'corridor>residential':exit=alleySteps.slice();spawn=streetSteps[0];enter=[streetSteps[1],streetSteps[2],[153,.903]];break;
    case 'residential>corridor':exit=streetSteps.slice().reverse();spawn=alleySteps[2];enter=[alleySteps[1],alleySteps[0],alleyPoint(1186,492)];break;
-   case 'corridor>mine':exit=[alleyPoint(1216,445),arch];spawn=[55,.67];enter=[[55,.75]];break;
-   case 'mine>corridor':exit=[[p.x,.67]];spawn=arch;enter=[alleyPoint(1216,490)];break;
+   case 'corridor>mine':exit=[alleyPoint(1216,445),arch];spawn=minePoint(280,588);enter=[minePoint(285,680)];break;
+   case 'mine>corridor':exit=[minePoint(285,630),minePoint(280,588)];spawn=arch;enter=[alleyPoint(1216,490)];break;
    case 'residential>home':exit=[[622,.83],streetDoor];spawn=door[0];enter=door.slice(1);break;
    case 'home>residential':exit=[door[0]];spawn=streetDoor;enter=[[622,.898]];break;
    case 'home>upstairs':exit=flight.slice();spawn=stairs[0];enter=stairs.slice(1);break;
@@ -138,5 +148,5 @@
   }
   return {x,y,heading,done:waypoints.length===0};
  }
- root.ZoneTransitions={plan,advance,initialHeading,zoneScale,portFrame,portClamp,atPadOpening,alleyWidth,alleyScale,alleyStep,actorScale,streetWidth,streetScale,streetStep,streetEntrance,roomMotion,homeStep,upstairsStep};if(typeof module!=='undefined')module.exports=root.ZoneTransitions;
+ root.ZoneTransitions={plan,advance,initialHeading,zoneScale,portFrame,portClamp,atPadOpening,alleyWidth,alleyScale,alleyStep,actorScale,mineWidth,mineScale,mineStep,streetWidth,streetScale,streetStep,streetEntrance,roomMotion,homeStep,upstairsStep};if(typeof module!=='undefined')module.exports=root.ZoneTransitions;
 })(typeof globalThis!=='undefined'?globalThis:this);

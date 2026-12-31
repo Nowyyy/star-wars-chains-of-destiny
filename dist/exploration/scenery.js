@@ -29,7 +29,7 @@ function explorationGlow(kind){
    [499,877,40,'255,150,40',.16],[254,899,40,'255,150,40',.16],[741,899,40,'255,150,40',.16],[88,967,40,'255,150,40',.16],[908,967,40,'255,150,40',.16],[13,1072,40,'255,150,40',.16],[986,1072,40,'255,150,40',.16],[74,1197,40,'255,150,40',.16],[925,1197,40,'255,150,40',.16],[246,1280,40,'255,150,40',.16],[755,1280,40,'255,150,40',.16],[501,1309,40,'255,150,40',.16]],
   corridor:[[298,266,62,'255,157,65',.12],[1038,280,64,'255,164,76',.12],[1208,280,64,'255,164,76',.12]],
   residential:[[237,208,64,'255,166,68',.12],[852,317,68,'255,180,85',.13]],
-  mine:[[245,280,130,'85,211,255',.11],[490,275,115,'255,162,72',.12],[750,275,120,'87,209,255',.10]],
+  mine:[[143,254,58,'255,165,72',.13],[434,286,58,'255,165,72',.13],[478,184,45,'255,165,72',.11],[379,136,45,'255,165,72',.11],[761,214,62,'255,165,72',.14],[896,214,62,'255,165,72',.14],[731,270,55,'255,165,72',.12],[939,270,55,'255,165,72',.12],[654,56,45,'255,165,72',.11],[765,56,45,'255,165,72',.11],[357,320,70,'95,190,240',.08],[615,276,55,'95,190,240',.08]],
   home:[[781,297,100,'255,171,75',.11],[781,515,95,'255,166,81',.12],[1215,235,105,'255,179,93',.10]],
   upstairs:[[130,545,82,'255,169,76',.12],[866,466,110,'255,168,81',.13],[1220,244,95,'255,173,81',.11]]
  };
@@ -62,7 +62,7 @@ function alleySmoke(ctx,time){
 }
 const zoneArt={};
 for(const [name,file] of Object.entries({corridor:'corridor.webp?v=alley152',home:'home.webp?v=room143',upstairs:'upstairs.webp?v=room142',
- mine:'mine.webp?v=gas-geboth-2',residential:'residential.webp?v=street150'})){zoneArt[name]=new Image();zoneArt[name].src=file}
+ mine:'mine.webp?v=road3',residential:'residential.webp?v=street150'})){zoneArt[name]=new Image();zoneArt[name].src=file}
 function drawZone(w,h){
  if(zone==='port')drawPort(w,h);else if(inHouse())drawRoom(w,h);else drawStreet(w,h)
 }
@@ -77,8 +77,8 @@ function alleyDust(length,height){
 }
 // Alley, street and mine: horizontal scrolling over a backdrop 563 units high.
 function drawStreet(w,h){
- const alley=zone==='corridor',height=563,length=alley?ZoneTransitions.alleyWidth:zone==='residential'?ZoneTransitions.streetWidth:1000;
- const footY=height*corridorY,worldX=alley?corridorX*ZoneTransitions.alleyScale:length*(.05+corridorX*.9/850);
+ const alley=zone==='corridor',height=563,length=alley?ZoneTransitions.alleyWidth:zone==='mine'?ZoneTransitions.mineWidth:ZoneTransitions.streetWidth;
+ const footY=height*corridorY,worldX=corridorX*ZoneTransitions.zoneScale(zone)[0]+(zone==='residential'?length*.05:0);
  const scale=Math.max(w/560,h/height),viewW=w/scale,viewH=h/scale;
  const camX=Math.max(0,Math.min(length-viewW,worldX-viewW/2));
  const camY=zone==='mine'?0:Math.max(0,Math.min(height-viewH,footY-viewH*(alley?.76:.8)));

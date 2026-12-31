@@ -12,7 +12,7 @@ Pixel art HD et impression de profondeur isométrique/2,5D, ancrage industriel s
 | [port.webp](../../dist/port.webp) | 1086 × 1448 | Arrière-plan spatioport, combat et fond UI |
 | [corridor.webp](../../dist/corridor.webp) | 1536 × 614 | Allée marchande |
 | [residential.webp](../../dist/residential.webp) | 1536 × 723 | Quartier |
-| [mine.webp](../../dist/mine.webp) | 1672 × 941 | Entrée mine |
+| [mine.webp](../../dist/mine.webp) | 1712 × 919 | Entrée mine : arche, tunnel et route |
 | [home.webp](../../dist/home.webp) | 1536 × 1024 | Maison RDC |
 | [upstairs.webp](../../dist/upstairs.webp) | 1536 × 1024 | Étage |
 | [faces.webp](../../dist/faces.webp) | 1254 × 1254 | Planche 4 × 4 de portraits |

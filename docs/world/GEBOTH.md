@@ -9,7 +9,7 @@
 | port | Spatioport | Sortie nord-centre → corridor | town.webp (exploration), port.webp (combat) |
 | corridor | Allée des marchands | Gauche → port ; arche nord → mine ; marches en bas → residential | corridor.webp |
 | residential | Quartier résidentiel | Gauche / haut → corridor ; porte à droite → home | residential.webp |
-| mine | Entrée de la mine | Haut à gauche → corridor | mine.webp |
+| mine | Entrée de la mine | Arche à gauche → corridor ; tunnel sans suite et route inaccessible | mine.webp |
 | home | Maison - RDC | Monter devant les marches → upstairs ; porte à marches en bas → residential | home.webp |
 | upstairs | Maison - Étage | Palier gauche → home par les marches diagonales | upstairs.webp |
 

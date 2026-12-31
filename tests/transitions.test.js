@@ -6,7 +6,7 @@ const cases=[
  ['corridor','port',{x:0,y:.80}],['corridor','residential',{x:640,y:.873}],['corridor','residential',{x:680,y:.873}],
  ['residential','corridor',{x:105,y:.83}],['residential','corridor',{x:185,y:.83}],
  ['corridor','mine',{x:615,y:.735}],['corridor','mine',{x:735,y:.735}],
- ['mine','corridor',{x:110,y:.69}],['mine','corridor',{x:35,y:.70}],
+ ['mine','corridor',{x:120,y:.693}],['mine','corridor',{x:168,y:.70}],
  ['residential','home',{x:665,y:.83}],['residential','home',{x:599,y:.83}],
  ['home','residential',{x:1315,y:651}],['home','upstairs',{x:1210,y:667}],['upstairs','home',{x:279,y:845}]
 ];
@@ -96,7 +96,7 @@ for(const [target,center] of [['home',1088],['corridor',309]]){
 const {actorScale}=require('../dist/transitions');
 const alleyActorScale=y=>actorScale('corridor',0,y);
 for(const [zone,x,far,normal,front] of [
- ['port',39,49,78,91],['mine',55,.67,.82,.89],['residential',622,.548,.898,.97],
+ ['port',39,49,78,91],['mine',142,588/919,.77,745/919],['residential',622,.548,.898,.97],
  ['corridor',670,390/614,.8,.87],['home',650,720,790,860],['upstairs',650,750,783,840]
 ]){
  const sizes=[far,normal,front].map(y=>actorScale(zone,x,y));
