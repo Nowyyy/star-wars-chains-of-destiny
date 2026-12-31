@@ -1,5 +1,8 @@
 # Journal des modifications
 
+- Code réorganisé sans changement de comportement : `game.js` et `combat-test.js` découpés dans `exploration/`, `interface/` et `combat/`, styles généraux dans `base.css`, dessin du combat séparé en poses, effets et rendu.
+- Publication GitHub Pages depuis la branche `main`, avec une page racine qui renvoie vers `dist/`.
+- Suppression de deux images PNG inutilisées (ancienne vue de Geboth, expressions d’Aurek) ; le jeu utilise les versions WebP.
 - Documentation : ajout de l’archive de conception du prologue du 31 décembre 2026 et de son lien dans l’index, sans modification du jeu.
 - Perspective plus visible dès les premiers pas vers le fond, réduction maximale de 14 %.
 - Perspective légère dans les six zones, limitée à −8 % au fond et +2 % au premier plan.

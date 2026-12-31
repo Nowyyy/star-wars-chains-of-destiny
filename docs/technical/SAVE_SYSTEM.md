@@ -4,7 +4,7 @@
 
 ## Stockage
 
-Dans [game.js](../../dist/game.js), le nouvel emplacement localStorage `chains-of-destiny-v1` contient `version:1`, `player`, `zone`, `corridorX` et `corridorY`. Le personnage contient x/y, crédits, morning, prénom et genre. Le chargement contrôle la version, les champs de création, la zone et les coordonnées numériques.
+Dans [exploration/state.js](../../dist/exploration/state.js), le nouvel emplacement localStorage `chains-of-destiny-v1` contient `version:1`, `player`, `zone`, `corridorX` et `corridorY`. Le personnage contient x/y, crédits, morning, prénom et genre. Le chargement contrôle la version, les champs de création, la zone et les coordonnées numériques.
 
 La clé historique `nerys-port-4` n'est ni lue, ni supprimée, ni écrasée ; ses drapeaux ne sont plus interprétés. Il n'y a pas de migration automatique : les deux scénarios sont incompatibles. Ce choix préserve l'ancienne donnée et évite de réintroduire un état obsolète.
 
@@ -18,7 +18,7 @@ La clé `chains-of-destiny-simulation-team-v1` stocke séparément les équipeme
 
 ## Simulation ATB
 
-[combat-test.js](../../dist/combat-test.js) capture `combatView.returnState` (scene, zone, heading, tag, titre, nœuds DOM). La simulation possède des PV, jauges et stocks indépendants ; ne modifie pas `s` ni les coordonnées d'exploration. `leaveTestFight()` restitue scène, zone, barre, contrôles et titre, vide l'état de la simulation. Les relances du simulateur ne recréent pas la capture initiale. En rencontre narrative, la restauration précède le callback unique qui transmet le résultat au futur système de quête.
+[combat/flow.js](../../dist/combat/flow.js) capture `combatView.returnState` (scene, zone, heading, tag, titre, nœuds DOM). La simulation possède des PV, jauges et stocks indépendants ; ne modifie pas `s` ni les coordonnées d'exploration. `leaveTestFight()` restitue scène, zone, barre, contrôles et titre, vide l'état de la simulation. Les relances du simulateur ne recréent pas la capture initiale. En rencontre narrative, la restauration précède le callback unique qui transmet le résultat au futur système de quête.
 
 🟡 L’essai d’introduction conserve en mémoire le personnage, la zone, la position, l’orientation et les visites. La sauvegarde est bloquée pendant l’essai ; retour possible avant ou après le réveil depuis le menu. Essais de combat et inventaire sont désactivés pendant cet essai.
 

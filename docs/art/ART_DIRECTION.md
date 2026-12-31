@@ -41,7 +41,7 @@ Les modèles/animations provisoires peuvent être remplacés indépendamment des
 
 ## Interface et audio
 
-HUD et panneau tactiles gérés dans [index.html](../../dist/index.html) et [battle.css](../../dist/battle.css), portraits, jauges, textes de statut, fenêtres d'inventaire/réglages. Détails et dimensions dans [CONTROLS](../technical/CONTROLS.md).
+HUD et panneau tactiles gérés dans [base.css](../../dist/base.css) et [battle.css](../../dist/battle.css), portraits, jauges, textes de statut, fenêtres d'inventaire/réglages. Détails et dimensions dans [CONTROLS](../technical/CONTROLS.md).
 
 ❓ Aucun fichier audio ni moteur sonore observé. Musique, ambiance, sons d'interface, pas, tirs et voix éventuelles sont à définir ; ne pas annoncer un audio déjà intégré. Toute ressource à intégrer doit être autorisée et sa provenance documentée.
 

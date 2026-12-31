@@ -27,7 +27,7 @@ Le moteur ATB est la seule interface de combat (voir [COMBAT](../gameplay/COMBAT
 
 Le pad suit un seul pointeur, libère la direction à la fin, à l’annulation ou hors de sa zone ; les touches clavier restent indépendantes. [pad-direction.js](../../dist/pad-direction.js).
 
-Sources : [index.html](../../dist/index.html), [battle.css](../../dist/battle.css), [game.js](../../dist/game.js), [combat-test.js](../../dist/combat-test.js). Test manuel recommandé : [TESTING](TESTING.md).
+Sources : [index.html](../../dist/index.html), [battle.css](../../dist/battle.css), [exploration/input.js](../../dist/exploration/input.js), [interface/hud.js](../../dist/interface/hud.js), [combat/input.js](../../dist/combat/input.js). Test manuel recommandé : [TESTING](TESTING.md).
 
 Pause propose Reprendre, Options (vitesse du texte et aide), Sauvegarder / Charger (désactivé en exploration libre) et Quitter avec confirmation. La clé ouvre Développement pour la variante du joueur, l’introduction ainsi que le combat et les [statistiques de test](../gameplay/EQUIPE.md).
 

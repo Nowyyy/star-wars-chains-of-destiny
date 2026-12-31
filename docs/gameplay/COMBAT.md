@@ -70,7 +70,7 @@ L'ancien combat narratif a été supprimé. `startTestFight()` est l'entrée sim
 ## Sources et dépendances
 
 - [combat-core.js](../../dist/combat-core.js) : moteur et validation.
-- [combat-test.js](../../dist/combat-test.js) : `startEncounter`, `startBattle`, `startTestFight`, `buildRoster`, `syncTestBattle`, `tickTestBattle`, contrôle, IA et animation.
+- [combat/flow.js](../../dist/combat/flow.js) : `startEncounter`, `startBattle`, `startTestFight`, `tickTestBattle` et IA. [combat/formation.js](../../dist/combat/formation.js) : `buildRoster` et placement. [combat/panel.js](../../dist/combat/panel.js) : `syncTestBattle`. [combat/poses.js](../../dist/combat/poses.js), [combat/effects.js](../../dist/combat/effects.js), [combat/view.js](../../dist/combat/view.js) : animation et dessin.
 - [combat-config.json](../../dist/combat-config.json) : chiffres, armes, compétences, unités, durées.
 - [battle-stage.js](../../dist/battle-stage.js), [actors.js](../../dist/actors.js), [battle.css](../../dist/battle.css) : rendu et UI.
 - [Tests](../technical/TESTING.md) : logique et présentation isolées.
