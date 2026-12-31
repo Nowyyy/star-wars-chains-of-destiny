@@ -1,5 +1,12 @@
 'use strict';
 // Fiches du groupe et équipement.
+const ACTION_NOTES={
+ shoot:'Un tir simple, sans protection.',
+ cover_shot:'Protection jusqu’au prochain tour.',
+ burst:'Plusieurs tirs, un seul test de précision.',
+ staff_strike:'Attaque au corps à corps.',
+ staff_heavy:'Frappe plus forte, mais moins précise.'
+};
 function openTeamFromExploration(){
  if(locked||paused||transition||scene!=='walk'||introSession)return;
  stop();paused=true;
@@ -72,17 +79,7 @@ function showTeamScreen(onClose,view=panel){
     button.append(node('span','',item?.label||slot.label));gear.append(button)
    }
    content.append(node('h2','squad-title','Groupe'),layout,node('h3','squad-section','Équipement'),gear);
-   const toggle=btn('',()=>{
-    simulationTeam.setIncluded(!simulationTeam.get().includeAurek);
-    updateParticipation()
-   },'squad-participation');
-   function updateParticipation(){
-    const present=simulationTeam.get().includeAurek;
-    toggle.textContent=present?'Retirer Aurek des essais':'Ajouter Aurek aux essais';
-    toggle.setAttribute('aria-pressed',String(present))
-   }
-   updateParticipation();
-   content.append(toggle,btn('←  Retour',onClose,'squad-return'));
+   content.append(btn('←  Retour',onClose,'squad-return'));
    if(dialog)dialog.scrollTop=scroll
   }
   function confirmTransfer(id,slot,item,from,refresh){
@@ -135,42 +132,57 @@ function showTeamScreen(onClose,view=panel){
     })
    }
 
-   let active;
-   function refresh(){
-    active=null;preview(null);list.replaceChildren();list.scrollTop=0;
-    const query=normalizeItem(search.value);
-    const options=items.filter(item=>item.slot===slotId&&normalizeItem(item.label).includes(query));
-    if(!options.length)list.append(node('p','gear-empty',query?'Aucun résultat.':'Aucun objet disponible pour cet emplacement.'));
-    for(const item of options){
-     const owner=simulationTeam.owner(item.id),worn=owner?.id===id;
-     const row=node('div','gear-row'),choose=btn('',select,'gear-choice'),img=node('img','');
-     img.src=item.icon||'icons/objet.svg';img.alt='';
-     const info=node('span','');
-     info.append(node('strong','',item.label),node('span',worn?'worn':'',worn?'✓ Équipé':owner?'Sur '+nameOf(owner.id):'Disponible'));
-     choose.append(img,info);choose.setAttribute('aria-pressed','false');row.append(choose);list.append(row);
-     function select(){
-      if(active===row)return;
-      if(active){
-       active.firstChild.setAttribute('aria-pressed','false');
-       while(active.childNodes.length>1)active.lastChild.remove()
-      }
-      active=row;choose.setAttribute('aria-pressed','true');preview(item);
-      if(!worn)row.append(btn('Équiper',()=>{
-       if(owner)confirmTransfer(id,slotId,item,owner,refresh);
-       else{simulationTeam.equipSlot(id,slotId,item.id);refresh()}
-      },'gear-equip'));
-      const detail=node('div','gear-detail');
-      for(const key of item.weapon?.actions||[]){
-       const spec=attackOf(key);if(!spec)continue;
-       const cost=config.momentum?.costs?.[key]||0;
-       detail.append(node('div','',CombatCore.actions[key].label+' · '+spec.damage+' dégâts · '+Math.round(spec.accuracy*100)+' %'+(cost?' · '+cost+' pastilles':'')))
-      }
-      if(!detail.childNodes.length&&item.description)detail.append(item.description);
-      if(detail.childNodes.length)row.append(detail);
-      const top=row.offsetTop,bottom=top+row.offsetHeight;
-      if(top<list.scrollTop||bottom>list.scrollTop+list.clientHeight)list.scrollTop=Math.min(top,Math.max(0,bottom-list.clientHeight))
+   // Un tableau par arme : dégâts et précision viennent de la configuration de combat.
+   function actionTable(item){
+    const table=node('table','gear-actions'),head=node('tr');
+    head.append(...['Action','Dégâts','Précision'].map(label=>{const th=node('th','',label);th.scope='col';return th}));
+    table.append(node('thead'));table.tHead.append(head);
+    for(const key of item.weapon.actions){
+     const spec=attackOf(key);if(!spec)continue;
+     const cost=config.momentum?.costs?.[key]||0;
+     const body=node('tbody'),line=node('tr'),about=node('tr'),name=node('th','',CombatCore.actions[key].label),text=node('td','',ACTION_NOTES[key]);
+     name.scope='row';text.colSpan=3;
+     if(cost){
+      const dots=node('span','gear-cost');dots.setAttribute('role','img');dots.setAttribute('aria-label','Coût : '+cost+' pastilles');dots.title=cost+' pastilles';
+      for(let n=0;n<cost;n++)dots.append(node('i'));
+      name.append(dots)
      }
+     line.append(name,node('td','damage',spec.damage),node('td','accuracy',Math.round(spec.accuracy*100)+' %'));
+     about.append(text);body.append(line,about);table.append(body)
     }
+    return table
+   }
+   function gearCard(item){
+    const owner=simulationTeam.owner(item.id),worn=owner?.id===id;
+    const card=node('article','gear-card'),head=btn('',()=>openCard(card.classList.contains('open')?null:card),'gear-summary');
+    const img=node('img'),info=node('span','gear-name'),body=node('div','gear-body');
+    img.src=item.icon||'icons/objet.svg';img.alt='';
+    info.append(node('strong','',item.label),node('span',worn?'worn':'',worn?'Équipé':owner?'Sur '+nameOf(owner.id):'Disponible'));
+    head.append(img,info,node('span','gear-chevron'));head.setAttribute('aria-expanded','false');
+    body.append(item.weapon?actionTable(item):node('p','',item.description||''));body.hidden=true;
+    if(!worn)body.append(btn('Équiper',()=>{
+     if(owner)confirmTransfer(id,slotId,item,owner,refresh);
+     else{simulationTeam.equipSlot(id,slotId,item.id);refresh()}
+    },'gear-equip'));
+    card.append(head,body);card.item=item;return card
+   }
+   // Une seule fiche dépliée à la fois ; elle pilote l'aperçu du bandeau.
+   function openCard(card){
+    for(const other of list.querySelectorAll('.gear-card')){
+     const open=other===card;
+     other.classList.toggle('open',open);other.lastChild.hidden=!open;
+     other.firstChild.setAttribute('aria-expanded',String(open))
+    }
+    preview(card?.item??null);if(!card)return;
+    const top=card.offsetTop,bottom=top+card.offsetHeight;
+    if(top<list.scrollTop||bottom>list.scrollTop+list.clientHeight)list.scrollTop=Math.min(top,Math.max(0,bottom-list.clientHeight))
+   }
+   function refresh(){
+    const query=normalizeItem(search.value);
+    const cards=items.filter(item=>item.slot===slotId&&normalizeItem(item.label).includes(query)).map(gearCard);
+    list.replaceChildren(...cards);list.scrollTop=0;
+    if(!cards.length)list.append(node('p','gear-empty',query?'Aucun résultat.':'Aucun objet disponible pour cet emplacement.'));
+    openCard(cards.find(card=>card.item.id===simulationTeam.equipped(id,slotId))??null)
    }
    search.oninput=refresh;refresh()
   }

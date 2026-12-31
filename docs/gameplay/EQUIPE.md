@@ -2,15 +2,15 @@
 
 🟡 Gestion d’essai indépendante du futur groupe narratif.
 
-Depuis « Groupe », choisir un personnage puis un emplacement. Le groupe et le sélecteur partagent les mêmes dimensions. Dans le sélecteur, seule la liste des objets compatibles défile. La recherche ignore les accents. La sélection montre le propriétaire, les actions et leur coût sans modifier le stock. « Équiper » applique le choix ou demande confirmation pour échanger avec un autre personnage. Retour rétablit la fiche du personnage sélectionné.
+Depuis « Groupe », choisir un personnage puis un emplacement. Le groupe et le sélecteur partagent les mêmes dimensions. Dans le sélecteur, seule la liste des objets compatibles défile. La recherche ignore les accents. Chaque objet est une fiche dépliable, une seule ouverte à la fois, d’abord celle de l’objet équipé. Elle montre le propriétaire et un tableau des actions (dégâts, précision, coût en pastilles) lu dans la configuration de combat ; les descriptions sont dans `ACTION_NOTES`. « Équiper » applique le choix ou demande confirmation pour échanger avec un autre personnage. Retour rétablit la fiche du personnage sélectionné.
 
 Dans le bandeau, attaque et précision comparent la première action offensive des armes avant couverture ou protection. Les différences positives sont vertes, les négatives rouges et les autres valeurs blanches. Aucun bonus de personnage n’est créé.
 
-La fiche réunit quatre places à gauche, le buste et les statistiques à droite et les emplacements du catalogue en dessous. Les deux places libres sont inactives. PV max et initiative de base viennent du simulateur, avec le bonus de niveau pour les PV. Le tiret indique une valeur absente (attaque, défense, précision, esquive). Les statistiques des armes restent propres aux actions. Le bouton de participation d’Aurek reste accessible sur chaque fiche pour conserver une hauteur stable. Retour rétablit l’exploration.
+La fiche réunit quatre places à gauche, le buste et les statistiques à droite et les emplacements du catalogue en dessous. Les deux places libres sont inactives. PV max et initiative de base viennent du simulateur, avec le bonus de niveau pour les PV. Le tiret indique une valeur absente (attaque, défense, précision, esquive). Les statistiques des armes restent propres aux actions. Aurek participe toujours aux essais ; l’effectif se règle dans le combat avec « Effectifs ». Retour rétablit l’exploration.
 
 ## État des objets
 
-- Le stock d’essai comprend un blaster et un bâton. Les emplacements Tenue et Équipement n’ont pas encore d’objets utilisables ; la tenue visible est une apparence.
+- Le stock d’essai comprend un Blaster E-5 (identifiant interne `fusil_test`, conservé pour les sauvegardes) et un bâton métallique. Les emplacements Tenue et Équipement n’ont pas encore d’objets utilisables ; la tenue visible est une apparence.
 - Les armes choisies et leurs actions s’appliquent aux combats simulés, sans toucher aux rencontres narratives. Les capacités propres d’Aurek restent disponibles.
 - Le catalogue d’essai [equipment-catalog.js](../../dist/equipment-catalog.js) définit les emplacements et objets uniques ; un nouvel objet reçoit un identifiant unique, un emplacement et, pour une arme, une définition d’actions compatible avec le moteur de combat. Il représente actuellement tout le stock d’essai : acquisition, quantités et inventaire narratif restent à développer.
 
