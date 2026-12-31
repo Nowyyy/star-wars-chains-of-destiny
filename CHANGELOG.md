@@ -1,5 +1,6 @@
 # Journal des modifications
 
+- Équipement : « Blaster d’essai » renommé « Blaster E-5 », nouvelles images du blaster et du bâton métallique. Statistiques inchangées.
 - Entrée de la mine : nouveau décor, limites recalées sur la façade, le camion et le rocher, route inaccessible, passage par l’arche et lumières ajustés.
 - Dialogues : la ponctuation précédée d’une espace insécable ne passe plus seule à la ligne.
 - Spatioport : CT-4092 posté près de l’ouverture du garde-corps ; il interpelle le joueur qui s’approche de la piste, puis le joueur recule et peut être interpellé de nouveau.

@@ -10,7 +10,7 @@ La fiche réunit quatre places à gauche, le buste et les statistiques à droite
 
 ## État des objets
 
-- Le stock d’essai comprend un blaster et un bâton. Les emplacements Tenue et Équipement n’ont pas encore d’objets utilisables ; la tenue visible est une apparence.
+- Le stock d’essai comprend un Blaster E-5 (identifiant interne `fusil_test`, conservé pour les sauvegardes) et un bâton métallique. Les emplacements Tenue et Équipement n’ont pas encore d’objets utilisables ; la tenue visible est une apparence.
 - Les armes choisies et leurs actions s’appliquent aux combats simulés, sans toucher aux rencontres narratives. Les capacités propres d’Aurek restent disponibles.
 - Le catalogue d’essai [equipment-catalog.js](../../dist/equipment-catalog.js) définit les emplacements et objets uniques ; un nouvel objet reçoit un identifiant unique, un emplacement et, pour une arme, une définition d’actions compatible avec le moteur de combat. Il représente actuellement tout le stock d’essai : acquisition, quantités et inventaire narratif restent à développer.
 
