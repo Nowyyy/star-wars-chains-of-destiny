@@ -36,6 +36,6 @@ Les modules CombatCore, ZoneTransitions, DialogueCore sont exportés aussi en Co
 
 ## Déploiement
 
-Le dossier dist est la racine publique ET la source actuellement maintenue ; il n'est pas une sortie de build jetable. Le site se sert en HTTP statique, les JSON sont chargés avec fetch. [pages.yml](../../.github/workflows/pages.yml) publie `dist/` sur GitHub Pages à chaque modification sur `main`. La documentation racine n'est pas déployée dans dist ; les anciennes notices restent des liens de navigation du dépôt.
+Le dossier dist contient le jeu publié ET la source actuellement maintenue ; il n'est pas une sortie de build jetable. Le site se sert en HTTP statique, les JSON sont chargés avec fetch. GitHub Pages publie la racine de `main` (« Deploy from a branch ») ; [index.html](../../index.html) renvoie vers `dist/`. Le reste du dépôt, documentation comprise, est donc accessible aussi ; les anciennes notices restent des liens de navigation du dépôt.
 
 Aucun service réseau de gameplay, compte, synchronisation multijoueur ni base externe dans les sources auditées. Voir [sauvegardes](SAVE_SYSTEM.md).
