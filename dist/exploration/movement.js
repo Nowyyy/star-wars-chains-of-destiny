@@ -17,12 +17,18 @@ const locals=[
  {x:25,y:54,id:5,name:'Venn',face:2,lines:['quai.venn.horloge','quai.venn.bureau']},
  {x:60,y:75.5,id:4,name:'CT-4092',face:3,lines:['quai.six.surveillance','quai.six.surnom']}
 ];
-// The clone guards the opening to the landing pad; he warns once per approach.
+// The clone guards the opening to the landing pad: he warns, then the player steps back.
 let padWarned=false;
-function guardLandingPad(){
+function guardLandingPad(retreating){
  const near=ZoneTransitions.atPadOpening(s.x,s.y);
- if(near&&!padWarned)playDialogue('quai.six.interdit',{actor:3,helmet:true});
- padWarned=near
+ if(near&&!padWarned&&!retreating){padWarned=true;playDialogue('quai.six.interdit',{actor:3,helmet:true,afterClose:stepBackFromPad})}
+ else if(!near)padWarned=false
+}
+// Back away without turning round, far enough to be warned again, and clear of the clone.
+function stepBackFromPad(){
+ const guard=locals.find(n=>n.id===4);
+ const x=s.x<guard.x?Math.min(s.x,guard.x-5.5):Math.max(s.x,guard.x+5.5);
+ padWarned=false;goal={path:[[x,76]],onArrival(){},backward:true}
 }
 const visits=new Map();
 let aurekDialogue=null;
@@ -101,5 +107,6 @@ function walkPort(dt){
  if(Math.hypot(x-s.x,y-s.y)<1e-6){stop();return}
  // Slide along an obstacle when only one axis is blocked.
  if(!free(x,y)){if(free(x,s.y))y=s.y;else if(free(s.x,y))x=s.x;else{stop();return}}
- s.x=x;s.y=y;guardLandingPad()
+ const retreating=y<s.y;
+ s.x=x;s.y=y;guardLandingPad(retreating)
 }

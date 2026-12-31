@@ -74,14 +74,14 @@ function showDialogueLines(lines,{onComplete=explore,choices=[],actor=0,helmet=f
  dialogueController.show(lines,{context:dialogueContext(),choices,onComplete:()=>{dialogueController=null;onComplete()}});
 }
 // Start a reusable dialogue by stable id; missing files do not trap the player.
-async function playDialogue(id,{onComplete=null,choices=[],actor=0,helmet=false,fallback=null}={}){
+async function playDialogue(id,{onComplete=null,choices=[],actor=0,helmet=false,fallback=null,afterClose=null}={}){
  const previousScene=scene, previousNodes=[...panel.childNodes], previousClass=document.querySelector('main').className;
  const resumePrevious=()=>{
   const returning=!!aurekDialogue&&previousScene==='walk'&&zone==='port';
   if(returning){const now=performance.now(),from=CompanionPlacement.fraction(aurekDialogue,now);aurekDialogue={...aurekDialogue,phase:'return',started:now,from};paused=true;stop()}else aurekDialogue=null;
   scene=previousScene;document.querySelector('main').className=previousClass;revealHud();panel.replaceChildren(...previousNodes);panel.onclick=null;$('#menu').disabled=locked||returning;
  };
- onComplete=onComplete||resumePrevious;
+ onComplete=onComplete||(()=>{resumePrevious();afterClose?.()});
  const request=++dialogueRequest;stop();init('story');$('#menu').disabled=true;panel.innerHTML='<p>Chargement…</p>';
  try{const lines=await dialogueCatalog.get(id);if(request!==dialogueRequest)return;showDialogueLines(lines,{onComplete,choices,actor,helmet})}
  catch(error){console.warn('[Dialogue]',error.message);if(request!==dialogueRequest)return;if(fallback)showDialogueLines(fallback,{onComplete,choices,actor,helmet});else{flash('Dialogue indisponible.');onComplete()}}

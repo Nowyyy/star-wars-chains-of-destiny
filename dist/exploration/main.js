@@ -17,10 +17,10 @@ function frame(t){
 }
 function update(t,dt){
  if(aurekDialogue?.phase==='return'&&t-aurekDialogue.started>=550){aurekDialogue=null;paused=false;$('#menu').disabled=locked;stop()}
- const {x,y}=s;
+ const {x,y}=s,backward=goal?.backward;
  if(transition)updateTransition(dt);else move(dt);
  updateHud(t);
- if(!transition&&(x!==s.x||y!==s.y))heading=Math.round(Math.atan2(s.x-x,s.y-y)*4/Math.PI)*Math.PI/4
+ if(!transition&&!backward&&(x!==s.x||y!==s.y))heading=Math.round(Math.atan2(s.x-x,s.y-y)*4/Math.PI)*Math.PI/4
 }
 function restart(){
  s=fresh();zone='port';corridorX=100;corridorY=.80;visits.clear();heading=.45;
