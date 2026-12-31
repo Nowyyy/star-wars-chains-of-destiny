@@ -1,0 +1,29 @@
+{
+  "planete_active": "geboth",
+  "planetes": {
+    "geboth": {
+      "nom": "Geboth",
+      "zones": {
+        "port": "Spatioport",
+        "corridor": "Allée des marchands",
+        "residential": "Quartier résidentiel",
+        "mine": "Entrée de la mine",
+        "home": "Maison - RDC",
+        "upstairs": "Maison - Étage"
+      }
+    }
+  },
+  "objectifs": {
+    "exploration_libre": "Exploration libre",
+    "repas": "Prends ton repas dans la cuisine à gauche.",
+    "tenue": "Monte chercher ta tenue de mineur.",
+    "sortir": "Ta tenue est prête. Tu peux sortir."
+  },
+  "indications": {
+    "couloir": "Traverse le couloir. Une arche et des marches se trouvent au bout.",
+    "quartier": "Tu arrives au pied des marches. Remonte-les pour retourner au couloir.",
+    "maison": "Cuisine et salon. Les escaliers mènent à l’étage.",
+    "etage": "Chambre et salle de bain. Reprends les escaliers pour descendre.",
+    "mine": "Retourne à gauche pour rejoindre le couloir."
+  }
+}
