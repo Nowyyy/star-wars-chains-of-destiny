@@ -6,7 +6,7 @@
 
 | Fichier | Identifiants existants |
 |---|---|
-| [lieux/quai.json](../../dist/dialogues/lieux/quai.json) | quai.mara.cle ; quai.mara.dortoir ; quai.venn.horloge ; quai.venn.bureau ; quai.six.surveillance ; quai.six.surnom |
+| [lieux/quai.json](../../dist/dialogues/lieux/quai.json) | quai.mara.cle ; quai.mara.dortoir ; quai.venn.horloge ; quai.venn.bureau ; quai.six.surveillance ; quai.six.surnom ; quai.six.interdit (approche de la piste) |
 | [lieux/maison.json](../../dist/dialogues/lieux/maison.json) | maison.billet |
 | [lieux/mine.json](../../dist/dialogues/lieux/mine.json) | réservé à la mine, vide |
 

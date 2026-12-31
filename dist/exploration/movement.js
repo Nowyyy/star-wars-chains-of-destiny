@@ -15,8 +15,15 @@ function free(x,y){
 const locals=[
  {x:62,y:59,id:1,name:'Mara',face:1,lines:['quai.mara.cle','quai.mara.dortoir']},
  {x:25,y:54,id:5,name:'Venn',face:2,lines:['quai.venn.horloge','quai.venn.bureau']},
- {x:53,y:71,id:4,name:'CT-4092',face:3,lines:['quai.six.surveillance','quai.six.surnom']}
+ {x:60,y:75.5,id:4,name:'CT-4092',face:3,lines:['quai.six.surveillance','quai.six.surnom']}
 ];
+// The clone guards the opening to the landing pad; he warns once per approach.
+let padWarned=false;
+function guardLandingPad(){
+ const near=ZoneTransitions.atPadOpening(s.x,s.y);
+ if(near&&!padWarned)playDialogue('quai.six.interdit',{actor:3,helmet:true});
+ padWarned=near
+}
 const visits=new Map();
 let aurekDialogue=null;
 function talk(n){
@@ -100,5 +107,5 @@ function walkPort(dt){
  if(Math.hypot(x-s.x,y-s.y)<1e-6){stop();return}
  // Slide along an obstacle when only one axis is blocked.
  if(!free(x,y)){if(free(x,s.y))y=s.y;else if(free(s.x,y))x=s.x;else{stop();return}}
- s.x=x;s.y=y;
+ s.x=x;s.y=y;guardLandingPad()
 }

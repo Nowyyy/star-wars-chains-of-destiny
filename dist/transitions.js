@@ -71,6 +71,9 @@
   const i=Math.max(1,portFloor.findIndex(row=>y<=row[0])),a=portFloor[i-1],b=portFloor[i],t=(y-a[0])/(b[0]-a[0]);
   return {x:clamp(x,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t),y};
  }
+ // Opening in the railing, in front of the landing pad: between the two lamp posts.
+ const [gapLeft,gapEdge]=portPoint(484,740),[gapRight]=portPoint(770,740);
+ function atPadOpening(x,y){return y>=gapEdge&&x>gapLeft&&x<gapRight;}
  // Author alley landmarks in source pixels, keeping the saved 0–850 X axis.
  const alleyWidth=563*1536/614,alleyScale=alleyWidth/850;
  const alleyPoint=(x,y)=>[x*850/1536,y/614];
@@ -135,5 +138,5 @@
   }
   return {x,y,heading,done:waypoints.length===0};
  }
- root.ZoneTransitions={plan,advance,initialHeading,zoneScale,portFrame,portClamp,alleyWidth,alleyScale,alleyStep,actorScale,streetWidth,streetScale,streetStep,streetEntrance,roomMotion,homeStep,upstairsStep};if(typeof module!=='undefined')module.exports=root.ZoneTransitions;
+ root.ZoneTransitions={plan,advance,initialHeading,zoneScale,portFrame,portClamp,atPadOpening,alleyWidth,alleyScale,alleyStep,actorScale,streetWidth,streetScale,streetStep,streetEntrance,roomMotion,homeStep,upstairsStep};if(typeof module!=='undefined')module.exports=root.ZoneTransitions;
 })(typeof globalThis!=='undefined'?globalThis:this);

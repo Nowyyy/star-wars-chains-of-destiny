@@ -34,5 +34,11 @@
       "personnage": "CT-4092",
       "texte": "Mes frères m’appellent « Six ». J’ai demandé pourquoi. J’ai eu six réponses différentes."
     }
+  ],
+  "quai.six.interdit": [
+    {
+      "personnage": "CT-4092",
+      "texte": "Hey ! Vous n’avez pas le droit d’aller ici !"
+    }
   ]
 }
