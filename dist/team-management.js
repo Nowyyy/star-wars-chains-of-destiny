@@ -6,7 +6,8 @@
  const catalog=root.EquipmentCatalog||(typeof module!=='undefined'?require('./equipment-catalog'):null);
  const defaults=()=>({hero:'fusil_test',medic:'baton_metal',includeAurek:true});
  const validId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,60}$/.test(x);
- function valid(value){return value&&validId(value.hero)&&validId(value.medic)&&value.hero!==value.medic&&typeof value.includeAurek==='boolean'}
+ // Une arme absente vaut null : le personnage est alors sans arme.
+ function valid(value){return value&&[value.hero,value.medic].every(x=>x===null||validId(x))&&(value.hero===null||value.hero!==value.medic)&&typeof value.includeAurek==='boolean'}
  function createStore(storage){
   let state=defaults(),extra={hero:{},medic:{}};
   try{const data=JSON.parse(storage?.getItem(KEY)||'null');if(data?.version===1&&valid(data.team)){state={hero:data.team.hero,medic:data.team.medic,includeAurek:data.team.includeAurek};for(const id of MEMBERS){const slots=data.extra?.[id];if(slots&&typeof slots==='object')for(const [slot,item] of Object.entries(slots))if(validId(slot)&&slot!=='weapon'&&validId(item))extra[id][slot]=item}}}catch{}
@@ -21,12 +22,15 @@
    const previous=owner(item);if(previous&&previous.id!==id){if(previous.slot!==slot)return false;setSlot(previous.id,slot,current)}
    setSlot(id,slot,item);persist();return true;
   }
+  // Retire un objet de son porteur ; il redevient disponible dans l'inventaire.
+  function unequip(item){const holder=owner(item);if(!holder)return false;setSlot(holder.id,holder.slot,null);persist();return true}
   function equip(id,weapon){return equipSlot(id,'weapon',weapon)}
   function setIncluded(value){if(typeof value!=='boolean')return false;state.includeAurek=value;persist();return true}
-  return {get,equip,equipSlot,equipped,owner,setIncluded};
+  return {get,equip,equipSlot,unequip,equipped,owner,setIncluded};
  }
  function apply(units,config,store){
-  return units.map(u=>{const wanted=store.equipped(u.id,'weapon'),item=catalog.items.find(i=>i.id===wanted&&i.slot==='weapon'),weapon=item?.weapon;
+  return units.map(u=>{if(u.side==='player'&&MEMBERS.includes(u.id)&&store.equipped(u.id,'weapon')===null)return {...u,weapon:{id:null,actions:[]}};
+   const wanted=store.equipped(u.id,'weapon'),item=catalog.items.find(i=>i.id===wanted&&i.slot==='weapon'),weapon=item?.weapon;
    return u.side==='player'&&weapon?{...u,weapon:{...weapon,actions:[...weapon.actions]}}:u});
  }
  root.TeamManagement={createStore,apply,KEY};if(typeof module!=='undefined')module.exports=root.TeamManagement;

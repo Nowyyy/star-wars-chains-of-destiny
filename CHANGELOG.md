@@ -1,5 +1,6 @@
 # Journal des modifications
 
+- Équipement : fenêtre « Déséquiper » à la place de l’échange ; l’objet retourne dans l’inventaire et un personnage peut combattre sans arme.
 - Groupe : bouton « Retirer Aurek des essais » supprimé, Aurek participe toujours aux essais.
 - Armes : fiches dépliables avec tableau des dégâts, précisions et coûts en pastilles.
 - Équipement : « Blaster d’essai » renommé « Blaster E-5 », nouvelles images du blaster et du bâton métallique. Statistiques inchangées.

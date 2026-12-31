@@ -12,6 +12,15 @@ assert.equal(roster[0].weapon.id,'baton_metal');assert(roster[0].weapon.actions.
 assert.equal(roster[1].weapon.id,'fusil_test');assert(roster[1].weapon.actions.includes('shoot'));
 assert.equal(roster[2].weapon.id,'arme_droide');assert.equal(base.units[0].weapon.id,'fusil_test');
 assert.equal(createStore({getItem(){throw Error()},setItem(){throw Error()}}).equip('hero','baton_metal'),true);
+let kept=null;const disk={getItem:()=>kept,setItem:(key,value)=>{kept=value}},bare=createStore(disk);
+assert(bare.unequip('baton_metal'));assert.equal(bare.owner('baton_metal'),null);assert.equal(bare.unequip('baton_metal'),false);
+assert.equal(createStore(disk).equipped('medic','weapon'),null,'personnage sans arme conservé');
+assert(bare.unequip('fusil_test'));assert.deepEqual([createStore(disk).get().hero,createStore(disk).get().medic],[null,null]);
+const unarmed=apply([base.units[0],base.reinforcements[0],base.units[1]],base,bare);
+assert.deepEqual(unarmed[0].weapon,{id:null,actions:[]});assert.equal(unarmed[2].weapon.id,'arme_droide');
+const fight=require('../dist/combat-core').makeBattle({...base,atb:null,units:unarmed.map(u=>({...u,initiative:u.id==='hero'?100:1}))});
+assert.equal(fight.snapshot().current,'hero');assert(fight.available('hero').includes('cover'));assert(!fight.available('hero').includes('shoot'));
+assert(bare.equip('hero','baton_metal'));assert.equal(createStore(disk).equipped('hero','weapon'),'baton_metal');
 console.log('OK équipement partagé, échange, effectif et sauvegarde de simulation');
 // A new item type and many more entries can be added to the catalog without changing the store.
 const catalog=require('../dist/equipment-catalog');

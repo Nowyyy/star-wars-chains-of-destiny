@@ -318,7 +318,7 @@ function actor3d(id,angle,step,armed,pose=null){
    const swing=pose.staffSwing||0;
    solid(-5,15,7, .65, .65, 13,0x899aa4,1,swing);
    solid(-5,15,7, .85, .85, 2,0x394756,1,swing);
-  }else{
+  }else if(!pose?.unarmed){
   B(-5,15,7,1.22,1.45,4.5,black);B(-5,16.7,6,.68,.42,2.7,steel);B(-5,15.2,13,.7,.74,3.4,steel);B(-5,15.2,16,1,1,1,black);B(-5,15.2,17.1,.55,.55,.15,bot?0xff492b:ice);}
   weapon=false
  }

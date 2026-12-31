@@ -147,7 +147,6 @@ main.combat-result{display:flex;flex-direction:column;background:#050e16}
 .team-cards{display:grid;gap:10px}.team-card{display:grid;gap:6px;padding:10px;background:#102633;border:1px solid #406a78}
 .team-card h3{margin:0;color:#e9faff;font-size:16px}.team-card p{margin:0}.team-stats{font-size:12px;color:#a6d8e1}.team-equipped{font-size:14px;color:#ffe0a2}.team-weapons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.team-weapons button,.team-card>button{font-size:13px;text-align:center;min-height:44px}.team-weapons button[aria-pressed=true]{opacity:1;color:#c7e9d8;background:#284640;border-color:#76a992}
 .team-slot{text-align:left;min-height:48px}.team-search{width:100%;min-height:44px;padding:8px 10px;color:#eafaff;background:#071928;border:1px solid #487486;font:16px system-ui}.team-search::placeholder{color:#9bb7c4}
-.team-confirm{width:min(92vw,440px);padding:20px;background:#071928;color:#eafaff;border:1px solid #70bbc9}.team-confirm::backdrop{background:#020811c9}.team-confirm h2{margin:0 0 12px}.team-confirm p{line-height:1.45}.team-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.team-confirm-actions button{min-height:44px}
 /* Compact full-card buttons make room for four group members. */
 .team-portrait{display:block;width:52px;height:52px;border:1px solid #60838a;background-color:#080d12;background-size:cover;background-position:center top;background-repeat:no-repeat}
 .team-portrait-aurek,.face.aurek-face{background:#080d12}
@@ -234,6 +233,28 @@ main.combat-result{display:flex;flex-direction:column;background:#050e16}
 .gear-note{font-size:clamp(10px,3cqw,13px);text-align:center;color:#ace4ff}
 :is(.arsenal,.bag-view) .team-search{min-width:0;padding-left:34px;background:radial-gradient(circle at 15px 18px,transparent 5px,#a0dcff 5px 6px,transparent 7px),linear-gradient(45deg,transparent 40%,#a0dcff 41% 58%,transparent 59%) 20px 23px/7px 7px no-repeat,#00172b;border-color:#50bbec}
 .gear-list{position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#45daff #032443;scrollbar-width:thin;padding:8px;border-radius:10px}
+/* Fenêtre « Déséquiper ». */
+.team-confirm{top:50dvh;width:min(94vw,470px);max-height:96dvh;padding:14px 16px 16px;color:#e6f7ff;border:1px solid #3f9fd0;box-shadow:0 12px 40px #000b;
+ background:repeating-linear-gradient(90deg,#2b8fd01f 0 1px,transparent 1px 8px),radial-gradient(ellipse at 45% 30%,#05294f,#000f21 75%)}
+.team-confirm::backdrop{background:#020811c9}
+.unequip{display:grid;gap:15px}
+.unequip-item{display:grid;grid-template-columns:32% minmax(0,1fr);align-items:center;gap:16px}
+.unequip-item strong,.unequip-item span{display:block;overflow-wrap:anywhere}
+.unequip-item strong{font-size:clamp(17px,4.6cqw,20px);margin-bottom:6px}
+.unequip-item span{font-size:clamp(14px,3.7cqw,16px);color:#a9cfea}
+.unequip-item b{color:#7ceaff}
+.unequip p{margin:0;font-size:clamp(15px,3.9cqw,17px)}
+.unequip-picture,.unequip-actions button{position:relative;isolation:isolate;border:0;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px);background:#3fb8f5}
+.unequip-picture{display:grid;height:60px;padding:6px 8px}
+.unequip-picture img{width:100%;height:100%;min-height:0;object-fit:contain}
+.unequip-picture:before,.unequip-actions button:before{content:'';position:absolute;inset:1px;z-index:-1;clip-path:inherit;background:linear-gradient(90deg,#05365f,#000e22)}
+.unequip-actions{display:grid;grid-template-columns:4fr 5fr;gap:12px;filter:drop-shadow(0 0 4px #1fa8ff66)}
+.unequip-actions button{min-height:46px;padding:4px;text-align:center;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(13px,3.6cqw,16px);font-weight:750;color:#b9dcf0;background:#3a93c4}
+.unequip-actions .unequip-confirm{color:#f2fbff;background:#7ce6ff}
+.unequip-actions .unequip-confirm:before{inset:2px;background:linear-gradient(#0668ad,#022545 28%,#021a33 50%,#022b52 72%,#0668ad)}
+.unequip-actions button:is(:hover,:focus-visible){color:white;background:#e2ffff}
+.unequip-actions button:is(:hover,:focus-visible):before{inset:2px}
+
 /* Fiches d'armes dépliables. */
 .gear-card{border:1px solid #32789d;background:#05172a;margin-bottom:9px}
 .gear-card.open{border-color:#54ddff}
@@ -263,6 +284,8 @@ main.combat-result{display:flex;flex-direction:column;background:#050e16}
 .gear-body p{margin:8px 0;padding:0 16px;color:#bfd5e6}
 .arsenal .gear-equip{display:block;width:calc(100% - 32px);margin:2px 16px 12px;min-height:44px;border:0;clip-path:none;background:#75ecff;color:#00182d;font-size:16px;font-weight:800;text-align:center}
 .arsenal .gear-equip:is(:hover,:focus-visible){background:white}
+.arsenal .gear-unequip{background:#0c3352;color:#9befff;box-shadow:inset 0 0 0 1px #3f9fd0}
+.arsenal .gear-unequip:is(:hover,:focus-visible){background:#135079;color:white}
 .gear-empty{text-align:center;padding:10px;color:#c6efff}
 @container (max-width:330px){.gear-stats svg{display:none}.gear-banner{grid-template-columns:18% minmax(0,1fr)}.gear-stats dd{word-spacing:-1px}}
 @media(max-height:500px){.game-overlay .arsenal{gap:3px}.arsenal .squad-title,.gear-note{display:none}.game-overlay .arsenal{grid-template-rows:auto 44px minmax(0,1fr) auto}.gear-stats>div{padding:1px}.gear-banner>.team-portrait{max-width:74px}.game-overlay .arsenal>button.squad-return{margin:0}}
