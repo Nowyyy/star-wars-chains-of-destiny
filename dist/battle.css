@@ -211,7 +211,6 @@ main.combat-result{display:flex;flex-direction:column;background:#050e16}
 .squad-sheet{min-width:0}
 .squad-sheet h3,.squad-level{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .squad-slot>span:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:2.3em;line-height:1.15;overflow-wrap:anywhere}
-.game-overlay .squad>button.squad-participation{height:44px;padding:4px;text-align:center;font-size:14px}
 
 /* Le bandeau, la recherche et le retour restent hors de la zone défilante. */
 .game-overlay .squad{height:min(720px,calc(96dvh - 22px));grid-template-columns:minmax(0,1fr)}
@@ -223,7 +222,7 @@ main.combat-result{display:flex;flex-direction:column;background:#050e16}
 .gear-banner>.team-portrait{width:100%;grid-row:1/4;grid-column:1;outline:1px solid #339ecd;background-color:#042348}
 .gear-head{display:flex;align-items:center;justify-content:space-between;text-transform:uppercase;letter-spacing:.06em;font-size:15px;min-width:0}
 .gear-head strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gear-head span,.gear-row .gear-equip{background:#78efff;color:#00182d;font-weight:800;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.gear-head span{background:#78efff;color:#00182d;font-weight:800;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
 .gear-head span{font-size:10px;padding:3px 7px}
 .gear-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:3px 0;color:white}
 .gear-stats>div{border-top:1px solid #236995;padding:4px 0;text-align:center}
@@ -235,15 +234,35 @@ main.combat-result{display:flex;flex-direction:column;background:#050e16}
 .gear-note{font-size:clamp(10px,3cqw,13px);text-align:center;color:#ace4ff}
 :is(.arsenal,.bag-view) .team-search{min-width:0;padding-left:34px;background:radial-gradient(circle at 15px 18px,transparent 5px,#a0dcff 5px 6px,transparent 7px),linear-gradient(45deg,transparent 40%,#a0dcff 41% 58%,transparent 59%) 20px 23px/7px 7px no-repeat,#00172b;border-color:#50bbec}
 .gear-list{position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#45daff #032443;scrollbar-width:thin;padding:8px;border-radius:10px}
-.gear-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border:1px solid #228fc7;background:linear-gradient(105deg,#073155,#00152e);border-radius:8px;margin-bottom:8px;padding:2px 6px}
-.gear-row:has([aria-pressed=true]),.gear-row:focus-within{border-color:white;box-shadow:0 0 7px #00adff,inset 0 0 8px #007bff}
-.gear-row .gear-choice{display:flex;align-items:center;gap:9px;min-height:56px;padding:3px 0;clip-path:none;border:0;background:transparent;color:#fff;font-size:clamp(14px,4cqw,17px);overflow-wrap:anywhere}
-.gear-choice img{width:20cqw;max-width:90px;height:46px;object-fit:contain;flex:none;padding-right:6px;border-right:1px solid #1587b7}
-.gear-choice span span{display:block;color:#a6d4ec;font-size:12px;margin-top:3px}
-.gear-choice span .worn{color:#76f6ff}
-.gear-row .gear-equip{padding:0 9px;min-height:44px;font-size:13px;text-align:center}
-.gear-row .gear-equip:is(:hover,:focus-visible){background:white}
-.gear-detail{grid-column:1/-1;color:#c5eaff;font-size:13px;line-height:1.55;border-top:1px solid #206393;padding:4px}
+/* Fiches d'armes dépliables. */
+.gear-card{border:1px solid #32789d;background:#05172a;margin-bottom:9px}
+.gear-card.open{border-color:#54ddff}
+.arsenal .gear-summary{display:flex;align-items:center;width:100%;min-height:60px;padding:4px 14px 4px 5px;border:0;clip-path:none;color:#f4faff;text-align:left;background:linear-gradient(90deg,#102624,#051b31)}
+.arsenal .gear-summary:focus-visible{background:linear-gradient(90deg,#17403c,#0a3157);outline:2px solid #e2ffff;outline-offset:-2px}
+.gear-summary img{flex:none;width:26%;height:52px;object-fit:contain}
+.gear-name{flex:1;min-width:0;align-self:stretch;display:grid;align-content:center;gap:3px;margin-left:5px;padding-left:15px;border-left:1px solid #2b6584}
+.gear-name strong{font-size:clamp(16px,4.9cqw,20px);line-height:1.15;overflow-wrap:anywhere}
+.gear-name span{font-size:15px;color:#bfd5e6}
+.gear-name .worn{color:#75ecff}
+.gear-name .worn:after{content:'';display:inline-block;width:5px;height:10px;margin:0 0 2px 11px;border:solid;border-width:0 2px 2px 0;transform:rotate(42deg)}
+.gear-chevron{flex:none;width:10px;height:10px;margin:0 6px 5px 10px;border:solid #75ecff;border-width:0 2.6px 2.6px 0;transform:rotate(45deg)}
+.open .gear-chevron{margin-bottom:-5px;transform:rotate(225deg)}
+.gear-actions{width:100%;border-collapse:collapse;text-align:right}
+.gear-actions thead{background:#0c2940;color:#9ec3da;font-size:clamp(10px,3.2cqw,13px);text-transform:uppercase}
+.gear-actions :is(th,td){padding:9px clamp(3px,1.6cqw,8px) 0;font-weight:700}
+.gear-actions thead th{padding-block:7px}
+.gear-actions tr>:first-child{padding-left:clamp(9px,3.5cqw,16px);text-align:left}
+.gear-actions tr>:last-child{padding-right:clamp(9px,3.5cqw,16px)}
+.gear-actions tbody th{color:#f4faff;font-size:clamp(14px,4.3cqw,18px)}
+.gear-actions .damage{color:#ffc17b;font-size:clamp(16px,4.9cqw,20px)}
+.gear-actions .accuracy{color:#75ecff;font-size:clamp(16px,4.9cqw,20px);white-space:nowrap}
+.gear-actions tbody tr:last-child td{padding-block:2px 11px;color:#bfd5e6;font-size:clamp(14px,3.9cqw,16px);font-weight:400}
+.gear-actions tbody+tbody{background:linear-gradient(#234962,#234962) center top/calc(100% - 32px) 1px no-repeat}
+.gear-cost{display:inline-flex;gap:4px;margin-left:clamp(6px,2.4cqw,14px);vertical-align:.08em}
+.gear-cost i{width:10px;height:10px;margin:0;border-radius:50%;background:#ffc17b}
+.gear-body p{margin:8px 0;padding:0 16px;color:#bfd5e6}
+.arsenal .gear-equip{display:block;width:calc(100% - 32px);margin:2px 16px 12px;min-height:44px;border:0;clip-path:none;background:#75ecff;color:#00182d;font-size:16px;font-weight:800;text-align:center}
+.arsenal .gear-equip:is(:hover,:focus-visible){background:white}
 .gear-empty{text-align:center;padding:10px;color:#c6efff}
 @container (max-width:330px){.gear-stats svg{display:none}.gear-banner{grid-template-columns:18% minmax(0,1fr)}.gear-stats dd{word-spacing:-1px}}
 @media(max-height:500px){.game-overlay .arsenal{gap:3px}.arsenal .squad-title,.gear-note{display:none}.game-overlay .arsenal{grid-template-rows:auto 44px minmax(0,1fr) auto}.gear-stats>div{padding:1px}.gear-banner>.team-portrait{max-width:74px}.game-overlay .arsenal>button.squad-return{margin:0}}

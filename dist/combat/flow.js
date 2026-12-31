@@ -12,6 +12,8 @@ function nextTake(key,count=3){
 let simulationStorage=null;try{simulationStorage=globalThis.localStorage}catch{}
 const simulationProgress=CombatProgression.createStore(simulationStorage);
 const simulationTeam=TeamManagement.createStore(simulationStorage);
+// Aurek ne peut plus être retiré depuis la fiche : rétablir les anciens choix enregistrés.
+if(!simulationTeam.get().includeAurek)simulationTeam.setIncluded(true);
 const combatView={returnState:null,config:null,loading:false,anim:null,enemyAt:null,lastLog:'',encounter:null};
 function startTestFight(retry=false,team=retry?combatView.team:{players:simulationTeam.get().includeAurek?2:1,enemies:1,layout:'auto'}){
  if(combatView.encounter)return;

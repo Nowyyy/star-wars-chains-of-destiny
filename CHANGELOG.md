@@ -1,5 +1,7 @@
 # Journal des modifications
 
+- Groupe : bouton « Retirer Aurek des essais » supprimé, Aurek participe toujours aux essais.
+- Armes : fiches dépliables avec tableau des dégâts, précisions et coûts en pastilles.
 - Équipement : « Blaster d’essai » renommé « Blaster E-5 », nouvelles images du blaster et du bâton métallique. Statistiques inchangées.
 - Entrée de la mine : nouveau décor, limites recalées sur la façade, le camion et le rocher, route inaccessible, passage par l’arche et lumières ajustés.
 - Dialogues : la ponctuation précédée d’une espace insécable ne passe plus seule à la ligne.
