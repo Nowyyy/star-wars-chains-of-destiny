@@ -1,0 +1,38 @@
+{
+  "quai.mara.cle": [
+    {
+      "personnage": "Mara",
+      "texte": "T’as encore ta clé de douze ? J’ai prêté la mienne à un gars de nuit. Ça fait trois mois que je le rate de cinq minutes."
+    }
+  ],
+  "quai.venn.horloge": [
+    {
+      "personnage": "Venn",
+      "texte": "Tu veux savoir pourquoi je garde cette vieille horloge ? Elle retarde de sept minutes. Ça laisse le temps à la relève de finir son café."
+    }
+  ],
+  "quai.mara.dortoir": [
+    {
+      "personnage": "Mara",
+      "texte": "Si tu passes au dortoir, évite la douche du fond. J’ai branché le chauffe-eau sur la sirène de relève."
+    }
+  ],
+  "quai.venn.bureau": [
+    {
+      "personnage": "Venn",
+      "texte": "Le bureau des réclamations ? Deuxième étage. Ils ont démonté l’escalier l’hiver dernier."
+    }
+  ],
+  "quai.six.surveillance": [
+    {
+      "personnage": "CT-4092",
+      "texte": "On m’a dit de surveiller le quai. Personne n’a pensé à me dire combien de temps dure une journée ici."
+    }
+  ],
+  "quai.six.surnom": [
+    {
+      "personnage": "CT-4092",
+      "texte": "Mes frères m’appellent « Six ». J’ai demandé pourquoi. J’ai eu six réponses différentes."
+    }
+  ]
+}
