@@ -1,0 +1,31 @@
+# Exploration, déplacement, inventaire et objectifs
+
+✅ Déplacement et transitions présents ; 🟡 inventaire préparatoire ; ancienne quête retirée.
+
+## Déplacement
+
+- Deux conventions de coordonnées : quai en pourcentages de la carte (position `s.x/y`), autres zones `corridorX` (0–850) et `corridorY` normalisé. `move(dt)` vérifie le mode, la pause et les transitions.
+- Quai : accélération et décélération, diagonales normalisées, collisions avec limites, PNJ, lampes, caisse et terminal. Clic au sol déplace vers une destination ; `route()` calcule un chemin discret à 8 directions pour rejoindre des objectifs/PNJ.
+- Autres zones : déplacement clavier/pad, seuils et obstacles propres à la zone ; pas de détection de clic sur le décor pour marcher.
+- `ZoneTransitions.plan()` décrit sortie, apparition, entrée, sens ; `advance()` progresse sans saut. `updateTransition()` verrouille les commandes et enchaîne marche, fondu noir, changement de zone, réapparition et marche d'entrée.
+- La carte et ses liaisons sont dans [GEBOTH](../world/GEBOTH.md), les commandes dans [CONTROLS](../technical/CONTROLS.md).
+
+## Interactions et objets
+
+Au quai, cliquer un personnage ou utiliser Interagir à proximité. Les dialogues neutres des personnages alternent selon les visites, sans embranchement d'ancienne quête. L'interaction avec les PNJ est limitée au quai.
+
+L’inventaire reprend les dimensions du groupe. Seule la liste défile. Les filtres dépendent des objets possédés. La recherche ignore les accents. Les crédits et le billet périmé sont les seules données actuelles. Examiner ouvre le dialogue maison.billet. Aucun objet du simulateur n’est inclus.
+
+Le stock d'objets de combat ATB est indépendant (voir [Combat](COMBAT.md)). Aucun commerce, transfert, équipement actif ni gestion générale de quantité constatés.
+
+## Objectifs et progression
+
+La création minimale et les obligations du matin (`morning`) restent disponibles dans le socle narratif en activant ce mode. L'exploration libre démarre au quai sans objectif ni quête active. Pas d'XP/niveau/arbre de compétences constaté.
+
+Les libellés sont externalisés dans [monde.json](../../dist/donnees/monde.json) ; les futurs déclencheurs de quête devront être implémentés dans le code. Voir [Prologue](../story/PROLOGUE.md) pour les choix et [futur travail](../TODO.md).
+
+## Sources
+
+[game.js](../../dist/game.js) : `move`, `free`, `route`, `explore`, `talk`, `use`, `inventory`, `changeZone`. [transitions.js](../../dist/transitions.js) : chemins entre zones. [index.html](../../dist/index.html) : layout et commandes.
+
+Le bandeau affiche « Geboth — zone » et l’objectif ou « Exploration libre ». Le bouton Journal ouvre un avis de disponibilité future. Aucune quête, aucun briefing ni état de progression ne sont simulés.
