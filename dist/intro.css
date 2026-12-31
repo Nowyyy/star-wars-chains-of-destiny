@@ -1,0 +1,83 @@
+.intro-preview{position:absolute;inset:0;z-index:200;background:#02050e;color:#ffe08b;overflow:hidden;font-family:system-ui;display:grid;place-items:center}
+.intro-stars,.intro-stars::after{position:absolute;inset:0 0 -20dvh;pointer-events:none}
+.intro-stars{
+ background:url(stars-far.png) 0 0/672px 1280px;
+ --drift:-9dvh;
+}
+.intro-stars::after{
+ content:"";bottom:0;background:url(stars-near.png) 0 0/672px 1280px;
+ /* The nearer stars inherit the parent movement and travel another 9dvh. */
+}
+.intro-preview.planet .intro-stars,.intro-preview.planet .intro-stars::after{
+ animation:intro-parallax 10s var(--descent) both;
+}
+@keyframes intro-parallax{from{transform:translateY(0)}to{transform:translateY(var(--drift))}}
+.intro-actions{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:12px;right:12px;display:flex;justify-content:center;gap:8px;z-index:2}.intro-actions button{font-size:13px}.intro-preview.reduced .intro-crawl{opacity:1;inset:25% 7% 20%;overflow:auto;perspective:none}.intro-preview.reduced .intro-crawl>div{position:static;transform:none}.intro-preview.reduced .intro-stars{opacity:.5}
+.intro-opening{position:absolute;inset:0;z-index:1;display:grid;place-items:center;background:black;pointer-events:none;animation:intro-black 6s steps(1,end) both}
+.intro-opening p{margin:0;color:#6bc5d6;text-align:left;font:400 clamp(16px,4.7vw,29px)/1.35 Arial,sans-serif;animation:intro-phrase 5s ease-in-out both}
+@keyframes intro-phrase{0%,100%{opacity:0}20%,80%{opacity:1}}
+@keyframes intro-black{from{visibility:visible}to{visibility:hidden}}
+.intro-preview.reduced .intro-opening{display:none}
+.intro-title{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.intro-title img{display:block;width:100%;height:auto;mix-blend-mode:screen;animation:intro-title 10s linear 6s both}
+@keyframes intro-title{
+ 0%{opacity:1;transform:scale(2.45);animation-timing-function:cubic-bezier(.15,.74,.36,.95)}
+ 80%{opacity:1;transform:scale(.115)}
+ 100%{opacity:0;transform:scale(.045)}
+}
+.intro-preview.reduced .intro-title{bottom:75%}
+.intro-preview.reduced .intro-title img{animation:none;max-height:100%;object-fit:contain}
+.intro-scene{position:absolute;inset:0;overflow:hidden}
+.intro-crawl{position:absolute;inset:0 5%;overflow:hidden;perspective:250dvh;perspective-origin:50% 100%;opacity:0}
+.intro-crawl>div{position:absolute;top:100%;width:100%;text-align:justify;font-size:clamp(20px,5.5vw,32px);font-weight:700;line-height:1.8;transform-origin:50% 0}
+.intro-crawl h2{text-align:center;margin:0}
+.intro-crawl p{margin:1em 0 0}
+.intro-preview.crawl .intro-crawl{opacity:1}
+.intro-preview.crawl .intro-crawl>div{animation:intro-crawl 90s linear both}
+/* Project one viewport on the plane: 1 / (cos(35°) - sin(35°) / 2.5). */
+@keyframes intro-crawl{
+ from{transform:rotateX(35deg) translateY(0)}
+ to{transform:rotateX(35deg) translateY(calc(-100% - 169.6dvh))}
+}
+.intro-preview:not(.reduced) .intro-scene{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.intro-preview.crawl .intro-actions{opacity:0;pointer-events:none;transition:opacity .25s}
+.intro-preview.crawl.controls-visible .intro-actions,.intro-preview.crawl .intro-actions:has(:focus-visible){opacity:1;pointer-events:auto}
+.intro-planet{position:absolute;top:50%;left:50%;width:min(82%,76dvh);aspect-ratio:1;transform:translate(-50%,-50%);visibility:hidden}
+.intro-preview.planet{--descent:cubic-bezier(.27,.42,.4,1)}
+.intro-preview.planet .intro-planet{visibility:visible}
+.intro-world{position:absolute;inset:0;background:url(geboth-orbit-v3.webp) 43.5% 46%/111% 111% no-repeat;-webkit-mask-image:radial-gradient(closest-side,#000 95%,transparent 100%);mask-image:radial-gradient(closest-side,#000 95%,transparent 100%)}
+.intro-preview.planet .intro-world{animation:intro-world 14s both}
+@keyframes intro-world{
+ 0%{transform:translateY(calc(50dvh + 53%));animation-timing-function:var(--descent)}
+ 71.42857%,100%{transform:translateY(0)}
+}
+/* Traverse the viewport toward the upper hemisphere, slowing with distance. */
+.intro-approach{position:absolute;inset:0;visibility:hidden;pointer-events:none}
+.intro-approach canvas{display:block;width:100%;height:100%}
+.intro-approach img{display:block;width:min(64%,51dvh);height:auto;transform:translate(-50%,-50%)}
+.intro-preview.planet .intro-approach{
+ visibility:visible;
+}
+.intro-preview.planet .intro-approach.fallback{
+ animation:intro-approach 14s cubic-bezier(.16,.54,.35,1) both;
+}
+@keyframes intro-approach{
+ from{transform:translate(-33%,4%) scale(1)}
+ to{transform:translate(59%,44%) scale(.045)}
+}
+.intro-approach{transform-origin:0 0}
+.intro-planet p{position:absolute;bottom:-5%;left:0;margin:0;color:white;letter-spacing:.32em;font-size:clamp(14px,4vw,21px);text-shadow:0 2px 6px black;opacity:0}
+.intro-preview.planet .intro-planet p{animation:intro-planet-label 1.4s 10s both}
+@keyframes intro-planet-label{to{opacity:1}}
+@property --iris-radius{syntax:"<percentage>";inherits:false;initial-value:118%}
+.intro-iris{display:none;position:absolute;inset:0;z-index:5;pointer-events:none;
+ background:radial-gradient(circle farthest-corner,transparent calc(var(--iris-radius) - 9%),#0008 var(--iris-radius),black calc(var(--iris-radius) + 9%))}
+/* Keep the edge beyond the corners throughout the orbital shot. */
+.intro-preview.planet .intro-iris{display:block}
+.intro-preview.closing .intro-iris{animation:intro-iris-close 3.7s cubic-bezier(.34,.22,.66,.78) both}
+main:has(.intro-preview.waking) :is(header,#panel,#flash){visibility:hidden;pointer-events:none}
+.intro-preview.waking{background:transparent}
+.intro-preview.waking .intro-scene,.intro-preview.waking .intro-actions{display:none}
+.intro-preview.opening .intro-iris{animation:intro-iris-open 3.7s cubic-bezier(.34,.22,.66,.78) both}
+@keyframes intro-iris-close{from{--iris-radius:118%}to{--iris-radius:-12%}}
+@keyframes intro-iris-open{from{--iris-radius:-10%}to{--iris-radius:118%}}

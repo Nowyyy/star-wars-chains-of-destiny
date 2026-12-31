@@ -1,0 +1,180 @@
+{
+  "introMs": 4200,
+  "orbitMs": 6800,
+  "animationMs": {
+    "shoot": 2650,
+    "cover_shot": 3050,
+    "burst": 3450,
+    "cover": 1450,
+    "leave_cover": 1100,
+    "heal": 1850,
+    "shield": 1850,
+    "medpack": 1850,
+    "grenade": 2400,
+    "flee": 1200,
+    "staff_strike": 1900,
+    "staff_heavy": 3200
+  },
+  "atb": {
+    "cycleMs": 3600,
+    "active": false
+  },
+  "healing": 28,
+  "reinforcements": [
+    {
+      "id": "medic",
+      "speed": 102,
+      "name": "Aurek",
+      "side": "player",
+      "maxHp": 80,
+      "initiative": 2,
+      "skills": [
+        "heal",
+        "shield"
+      ],
+      "weapon": {
+        "id": "baton_metal",
+        "actions": [
+          "staff_strike",
+          "staff_heavy"
+        ]
+      },
+      "appearance": "aurek"
+    },
+    {
+      "id": "second",
+      "speed": 92,
+      "name": "B1-02",
+      "side": "enemy",
+      "maxHp": 75,
+      "initiative": 2,
+      "weapon": {
+        "actions": [
+          "shoot",
+          "burst"
+        ]
+      }
+    }
+  ],
+  "flankers": [
+    {
+      "id": "third",
+      "speed": 95,
+      "name": "B1-03",
+      "side": "enemy",
+      "maxHp": 65,
+      "initiative": 1,
+      "weapon": {
+        "actions": [
+          "shoot",
+          "burst"
+        ]
+      }
+    },
+    {
+      "id": "fourth",
+      "speed": 90,
+      "name": "B1-04",
+      "side": "enemy",
+      "maxHp": 65,
+      "initiative": 1,
+      "weapon": {
+        "actions": [
+          "shoot",
+          "burst"
+        ]
+      }
+    }
+  ],
+  "initiativeDie": 20,
+  "shieldReduction": 0.5,
+  "coverAccuracyPenalty": 0.3,
+  "coverTurns": 3,
+  "coverCapacity": 30,
+  "attacks": {
+    "shoot": {
+      "accuracy": 0.85,
+      "damage": 24
+    },
+    "cover_shot": {
+      "accuracy": 0.65,
+      "damage": 24
+    },
+    "burst": {
+      "accuracy": 0.55,
+      "damage": 40
+    },
+    "enemy_shot": {
+      "accuracy": 0.75,
+      "damage": 18
+    },
+    "staff_strike": {
+      "accuracy": 0.9,
+      "damage": 22
+    },
+    "staff_heavy": {
+      "accuracy": 0.7,
+      "damage": 34
+    },
+    "enemy_burst": {
+      "accuracy": 0.55,
+      "damage": 28
+    }
+  },
+  "units": [
+    {
+      "id": "hero",
+      "speed": 108,
+      "name": "Toi",
+      "side": "player",
+      "maxHp": 100,
+      "initiative": 4,
+      "weapon": {
+        "id": "fusil_test",
+        "actions": [
+          "shoot",
+          "cover_shot",
+          "burst"
+        ]
+      }
+    },
+    {
+      "id": "droid",
+      "speed": 98,
+      "name": "Droïde",
+      "side": "enemy",
+      "maxHp": 95,
+      "initiative": 3,
+      "weapon": {
+        "id": "arme_droide",
+        "actions": [
+          "shoot",
+          "burst"
+        ]
+      }
+    }
+  ],
+  "items": {
+    "medpack": {
+      "label": "Médipack",
+      "quantity": 3,
+      "healing": 35
+    },
+    "grenade": {
+      "label": "Grenade",
+      "quantity": 2,
+      "damage": 32
+    }
+  },
+  "escapeChance": 0.5,
+  "momentum": {
+    "max": 2,
+    "initial": 0,
+    "perAction": 1,
+    "onDamage": 1,
+    "costs": {
+      "staff_heavy": 2,
+      "burst": 2
+    }
+  }
+}
