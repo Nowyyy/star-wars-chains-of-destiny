@@ -1,5 +1,6 @@
 # Journal des modifications
 
+- Code réorganisé sans changement de comportement : `game.js` et `combat-test.js` découpés dans `exploration/`, `interface/` et `combat/`, styles généraux dans `base.css`, dessin du combat séparé en poses, effets et rendu.
 - Publication automatique de `dist/` sur GitHub Pages depuis `main`, sans modification du jeu.
 - Documentation : ajout de l’archive de conception du prologue du 31 décembre 2026 et de son lien dans l’index, sans modification du jeu.
 - Perspective plus visible dès les premiers pas vers le fond, réduction maximale de 14 %.

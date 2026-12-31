@@ -1,0 +1,160 @@
+// Effets de l’action en cours : tirs, impacts, étincelles et valeurs affichées.
+function beam(x,y,X,Y,col,width){
+ c.save();c.globalCompositeOperation='lighter';
+ c.strokeStyle=col;c.globalAlpha=.12;c.lineWidth=width*7;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke();
+ c.globalAlpha=.28;c.lineWidth=width*3;c.stroke();
+ c.globalAlpha=1;c.lineWidth=width;c.stroke();c.restore()
+}
+function drawGrenade(view,fx){
+ const {a,q,h}=view,{from,to,s}=fx;
+ const f=clamp01((q-.18)/(a.impactAt-.18));
+ if(q>=.18&&q<a.impactAt){
+  const x=from.muzzle[0]+(to.x-from.muzzle[0])*f;
+  const y=from.muzzle[1]+(to.chest-from.muzzle[1])*f-Math.sin(Math.PI*f)*h*.18;
+  c.fillStyle='#b8f5ff';c.beginPath();c.arc(x,y,2.3*s,0,Math.PI*2);c.fill();
+  BattleStage.light(c,x,y,6*s,'63,226,255',.5)
+ }
+ if(a.hitApplied){const f=clamp01((q-a.impactAt)/(1-a.impactAt));
+  c.save();c.globalAlpha=1-f;BattleStage.light(c,to.x,to.chest,(8+27*f)*s,'255,127,45',.9);
+  c.strokeStyle='#ffcb86';c.lineWidth=(3-2*f)*s;c.beginPath();c.arc(to.x,to.chest,(5+24*f)*s,0,Math.PI*2);c.stroke();c.restore()
+ }
+}
+// Aiming ring drawn around the target before a plain shot.
+function drawAim({q},{s,hitX,hitY,color}){
+ c.save();c.globalAlpha=Math.sin(Math.PI*q/.57)*.9;
+ const radius=s*(5+14*(1-easeBattle(q/.48)));
+ c.strokeStyle=color;c.lineWidth=1.5;
+ for(let i=0;i<4;i++){
+  const angle=i*Math.PI/2+q*2;
+  c.beginPath();c.arc(hitX,hitY,radius,angle,angle+.92);c.stroke()
+ }
+ c.restore()
+}
+function drawCharge({q},{from,color},charge){
+ const [x,y]=from.muzzle;
+ const rgb=from.bot?'255,75,37':'51,216,255',r=from.size;
+ BattleStage.light(c,x,y,(5+10*charge)*r,rgb,.82*charge);
+ c.save();c.globalAlpha=charge;c.shadowColor=color;c.shadowBlur=10;
+ for(let n=0;n<7;n++){
+  const phase=(n*.37+q*3)%1,angle=n*2.4+q*4;
+  const dx=Math.cos(angle)*r,dy=Math.sin(angle)*r,d=1+phase*6;
+  beam(x+dx*d,y+dy*d,x+dx*(d+.8),y+dy*(d+.8),color,r*.38)
+ }
+ c.fillStyle='#fffbea';c.beginPath();c.arc(x,y,r*(.35+charge*1.07),0,Math.PI*2);c.fill();c.restore()
+}
+function drawProjectile(view,fx,start,k){
+ const {a,q,shots}=view,{from,to,s,contact,hitX,hitY,color}=fx,[x,y]=from.muzzle;
+ const end=a.impacts[k];
+ const t=(q-start)/(end-start);
+ if(t<0||t>1)return;
+ // A near miss flies past the near shoulder in perspective, never toward the floor.
+ const [ox,oy]=strikeOffset(k,shots.length);
+ const destination=contact?{x:hitX+ox*s,y:hitY+oy*s}:missedShotEndpoint(from,to,k);
+ const dx=destination.x-x,dy=destination.y-y;
+ c.save();
+ if(!contact)c.globalAlpha=1-easeBattle((t-.8)/.2);
+ const X=x+t*dx,Y=y+t*dy;
+ const rgb=from.bot?'255,68,31':'44,211,255';
+ BattleStage.light(c,X,Y,3*s,rgb,.28);
+ BattleStage.light(c,x,y,8*s,rgb,.55*(1-t));
+ c.shadowColor=color;c.shadowBlur=3;
+ if(t<.45)for(let n=0;n<8;n++){
+  const angle=n*Math.PI/4,r=s*(1-t*2)*(n%2?2:4);
+  beam(x,y,x+r*Math.cos(angle),y+r*Math.sin(angle),'#fff4cd',s*.69)
+ }
+ const tail=Math.min(t,.26);
+ beam(X-dx*tail,Y-dy*tail,X,Y,color,s*.5);
+ beam(X-dx*tail,Y-dy*tail,X,Y,'#fffbea',s*.22);c.restore()
+}
+function drawShots(view,fx){
+ const {a,q,shots}=view;
+ if(a.action==='shoot'&&q<.57)drawAim(view,fx);
+ const startCharge=a.action==='cover_shot'?.31:.12;
+ const charge=easeBattle((q-startCharge)/(shots[0]-startCharge));
+ if(q<shots[0]&&charge>0)drawCharge(view,fx,charge);
+ shots.forEach((start,k)=>drawProjectile(view,fx,start,k))
+}
+// A brief metallic sweep follows the weapon through its acceleration.
+function drawStaffSweep({a,q},{from,to}){
+ const f=clamp01((q-.46)/.19),side=Math.sign(to.x-from.x)||1;
+ c.save();c.globalAlpha=Math.sin(Math.PI*f)*.48;c.strokeStyle='#d2ccc1';
+ c.lineWidth=(a.action==='staff_heavy'?3:1.9)*from.size;c.shadowBlur=0;
+ c.beginPath();c.ellipse(from.x+side*7*from.size,from.chest-(a.action==='staff_heavy'?9:0)*from.size,
+  20*from.size,(a.action==='staff_heavy'?24:15)*from.size,0,side>0?-1.35:Math.PI-.3,side>0?.35:Math.PI+1.35);
+ c.stroke();c.restore()
+}
+function drawStaffSparks({a,q},{s,hitX,hitY}){
+ const f=(q-a.impactAt)/(a.action==='staff_heavy'?.24:.15);
+ if(f<0||f>=1)return;
+ const heavy=a.action==='staff_heavy',n=heavy?18:10;
+ c.save();c.globalAlpha=1-easeBattle(f);c.lineCap='square';
+ for(let i=0;i<n;i++){
+  const angle=i*2.399,dist=s*(2+Math.sqrt(f)*(heavy?13:8)*(0.55+(i%4)*.16));
+  const x=hitX+Math.cos(angle)*dist,y=hitY+Math.sin(angle)*dist+f*f*7*s;
+  c.fillStyle=i%3===0?'#eadfc8':i%3===1?'#a6a4a0':'#6f6a63';
+  const size=s*(heavy?1.25:.85)*(1-.35*f);
+  c.fillRect(x,y,size*(i%2?1.8:1),size)
+ }
+ if(heavy){
+  c.strokeStyle='#e3d8c6';c.lineWidth=1.5*s*(1-f);
+  c.beginPath();c.arc(hitX,hitY,(3+16*f)*s,0,Math.PI*2);c.stroke()
+ }
+ c.restore()
+}
+function drawImpacts({a,q},{s,hitX,hitY}){
+ a.impacts.forEach((at,index)=>{
+  const f=(q-at)/(index===a.impacts.length-1?.16:.072);
+  if(f<0||f>=1)return;
+  const [ox,oy]=strikeOffset(index,a.impacts.length);
+  const x=hitX+ox*s,y=hitY+oy*s;
+  c.save();c.globalAlpha=1-f;
+  BattleStage.light(c,x,y,13*s,'255,140,51',.86);
+  c.shadowBlur=6;c.shadowColor='#ffad3d';
+  for(let n=0;n<14;n++){
+   const angle=n*2.4+index*1.73,r=s*(1+Math.sqrt(f)*(4+n%7));
+   const dx=Math.cos(angle),dy=Math.sin(angle);
+   const X=x+dx*r,Y=y+dy*r+6*s*f*f;
+   beam(X,Y,X+dx*s*(2-f),Y+dy*s*(2-f),n%3?'#fff5bf':'#ff922b',s*.46)
+  }
+  c.fillStyle='#fffee6';c.beginPath();c.arc(x,y,s*2.4*(1-f),0,Math.PI*2);c.fill();
+  c.restore()
+ })
+}
+function drawOutcome({a,q,offensive},{to,s,hitX,hitY}){
+ const f=clamp01((q-a.impactAt)/(1-a.impactAt)),support=!offensive;
+ c.globalAlpha=1-easeBattle((f-.72)/.28);
+ c.shadowBlur=9;c.shadowColor=support?'#48ffba':'#ff922b';
+ if(support)for(let k=0;k<15;k++){
+  const angle=k*2.4,r=s*(1+Math.sqrt(f)*(6+k%6));
+  const X=to.x+Math.cos(angle)*r,Y=to.chest+Math.sin(angle)*r+(support?-9:9)*s*f*f;
+  beam(X,Y,X+Math.cos(angle)*s,Y+Math.sin(angle)*s,support?'#88ffce':k%2?'#fffbdc':'#ffac34',s*.57)
+ }
+ c.textAlign='center';c.font='700 '+Math.max(15,6.6*s)+'px system-ui';
+ c.shadowColor='#080c18';c.shadowBlur=4;c.fillStyle=support?'#84ffd1':a.hit?'#effcff':'#a6e9ff';
+ const label=support?((a.action==='heal'||a.action==='medpack')?'+'+a.healing+' PV':'PROTÉGÉ'):a.hit?'−'+a.damage+' PV':a.coverHit?'À COUVERT':'RATÉ';
+ const top=Math.max(92,to.top-(2+4*f)*s);
+ c.lineWidth=3;c.strokeStyle='#151324';c.strokeText(label,to.x,top);c.fillText(label,to.x,top)
+ if(a.absorbed){
+  const text=a.broken?'Abri détruit −'+a.absorbed:'Abri −'+a.absorbed;
+  c.font='bold '+Math.max(12,4.7*s)+'px system-ui';c.fillStyle=a.broken?'#ffb093':'#92fbff';
+  c.strokeText(text,hitX,hitY-(10+5*f)*s);c.fillText(text,hitX,hitY-(10+5*f)*s)
+ }
+}
+function drawEffects(view){
+ const {a,q,offensive,melee,poses}=view,from=poses[a.actorId],to=poses[a.targetId],s=to.size;
+ const barrier=combatView.barriers.get(a.targetId);
+ if(a.coverHit&&barrier)
+  a.blockAnchor=barrier.target;
+ const contact=a.hit||a.coverHit;
+ const offset=a.blockAnchor&&coverPoint(to,poses[a.blockAnchor]);
+ const hitX=offset?to.x+offset.x:to.x,hitY=offset?to.y+offset.y-7*s:to.chest;
+ const color=from.bot?'#ff5333':'#31edff';
+ const fx={from,to,s,contact,hitX,hitY,color};
+ c.lineCap='round';
+ if(a.action==='grenade')drawGrenade(view,fx);
+ else if(offensive&&!melee)drawShots(view,fx);
+ if(melee&&q>.46&&q<.65)drawStaffSweep(view,fx);
+ if(melee&&contact)drawStaffSparks(view,fx);
+ if(offensive&&contact&&!melee)drawImpacts(view,fx);
+ if(a.hitApplied&&!CombatCore.actions[a.action].self)drawOutcome(view,fx)
+}

@@ -17,7 +17,7 @@ Choix du joueur : être découvert rapidement ou non ; manifestations possibles 
 - Le texte incliné à 35° défile sur toute la hauteur pendant 90 s à vitesse normale. Maintenir le doigt ou le clic hors boutons accélère toute la cinématique ×8 jusqu’au relâchement. Toucher la scène ou déplacer la souris rappelle les commandes. Sans musique.
 - Geboth rejoint le centre en 10 s et reste fixe 4 s. Un Venator 3D à facettes, rendu dans un canevas adapté au format de l’écran depuis [le maillage](../../dist/venator.json) exporté par [Blender](../../art/export-venator.py), survole la caméra en gros plan dans l’axe de la proue, sans roulis ni inclinaison latérale, pendant environ 6 s puis s’éloigne vers Geboth, propulseurs visibles ([modèle Blender](../../art/venator.blend), [image de secours](../../dist/venator.webp)). Deux plans d’étoiles remontent plus lentement et s’arrêtent avec elle. Son nom apparaît en bas à gauche dès l’arrêt. Le cercle à bord diffus part au-delà des coins, se ferme puis se rouvre sur la chambre en 3,7 s par phase. Les commandes et le message de réveil apparaissent en fondu sur 1 s, à partir de 2 s après la réouverture complète, sauf en cas de saut manuel.
 - « Passer au réveil » et « Retour à la partie » ; après le réveil, le menu permet de terminer l’essai. Aucun démarrage de quête. Le personnage est placé dans la chambre sans animation de réveil spécifique.
-- Sources : [intro.js](../../dist/intro.js), [intro.css](../../dist/intro.css), intégration dans [game.js](../../dist/game.js).
+- Sources : [intro.js](../../dist/intro.js), [intro.css](../../dist/intro.css), intégration dans [exploration/intro-preview.js](../../dist/exploration/intro-preview.js).
 
 ## 📋 Journée et attaque — version de conception
 
@@ -27,7 +27,7 @@ Choix du joueur : être découvert rapidement ou non ; manifestations possibles 
 - Trouver des armures dans la grotte uniquement avec les deux personnages et se changer discrètement ; récupérer sur les clones des blasters plus puissants avec accès à la rafale.
 - Préciser le déroulement exact des rencontres, le trajet et les conséquences de la fuite avant intégration. Le rôle exact du compagnon et ses embranchements futurs restent à valider.
 
-## 🟡 Socle conservé dans game.js
+## 🟡 Socle conservé
 
 - Création minimale : prénom (24 caractères maximum), garçon/fille, placement au RDC.
 - `morning=0,1,2` : manger au frigo, prendre tenue près du lit à l'étage, sortir. Sortie et montée sont bloquées avant les obligations.
@@ -46,4 +46,4 @@ Choix du joueur : être découvert rapidement ou non ; manifestations possibles 
 
 ## Sources/dépendances
 
-[game.js](../../dist/game.js) : `fresh`, `characterSetup`, `use`, `menu`. [monde.json](../../dist/donnees/monde.json) : noms et objectifs. [DIALOGUES](DIALOGUES.md) : textes et séparation des règles. [SAVE_SYSTEM](../technical/SAVE_SYSTEM.md) : persistance.
+[exploration/state.js](../../dist/exploration/state.js) : `fresh` ; [exploration/main.js](../../dist/exploration/main.js) : `characterSetup` ; [exploration/input.js](../../dist/exploration/input.js) : `use` ; [interface/pause-menu.js](../../dist/interface/pause-menu.js) : `menu`. [monde.json](../../dist/donnees/monde.json) : noms et objectifs. [DIALOGUES](DIALOGUES.md) : textes et séparation des règles. [SAVE_SYSTEM](../technical/SAVE_SYSTEM.md) : persistance.

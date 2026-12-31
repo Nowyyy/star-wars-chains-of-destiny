@@ -21,13 +21,17 @@ gameRoot.addEventListener('pointerdown',event=>{
 },{capture:true,passive:true});
 function btn(label,fn,cls=''){let b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;return b}
 function title(tag,name){$('#tag').textContent=tag;$('h1').textContent=name}
+// Switch scene: play the transition, clear the panel and release every control.
 function init(type){
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
- if(type==='fight'||scene==='fight')$('#stage').animate([{clipPath:'inset(48% 0)',filter:'brightness(3)'},{clipPath:'inset(0)',filter:'none'}],480);
- else if(type!==scene)$('#stage').animate([{opacity:.4},{opacity:1}],300);
- panel.animate([{opacity:.4,transform:'translateY(12px)'},{opacity:1,transform:'none'}],230)
+  if(type==='fight'||scene==='fight')$('#stage').animate([{clipPath:'inset(48% 0)',filter:'brightness(3)'},{clipPath:'inset(0)',filter:'none'}],480);
+  else if(type!==scene)$('#stage').animate([{opacity:.4},{opacity:1}],300);
+  panel.animate([{opacity:.4,transform:'translateY(12px)'},{opacity:1,transform:'none'}],230)
  }
- stop();scene=type;document.querySelector('main').className=type;if(type==='walk')revealHud();paused=false;panel.innerHTML='';panel.scrollTop=0;$('#menu').disabled=locked;$('#flash').textContent=''}
+ stop();scene=type;paused=false;document.querySelector('main').className=type;
+ if(type==='walk')revealHud();
+ panel.innerHTML='';panel.scrollTop=0;$('#menu').disabled=locked;$('#flash').textContent=''
+}
 function explore(){
  init('walk');
  panel.innerHTML=`<small>GEBOTH</small><h2></h2><div class="row"><div id="pad"></div><div id="move">

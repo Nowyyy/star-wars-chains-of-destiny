@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const {loadScripts}=require('./helpers');
+const {loadCombat}=require('./helpers');
 const ctx={document:{querySelector:()=>null},window:{addEventListener(){}},Image:class{},matchMedia:()=>({matches:false}),performance:{now:()=>0},TeamManagement:require('../dist/team-management'),CombatProgression:require('../dist/progression'),CombatCore:require('../dist/combat-core')};
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync('dist/battle-stage.js','utf8'),ctx);loadScripts('combat',ctx);
+vm.runInContext(fs.readFileSync('dist/battle-stage.js','utf8'),ctx);loadCombat(ctx);
 const cfg=require('../dist/combat-config.json');
 const cam=vm.runInContext('BattleStage.opening',ctx);
 for(const units of [cfg.units,[...cfg.units,...cfg.reinforcements],[...cfg.units,...cfg.reinforcements,...cfg.flankers]]){

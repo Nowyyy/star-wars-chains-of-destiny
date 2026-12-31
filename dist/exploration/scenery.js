@@ -27,7 +27,6 @@ function haze(w,h){
  mist.addColorStop(0,'#c7add16b');mist.addColorStop(.65,'#bf9cca19');mist.addColorStop(1,'#cbb8ea00');box(0,0,w,h*.56,mist);
  for(let i=0;i<18;i++)box((clock*.018+i*137+w-s.x*1.6)%w,(clock*.009+i*83+h-s.y*.8)%h,2,2,'#ffe5ab96')
 }
-const corridorArt=new Image();corridorArt.src='corridor.webp?v=alley152';
 // World-space light pools move with the scene and remain behind characters.
 function explorationGlow(kind){
  const lights={
@@ -65,57 +64,57 @@ function alleySmoke(ctx,time){
  }
  ctx.restore();
 }
-function corridorDraw(w,h){
- const length=ZoneTransitions.alleyWidth,height=563;
- const footY=height*corridorY,worldX=corridorX*ZoneTransitions.alleyScale;
- const scale=Math.max(w/560,h/height),viewW=w/scale,viewH=h/scale;
- const camX=Math.max(0,Math.min(length-viewW,worldX-viewW/2));
- const camY=Math.max(0,Math.min(height-viewH,footY-viewH*.76));
- c.save();c.scale(scale,scale);c.translate(-camX,-camY);
- box(0,0,length,height,'#332637');
- if(corridorArt.naturalWidth)c.drawImage(corridorArt,0,0,length,height);
- if(camY<51)alleySmoke(c,clock);
- explorationGlow('corridor');
-
- // Subtle dust in the lamplight, behind the character.
+const zoneArt={};
+for(const [name,file] of Object.entries({corridor:'corridor.webp?v=alley152',home:'home.webp?v=room143',upstairs:'upstairs.webp?v=room142',
+ mine:'mine.webp?v=gas-geboth-2',residential:'residential.webp?v=street150'})){zoneArt[name]=new Image();zoneArt[name].src=file}
+function drawZone(w,h){
+ if(zone==='port')drawPort(w,h);else if(inHouse())drawRoom(w,h);else drawStreet(w,h)
+}
+function drawPlayer(x,y){sprite(x,y,0,ZoneTransitions.actorScale(zone,corridorX,corridorY),false,walking)}
+// Subtle dust in the lamplight, behind the character.
+function alleyDust(length,height){
  for(let i=0;i<32;i++){
   const x=(i*173+clock*.009)%length,y=height*.59+(i*79+clock*.006)%(height*.30);
   c.globalAlpha=.12+.15*(.5+.5*Math.sin(i+clock/900));box(x,y,1.3,1.3,'#ffcf94');
  }
- c.globalAlpha=1;
- sprite(worldX,footY,0,ZoneTransitions.actorScale(zone,corridorX,corridorY),false,walking);
- c.restore();
+ c.globalAlpha=1
 }
-const homeArt=new Image();homeArt.src='home.webp?v=room143';
-const upstairsArt=new Image();upstairsArt.src='upstairs.webp?v=room142';
-const mineArt=new Image();mineArt.src='mine.webp?v=gas-geboth-2';
-const residentialArt=new Image();residentialArt.src='residential.webp?v=street150';
-function residentialDraw(w,h){
- const length=zone==='residential'?ZoneTransitions.streetWidth:1000,height=563;
- const footY=height*corridorY,worldX=length*(.05+corridorX*.9/850);
- if(zone==='upstairs'||zone==='home'){
-  const art=zone==='home'?homeArt:upstairsArt;
-  const x=corridorX,y=corridorY,scale=Math.max(w/960,h/1024);
-  // Keep the floor anchored vertically. Let the actor travel across the frame.
-  const viewW=w/scale,viewH=h/scale;
-  const camX=Math.max(0,Math.min(1536-viewW,x-viewW*(.5+.34*(x/1536-.5))));
-  const camY=Math.max(0,Math.min(1024-viewH,Math.min(960-viewH,y-Math.min(310,viewH*.65))));
-  box(0,0,w,canvas.clientHeight,'#000');c.save();c.scale(scale,scale);c.translate(-camX,-camY);
-  if(art.naturalWidth)c.drawImage(art,0,0);
-  explorationGlow(zone);
-  sprite(x,y,0,ZoneTransitions.actorScale(zone,x,y),false,walking);
-  c.restore();return;
- }
+// Alley, street and mine: horizontal scrolling over a backdrop 563 units high.
+function drawStreet(w,h){
+ const alley=zone==='corridor',height=563,length=alley?ZoneTransitions.alleyWidth:zone==='residential'?ZoneTransitions.streetWidth:1000;
+ const footY=height*corridorY,worldX=alley?corridorX*ZoneTransitions.alleyScale:length*(.05+corridorX*.9/850);
  const scale=Math.max(w/560,h/height),viewW=w/scale,viewH=h/scale;
  const camX=Math.max(0,Math.min(length-viewW,worldX-viewW/2));
- const camY=zone==='residential'?Math.max(0,Math.min(height-viewH,footY-viewH*.8)):0;
- c.save();c.scale(scale,scale);c.translate(-camX,-camY);box(0,0,length,height,'#332637');
- const art=zone==='mine'?mineArt:residentialArt;if(art.naturalWidth)c.drawImage(art,0,0,length,height);
+ const camY=zone==='mine'?0:Math.max(0,Math.min(height-viewH,footY-viewH*(alley?.76:.8)));
+ c.save();c.scale(scale,scale);c.translate(-camX,-camY);
+ box(0,0,length,height,'#332637');
+ const art=zoneArt[zone];if(art.naturalWidth)c.drawImage(art,0,0,length,height);
+ if(alley&&camY<51)alleySmoke(c,clock);
  explorationGlow(zone);
- sprite(worldX,footY,0,ZoneTransitions.actorScale(zone,corridorX,corridorY),false,walking);c.restore();
+ if(alley)alleyDust(length,height);
+ drawPlayer(worldX,footY);c.restore()
 }
-function mapDraw(w,h){
- let sc=Math.max(w/517,h/965,Math.min(w/650,h/615,1));
+function drawRoom(w,h){
+ const art=zoneArt[zone],x=corridorX,y=corridorY,scale=Math.max(w/960,h/1024);
+ // Keep the floor anchored vertically. Let the actor travel across the frame.
+ const viewW=w/scale,viewH=h/scale;
+ const camX=Math.max(0,Math.min(1536-viewW,x-viewW*(.5+.34*(x/1536-.5))));
+ const camY=Math.max(0,Math.min(1024-viewH,Math.min(960-viewH,y-Math.min(310,viewH*.65))));
+ box(0,0,w,canvas.clientHeight,'#000');c.save();c.scale(scale,scale);c.translate(-camX,-camY);
+ if(art.naturalWidth)c.drawImage(art,0,0);
+ explorationGlow(zone);drawPlayer(x,y);c.restore()
+}
+// Aurek walks out of the player, stands beside the speaker, then walks back.
+function companionActor(){
+ if(!aurekDialogue||(scene!=='story'&&aurekDialogue.phase!=='return'))return null;
+ const {started,target,phase}=aurekDialogue,t=Math.min(1,Math.max(0,(clock-started)/550)),e=CompanionPlacement.fraction(aurekDialogue,clock);
+ return {x:s.x+(target.x-s.x)*e,y:s.y+(target.y-s.y)*e,id:8,walk:t<1,
+  facing:phase==='return'?Math.atan2(s.x-target.x,s.y-target.y):target.heading}
+}
+// Scale shared by the port drawing and by clicks on its ground.
+function portScale(w,h){return Math.max(w/517,h/965,Math.min(w/650,h/615,1))}
+function drawPort(w,h){
+ const sc=portScale(w,h),companion=companionActor();
  c.save();c.translate(w/2,h*.58);c.scale(sc,sc);c.translate(-s.x*10,-Math.max(s.y,56)*10);
  if(town.naturalWidth)c.drawImage(town,-115,-90,1230,1490);
  explorationGlow('port');
@@ -123,9 +122,13 @@ function mapDraw(w,h){
  drawProp(520,925,'crate',Math.PI);
  drawProp(870,730,'terminal',-Math.PI/2);
  atmosphere();
- let people=[[s.x,s.y,0],...locals.map(n=>[n.x,n.y,n.id])];
- if(aurekDialogue&&(scene==='story'||aurekDialogue.phase==='return')){const t=Math.min(1,Math.max(0,(clock-aurekDialogue.started)/550)),e=CompanionPlacement.fraction(aurekDialogue,clock),dest=aurekDialogue.target,facing=aurekDialogue.phase==='return'?Math.atan2(s.x-dest.x,s.y-dest.y):dest.heading;people.push([s.x+(dest.x-s.x)*e,s.y+(dest.y-s.y)*e,8,facing,t<1])}
- for(let [x,y] of [[14,60],[86,60],[14,89],[86,89],[42,47],[58,47],[42,94],[58,94]])people.push([x,y,-1]);people.sort((a,b)=>a[1]-b[1]).forEach(([x,y,id,facing,companionWalking])=>id===-1?lamp(x*10,y*10):sprite(x*10,y*10,id,ZoneTransitions.actorScale('port',x,y),id===1,id===8?companionWalking:x===s.x&&y===s.y&&walking,facing));
+ const actors=[{x:s.x,y:s.y,id:0,walk:walking},...locals];
+ if(companion)actors.push(companion);
+ for(const [x,y] of LAMPS)actors.push({x,y,lamp:true});
+ for(const {x,y,id,walk=false,facing,lamp:post} of actors.sort((a,b)=>a.y-b.y)){
+  if(post)lamp(x*10,y*10);
+  else sprite(x*10,y*10,id,ZoneTransitions.actorScale('port',x,y),id===1,walk,facing)
+ }
  c.restore();haze(w,h);
 }
 function drawProp(x,y,type,angle=0){

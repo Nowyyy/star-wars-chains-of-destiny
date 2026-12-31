@@ -38,6 +38,10 @@ Node.js 24.24.0 : 14 scripts réussis, 0 échec, environ 11,2 s. Les tests ne va
 
 Les 14 scripts passent, y compris le nouveau scénario d'intégration ATB. Prévisualisation navigateur : démarrage libre, pause/aide ATB, inventaire et dialogue du billet, démarrage du simulateur et tir/rafale vérifiés. Aucun parcours complet du nouveau prologue ni essai sur appareil mobile physique réalisé.
 
+## Réorganisation du code du 31 décembre 2026
+
+Les 19 scripts passent. Ancien et nouveau code comparés dans Chromium à horloge et hasard figés (PC, mobile portrait, paysage court) : 7 150 empreintes du canvas, de l’état, du DOM et de l’écran sur les zones, transitions, dialogues, menus, introduction, sauvegardes et combats. Aucun écart de canvas, d’état ou de DOM ; captures identiques au bruit de rendu près. Aucun appareil physique testé.
+
 ## Vérification manuelle (à effectuer pour l'interface et les changements structurants)
 
 - PC : clavier, souris, clic PNJ, arrêt du déplacement en perte de focus, menu pause.

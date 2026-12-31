@@ -18,7 +18,7 @@ La fiche réunit quatre places à gauche, le buste et les statistiques à droite
 
 `chains-of-destiny-simulation-team-v1` conserve les armes, les autres emplacements et la présence d’Aurek. Les anciennes données à deux armes restent compatibles. Si le stockage est indisponible, les choix restent en mémoire pendant la session. Cette clé ne modifie pas la sauvegarde de l’histoire ni la progression de simulation. Voir [SAVE_SYSTEM](../technical/SAVE_SYSTEM.md).
 
-[icons/](../../dist/icons/) contient les icônes de l’essai. [team-management.js](../../dist/team-management.js) gère les attributions et échanges ; [game.js](../../dist/game.js) affiche les écrans et la confirmation ; [combat-test.js](../../dist/combat-test.js) applique les armes aux seules simulations.
+[icons/](../../dist/icons/) contient les icônes de l’essai. [team-management.js](../../dist/team-management.js) gère les attributions et échanges ; [interface/team-screen.js](../../dist/interface/team-screen.js) affiche les écrans et la confirmation ; [combat/](../../dist/combat/) applique les armes aux seules simulations.
 
 ## Réglages de développement
 

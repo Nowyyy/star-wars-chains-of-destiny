@@ -13,7 +13,7 @@
 | home | Maison - RDC | Monter devant les marches → upstairs ; porte à marches en bas → residential | home.webp |
 | upstairs | Maison - Étage | Palier gauche → home par les marches diagonales | upstairs.webp |
 
-Les seuils, coordonnées et chemins de transition sont dans [game.js](../../dist/game.js) et [transitions.js](../../dist/transitions.js). Voir [Exploration](../gameplay/EXPLORATION.md).
+Les seuils, coordonnées et chemins de transition sont dans [exploration/zones.js](../../dist/exploration/zones.js) et [transitions.js](../../dist/transitions.js). Voir [Exploration](../gameplay/EXPLORATION.md).
 
 Le quai abrite Mara, Venn, CT-4092, des lampes, une caisse et un terminal. Les autres cartes sont des décors navigables ; la mine du nouveau scénario n'est pas encore développée au-delà de son entrée dans cette version.
 

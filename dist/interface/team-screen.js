@@ -34,11 +34,6 @@ function showTeamScreen(onClose,view=panel){
     term.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icon+'"/></svg>';
    term.append(label);return term
   }
-  function node(tag,cls,text){
-   const el=document.createElement(tag);el.className=cls;
-   if(text!=null)el.textContent=text;
-   return el
-  }
   function bust(id){
    const el=node('span','team-portrait '+(id==='hero'?'team-portrait-player':'team-portrait-aurek'));
    el.setAttribute('aria-hidden','true');

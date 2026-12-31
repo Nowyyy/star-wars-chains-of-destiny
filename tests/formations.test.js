@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {loadScripts}=require('./helpers');
+const {loadCombat}=require('./helpers');
 const ctx={TeamManagement:require('../dist/team-management'),CombatProgression:require('../dist/progression'),document:{querySelector:()=>null},window:{addEventListener(){}}};
 vm.createContext(ctx);
-loadScripts('combat',ctx);
+loadCombat(ctx);
 const cfg=require('../dist/combat-config.json');
 let seed=17;
 const random=()=>((seed=seed*16807%2147483647)/2147483647);

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const {loadScripts}=require('./helpers');
+const {loadCombat}=require('./helpers');
 const context={document:{createElement(){
  const canvas={getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:im=>canvas.pixels=im.data})};
  return canvas
@@ -27,7 +27,7 @@ context.document.querySelector=()=>null;
 context.window={addEventListener(){}};
 context.CombatProgression=require('../dist/progression');
 context.TeamManagement=require('../dist/team-management');
-loadScripts('combat',context);
+loadCombat(context);
 for(const id of [0,1,6]){
  const slot={bot:id===6,back:id===1};
  const period=slot.bot?3850:3400;

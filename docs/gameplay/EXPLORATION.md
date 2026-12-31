@@ -26,6 +26,6 @@ Les libellés sont externalisés dans [monde.json](../../dist/donnees/monde.json
 
 ## Sources
 
-[game.js](../../dist/game.js) : `move`, `free`, `route`, `explore`, `talk`, `use`, `inventory`, `changeZone`. [transitions.js](../../dist/transitions.js) : chemins entre zones. [index.html](../../dist/index.html) : layout et commandes.
+[exploration/movement.js](../../dist/exploration/movement.js) : `move`, `free`, `route`, `talk`. [exploration/input.js](../../dist/exploration/input.js) : `use`. [exploration/zones.js](../../dist/exploration/zones.js) : `changeZone`. [exploration/scenery.js](../../dist/exploration/scenery.js) : décors. [interface/hud.js](../../dist/interface/hud.js) : `explore`. [interface/inventory.js](../../dist/interface/inventory.js) : `inventory`. [transitions.js](../../dist/transitions.js) : chemins entre zones. [index.html](../../dist/index.html) : layout et commandes.
 
 Le bandeau affiche « Geboth — zone » et l’objectif ou « Exploration libre ». Le bouton Journal ouvre un avis de disponibilité future. Aucune quête, aucun briefing ni état de progression ne sont simulés.

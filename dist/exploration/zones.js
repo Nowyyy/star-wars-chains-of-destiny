@@ -8,10 +8,6 @@ function changeZone(next){
  stop();$('#menu').disabled=true;
  transition={next,from:zone,phase:'exit',fade:0,waypoints:path.exit.map(p=>p.slice()),spawn:path.spawn,enter:path.enter.map(p=>p.slice())};
 }
-function configureZone(next){
- zone=next;
- refreshZoneControls();
-}
 function refreshZoneControls(){
  const objective=libelle('objectifs','exploration_libre','Exploration libre');
  const indications={
@@ -21,28 +17,36 @@ function refreshZoneControls(){
   home:['maison','Cuisine et salon. Les escaliers mènent à l’étage.'],
   upstairs:['etage','Chambre et salle de bain. Reprends les escaliers pour descendre.']
  };
- const morning=zone==='home'||zone==='upstairs';
- const task=morning&&s.morning===0?libelle('objectifs','repas','Prends ton repas dans la cuisine à gauche.'):
-  morning&&s.morning===1?libelle('objectifs','tenue','Monte chercher ta tenue de mineur.'):
+ const task=inHouse()&&s.morning===0?libelle('objectifs','repas','Prends ton repas dans la cuisine à gauche.'):
+  inHouse()&&s.morning===1?libelle('objectifs','tenue','Monte chercher ta tenue de mineur.'):
   indications[zone]?libelle('indications',...indications[zone]):objective;
  $('#panel h2').textContent=task;
  syncExplorationHeader()
 }
+// Walk to the threshold, fade out, swap the zone, fade in, walk inside.
 function updateTransition(dt){
  if(!transition)return;
  const tr=transition;
- if(tr.phase==='exit'||tr.phase==='enter'){
-  const room=zone==='home'||zone==='upstairs',pos=zonePosition(),port=zone==='port';
-  const step=ZoneTransitions.advance(pos,tr.waypoints,(room?205:135)*dt,room?1:port?10:zone==='corridor'?ZoneTransitions.alleyScale:zone==='residential'?ZoneTransitions.streetScale:900/850,room?1:port?10:563);
-  setZonePosition(step);if(step.heading!==null)heading=room?roomFacing(step.heading):step.heading;walking=!step.done;
-  if(step.done){walking=false;if(tr.phase==='exit'){tr.phase='fadeout';tr.fade=0}else{transition=null;stop();$('#menu').disabled=locked;}}
- }else if(tr.phase==='fadeout'){
+ if(tr.phase==='fadeout'){
   tr.fade=Math.min(1,tr.fade+dt/.32);
-  if(tr.fade>=1){configureZone(tr.next);setZonePosition({x:tr.spawn[0],y:tr.spawn[1]});const facing=ZoneTransitions.initialHeading(tr.spawn,tr.enter,(tr.next==='home'||tr.next==='upstairs')?1:tr.next==='port'?10:tr.next==='corridor'?ZoneTransitions.alleyScale:tr.next==='residential'?ZoneTransitions.streetScale:900/850,(tr.next==='home'||tr.next==='upstairs')?1:tr.next==='port'?10:563);if(facing!==null)heading=inHouse()?roomFacing(facing):facing;tr.phase='fadein';tr.waypoints=tr.enter;$('#menu').disabled=true}
+  if(tr.fade>=1)enterZone(tr)
+ }else if(tr.phase==='fadein'){
+  tr.fade=Math.max(0,tr.fade-dt/.32);if(tr.fade<=0)tr.phase='enter'
  }else{
-  tr.fade=Math.max(0,tr.fade-dt/.32);if(tr.fade<=0)tr.phase='enter';
+  const step=ZoneTransitions.advance(zonePosition(),tr.waypoints,(inHouse()?205:135)*dt,...ZoneTransitions.zoneScale(zone));
+  setZonePosition(step);faceGround(step.heading);walking=!step.done;
+  if(!step.done)return;
+  if(tr.phase==='exit'){tr.phase='fadeout';tr.fade=0}
+  else{transition=null;stop();$('#menu').disabled=locked}
  }
 }
+function enterZone(tr){
+ zone=tr.next;refreshZoneControls();
+ setZonePosition({x:tr.spawn[0],y:tr.spawn[1]});
+ faceGround(ZoneTransitions.initialHeading(tr.spawn,tr.enter,...ZoneTransitions.zoneScale(zone)));
+ tr.phase='fadein';tr.waypoints=tr.enter
+}
+function faceGround(angle){if(angle!==null)heading=inHouse()?roomFacing(angle):angle}
 
 // The location and current objective live in the header during exploration.
 function syncExplorationHeader(){

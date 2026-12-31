@@ -77,6 +77,12 @@
   const t=clamp((anchor-depth)/(anchor-far),-.25,1);
   return base*(1-(t > 0 ? .14*t*(1.35-.35*t) : .08*t));
  }
+ // Ground units per coordinate, to measure distances and headings in each zone.
+ function zoneScale(zone){
+  if(zone==='home'||zone==='upstairs')return [1,1];
+  if(zone==='port')return [10,10];
+  return [zone==='corridor'?alleyScale:zone==='residential'?streetScale:900/850,563];
+ }
  function alleyStep(x,y,dx,dy){
   const py=clamp((y+dy)*614,451,536);
   const px=clamp((x+dx)*1536/850,0,1410+(py-451)*.43);
@@ -117,5 +123,5 @@
   }
   return {x,y,heading,done:waypoints.length===0};
  }
- root.ZoneTransitions={plan,advance,initialHeading,alleyWidth,alleyScale,alleyStep,actorScale,streetWidth,streetScale,streetStep,streetEntrance,roomMotion,homeStep,upstairsStep};if(typeof module!=='undefined')module.exports=root.ZoneTransitions;
+ root.ZoneTransitions={plan,advance,initialHeading,zoneScale,alleyWidth,alleyScale,alleyStep,actorScale,streetWidth,streetScale,streetStep,streetEntrance,roomMotion,homeStep,upstairsStep};if(typeof module!=='undefined')module.exports=root.ZoneTransitions;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -1,4 +1,4 @@
-# État actuel — 30 décembre 2026
+# État actuel — 31 décembre 2026
 
 Référence : nettoyage après la version documentaire 88 (commit de départ `b29809a`). Code web statique HTML/JS/Canvas 2D et CSS. Aucun projet Godot ni paquet npm dans ce dépôt.
 
@@ -20,10 +20,10 @@ Référence : nettoyage après la version documentaire 88 (commit de départ `b2
 | Progression de simulation | 🟡 EXP et niveaux isolés, gains narratifs à définir | [Combat](gameplay/COMBAT.md) |
 | Équipement narratif et audio | ❓ pas de module constaté | [Problèmes](KNOWN_ISSUES.md) |
 
-Le démarrage est volontairement forcé par `FREE_EXPLORE=true` dans `dist/game.js`. L'ancienne quête et ses embranchements ne sont plus présents. Les futures rencontres narratives utilisent exclusivement le moteur ATB via `startEncounter` ; aucune rencontre d'histoire n'est encore déclenchée.
+Le démarrage est volontairement forcé par `FREE_EXPLORE=true` dans `dist/exploration/state.js`. L'ancienne quête et ses embranchements ne sont plus présents. Les futures rencontres narratives utilisent exclusivement le moteur ATB via `startEncounter` ; aucune rencontre d'histoire n'est encore déclenchée.
 
 ## Vérification
 
-14 scripts automatisés réussis, avec scénario supplémentaire de rencontre ATB. Prévisualisation navigateur : démarrage, pause/aide, dialogue du billet, combat et tirs vérifiés ; mobile réel et parcours narratif complet non vérifiés. Voir [TESTING](technical/TESTING.md).
+19 scripts automatisés réussis, avec scénario supplémentaire de rencontre ATB. Prévisualisation navigateur : démarrage, pause/aide, dialogue du billet, combat et tirs vérifiés ; mobile réel et parcours narratif complet non vérifiés. Voir [TESTING](technical/TESTING.md).
 
 Aurek : présent par défaut dans le combat d’essai, et pendant les dialogues avec les PNJ du quai. Placement et trajectoire contrôlés contre les obstacles du quai, avec orientation vers le PNJ puis retour animé vers le protagoniste à la fin ; aucun placement si les positions sont bloquées. L’équipe et le modèle 3D texturé restent à développer.
