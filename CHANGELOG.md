@@ -1,5 +1,6 @@
 # Journal des modifications
 
+- Spatioport : nouveau décor avec piste d’atterrissage inaccessible, limites de marche recalculées, caméra arrêtée aux bords de l’image, garde-corps et projecteurs devant le joueur. Anciens lampadaires, caisse et terminal superposés retirés.
 - Code réorganisé sans changement de comportement : `game.js` et `combat-test.js` découpés dans `exploration/`, `interface/` et `combat/`, styles généraux dans `base.css`, dessin du combat séparé en poses, effets et rendu.
 - Publication GitHub Pages depuis la branche `main`, avec une page racine qui renvoie vers `dist/`.
 - Suppression de deux images PNG inutilisées (ancienne vue de Geboth, expressions d’Aurek) ; le jeu utilise les versions WebP.

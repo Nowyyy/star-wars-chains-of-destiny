@@ -14,6 +14,7 @@ Un script ciblé peut être exécuté avec `node tests/dialogue-engine.test.js`,
 | [pad-direction.test.js](../../tests/pad-direction.test.js) | Directions tactiles, diagonales et sortie du pad |
 | [story-intro.test.js](../../tests/story-intro.test.js) | Enchaînement, annulation et mouvement réduit de l’introduction |
 | [team-management.test.js](../../tests/team-management.test.js) | Équipement, échange, effectifs et sauvegarde d’essai |
+| [port-floor.test.js](../../tests/port-floor.test.js) | Limites de la place, piste d’atterrissage interdite |
 | [progression.test.js](../../tests/progression.test.js) | EXP, niveaux, défaite, fuite et stockage isolé |
 | [combat-core.test.js](../../tests/combat-core.test.js) | Initiative, actions, impacts, dégâts, victoire/défaite, relance |
 | [combat-team.test.js](../../tests/combat-team.test.js) | Ciblage, soin, protection |

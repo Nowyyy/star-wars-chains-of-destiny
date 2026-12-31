@@ -8,7 +8,7 @@ Pixel art HD et impression de profondeur isométrique/2,5D, ancrage industriel s
 
 | Ressource dans dist | Dimensions | Utilisation |
 |---|---:|---|
-| [town.webp](../../dist/town.webp) | 1254 × 1254 | Quai d'exploration |
+| [town.webp](../../dist/town.webp) | 1024 × 1024 | Spatioport d'exploration : place et piste d'atterrissage |
 | [port.webp](../../dist/port.webp) | 1086 × 1448 | Arrière-plan spatioport, combat et fond UI |
 | [corridor.webp](../../dist/corridor.webp) | 1536 × 614 | Allée marchande |
 | [residential.webp](../../dist/residential.webp) | 1536 × 723 | Quartier |

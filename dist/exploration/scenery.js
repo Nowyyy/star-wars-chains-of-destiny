@@ -2,7 +2,7 @@
 // Dessin des décors d’exploration.
 function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
 function atmosphere(){
- for(let [x,y] of [[500,680],[500,810]]){
+ for(let [x,y] of [[503,642],[503,873]]){
   let g=c.createRadialGradient(x,y,0,x,y,88);g.addColorStop(0,'#47e5ff42');g.addColorStop(1,'#23132500');box(x-88,y-88,176,176,g);
   for(let i=0;i<15;i++){let p=(clock/2700+i/15)%1;c.globalAlpha=.17*(1-p);box(x+Math.sin(p*7+i)*5+p*8,y-12-p*89,6+p*22,6+p*16,'#cee5fc')}
   c.globalAlpha=1
@@ -15,13 +15,7 @@ function atmosphere(){
  c.beginPath();for(let [u,v] of [[-52,-6],[-20,-47],[2,-42],[-5,-12],[63,-6],[63,6],[-5,12],[2,42],[-20,47],[-52,6]])c.lineTo(u,v);c.closePath();c.fill();c.restore()}
 }
 
-const town=new Image();town.src='town.webp';
-function lamp(x,y){
- const g=c.createRadialGradient(x,y-76,2,x,y-76,74);
- g.addColorStop(0,'#ffd583b5');g.addColorStop(1,'#ffb84e00');
- box(x-12,y-8,24,10,'#19152b');box(x-6,y-19,12,16,'#453747');box(x-4,y-76,8,66,'#18182a');box(x-3,y-66,2,47,'#796160');
- box(x-12,y-85,24,21,'#2d2130');box(x-9,y-83,18,14,'#ffbb58');box(x-5,y-82,10,13,'#fff6bd');box(x-13,y-87,26,4,'#352839');box(x-7,y-91,14,4,'#684951');box(x-74,y-150,148,148,g)
-}
+const town=new Image();town.src='town.webp?v=landing1';
 function haze(w,h){
  let mist=c.createLinearGradient(0,0,0,h*.56);
  mist.addColorStop(0,'#c7add16b');mist.addColorStop(.65,'#bf9cca19');mist.addColorStop(1,'#cbb8ea00');box(0,0,w,h*.56,mist);
@@ -30,7 +24,8 @@ function haze(w,h){
 // World-space light pools move with the scene and remain behind characters.
 function explorationGlow(kind){
  const lights={
-  port:[[140,600,115,'255,168,75',.13],[860,600,115,'255,168,75',.13],[140,890,110,'255,165,73',.14],[860,890,110,'255,165,73',.14],[420,470,95,'255,187,94',.1],[580,470,95,'255,187,94',.1]],
+  port:[[74,395,95,'255,168,75',.13],[296,386,85,'255,168,75',.11],[2,656,95,'255,165,73',.14],[769,383,90,'255,187,94',.11],[896,383,90,'255,187,94',.11],[971,546,90,'255,165,73',.13],
+   [-3,860,100,'255,226,150',.13],[259,853,100,'255,226,150',.13],[751,853,100,'255,226,150',.13],[1009,860,100,'255,226,150',.13]],
   corridor:[[298,266,62,'255,157,65',.12],[1038,280,64,'255,164,76',.12],[1208,280,64,'255,164,76',.12]],
   residential:[[237,208,64,'255,166,68',.12],[852,317,68,'255,180,85',.13]],
   mine:[[245,280,130,'85,211,255',.11],[490,275,115,'255,162,72',.12],[750,275,120,'87,209,255',.10]],
@@ -111,29 +106,35 @@ function companionActor(){
  return {x:s.x+(target.x-s.x)*e,y:s.y+(target.y-s.y)*e,id:8,walk:t<1,
   facing:phase==='return'?Math.atan2(s.x-target.x,s.y-target.y):target.heading}
 }
-// Scale shared by the port drawing and by clicks on its ground.
-function portScale(w,h){return Math.max(w/517,h/965,Math.min(w/650,h/615,1))}
+// Camera shared by the port drawing and by clicks on its ground; never leaves the backdrop.
+function portCamera(w,h){
+ const {x:left,width}=ZoneTransitions.portFrame,scale=Math.max(w/517,h/965,Math.min(w/650,h/615,1)),half=w/scale/2;
+ return {scale,x:Math.max(left+half,Math.min(left+width-half,s.x*10)),y:Math.max(s.y,56)*10}
+}
+// Railings and floodlights between the plaza and the landing pad, in backdrop pixels.
+const portForeground=new Path2D();
+for(const [x,y,w,h] of [[96,670,186,7],[96,685,186,6],[95,676,5,24],[131,672,5,28],[172,672,5,28],[222,672,5,28],[278,676,5,24],
+ [749,670,182,7],[749,685,182,6],[748,676,5,24],[799,672,5,28],[849,672,5,28],[890,672,5,28],[927,676,5,24],
+ [82,658,11,48],[305,654,8,28],[719,654,8,28],[935,658,11,48]])portForeground.rect(x,y,w,h);
+for(const points of [[[78,646],[104,641],[107,655],[84,663]],[[298,642],[323,641],[323,656],[299,657]],[[709,642],[733,641],[734,656],[711,657]],[[920,641],[947,646],[951,662],[923,655]],
+ [[291,682],[322,680],[328,711],[290,707]],[[709,680],[740,682],[742,707],[704,711]]]){
+ portForeground.moveTo(...points[0]);for(const point of points.slice(1))portForeground.lineTo(...point);portForeground.closePath()
+}
+function drawTown(foreground=false){
+ if(!town.naturalWidth)return;
+ const {x,y,width,height,source}=ZoneTransitions.portFrame;
+ c.save();c.translate(x,y);c.scale(width/source,height/source);
+ if(foreground)c.clip(portForeground);
+ c.drawImage(town,0,0,source,source);c.restore()
+}
 function drawPort(w,h){
- const sc=portScale(w,h),companion=companionActor();
- c.save();c.translate(w/2,h*.58);c.scale(sc,sc);c.translate(-s.x*10,-Math.max(s.y,56)*10);
- if(town.naturalWidth)c.drawImage(town,-115,-90,1230,1490);
- explorationGlow('port');
-
- drawProp(520,925,'crate',Math.PI);
- drawProp(870,730,'terminal',-Math.PI/2);
- atmosphere();
+ const camera=portCamera(w,h),companion=companionActor();
+ c.save();c.translate(w/2,h*.58);c.scale(camera.scale,camera.scale);c.translate(-camera.x,-camera.y);
+ drawTown();explorationGlow('port');atmosphere();
  const actors=[{x:s.x,y:s.y,id:0,walk:walking},...locals];
  if(companion)actors.push(companion);
- for(const [x,y] of LAMPS)actors.push({x,y,lamp:true});
- for(const {x,y,id,walk=false,facing,lamp:post} of actors.sort((a,b)=>a.y-b.y)){
-  if(post)lamp(x*10,y*10);
-  else sprite(x*10,y*10,id,ZoneTransitions.actorScale('port',x,y),id===1,walk,facing)
- }
+ for(const {x,y,id,walk=false,facing} of actors.sort((a,b)=>a.y-b.y))
+  sprite(x*10,y*10,id,ZoneTransitions.actorScale('port',x,y),id===1,walk,facing);
+ drawTown(true);
  c.restore();haze(w,h);
-}
-function drawProp(x,y,type,angle=0){
- c.fillStyle='#10101b88';c.beginPath();c.ellipse(x+3,y+1,type==='crate'?51:34,type==='crate'?14:10,0,0,7);c.fill();
- const img=prop3d(type,angle);
- const h=type==='crate'?96:108,w=type==='crate'?136:150;
- c.drawImage(img,x-w/2,y-h,w,h)
 }

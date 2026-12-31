@@ -7,15 +7,10 @@ function movementHeading(dx,dy){
  return inHouse()?ZoneTransitions.roomMotion(dx,dy,zone).heading:Math.atan2(dx,dy)
 }
 function faceDirection(k){const d={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]}[k];if(d)heading=movementHeading(...d)}
-// Port lamp posts: position and collision radius.
-const LAMPS=[[14,60,2.5],[86,60,2.5],[14,89,2.5],[86,89,2.5],[42,47,2.4],[58,47,2.4],[42,94,2.4],[58,94,2.4]];
-// Crate and terminal: centre, half width and half height.
-const OBSTACLES=[[52,92.5,3.8,2.8],[87,73,2.2,3.4]];
+// Port only: inside the plaza floor and clear of its inhabitants.
 function free(x,y){
- return x>=15&&x<=85&&y>=49&&y<=91&&
-   !locals.some(n=>Math.hypot(x-n.x,y-n.y)<5.3)&&
-   !OBSTACLES.some(([u,v,w,h])=>Math.abs(x-u)<w&&Math.abs(y-v)<h)&&
-   !LAMPS.some(([u,v,r])=>Math.hypot(x-u,y-v)<r)
+ const floor=ZoneTransitions.portClamp(x,y);
+ return Math.hypot(floor.x-x,floor.y-y)<1e-6&&!locals.some(n=>Math.hypot(x-n.x,y-n.y)<5.3)
 }
 const locals=[
  {x:62,y:59,id:1,name:'Mara',face:1,lines:['quai.mara.cle','quai.mara.dortoir']},
@@ -99,7 +94,10 @@ function walkPort(dt){
  walking=l>0||Math.hypot(velocity.x,velocity.y)>.15;
  if(!walking)return;
  let x=s.x+velocity.x*step,y=s.y+velocity.y*step;
- if(y<49 && x>44 && x<56 && dy<0){changeZone('corridor');return}
+ if(y<49.1 && x>44 && x<56 && dy<0){changeZone('corridor');return}
+ // Follow the slanted edges of the plaza.
+ ({x,y}=ZoneTransitions.portClamp(x,y));
+ if(Math.hypot(x-s.x,y-s.y)<1e-6){stop();return}
  // Slide along an obstacle when only one axis is blocked.
  if(!free(x,y)){if(free(x,s.y))y=s.y;else if(free(s.x,y))x=s.x;else{stop();return}}
  s.x=x;s.y=y;

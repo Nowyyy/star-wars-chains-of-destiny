@@ -44,9 +44,9 @@ window.onkeyup=e=>delete keys[controls[e.key.toLowerCase()]];
 window.onblur=stop;
 canvas.onclick=e=>{
  if(paused||transition||scene!=='walk'||zone!=='port')return;
- const r=playfield.getBoundingClientRect(),scale=10*portScale(r.width,r.height);
- const x=s.x+(e.clientX-r.left-r.width/2)/scale,y=s.y+(e.clientY-r.top-r.height*.58)/scale;
+ const r=playfield.getBoundingClientRect(),camera=portCamera(r.width,r.height),scale=10*camera.scale;
+ const x=camera.x/10+(e.clientX-r.left-r.width/2)/scale,y=camera.y/10+(e.clientY-r.top-r.height*.58)/scale;
  const who=locals.filter(n=>Math.abs(x-n.x)<3.8&&y>n.y-8.5&&y<n.y+1.5).sort((a,b)=>b.y-a.y)[0];
  if(who){talk(who);return}
- goal=[Math.max(15,Math.min(85,x)),Math.max(49,Math.min(91,y))]
+ const target=ZoneTransitions.portClamp(x,y);goal=[target.x,target.y]
 };

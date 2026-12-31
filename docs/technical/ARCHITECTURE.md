@@ -21,7 +21,7 @@
 | [dist/battle.css](../../dist/battle.css) | Styles et adaptation interface de combat |
 | [dist/donnees/monde.json](../../dist/donnees/monde.json) | Noms et objectifs |
 | [dist/dialogues/](../../dist/dialogues/) | Catalogues de dialogues |
-| [tests/](../../tests/) | 19 scripts de vérification indépendants ; `helpers.js` charge le combat dans l’ordre d’`index.html` |
+| [tests/](../../tests/) | 20 scripts de vérification indépendants ; `helpers.js` charge le combat dans l’ordre d’`index.html` |
 | dist/*.webp et clone-portrait.png | [Ressources visuelles](../art/ART_DIRECTION.md) |
 
 ## Flux de jeu

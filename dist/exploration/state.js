@@ -30,6 +30,7 @@ function restore(){
   s={...fresh(),...data.player};({zone,corridorX,corridorY}=data);
   // Les anciennes sauvegardes stockaient une fraction, pas des pixels, dans la maison.
   if(HOUSE_STARTS[zone]&&corridorY<=1)placeInHouse(zone);
+  if(zone==='port')Object.assign(s,ZoneTransitions.portClamp(s.x,s.y));
   return true
  }catch{return false}
 }

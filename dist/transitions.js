@@ -59,6 +59,18 @@
   const step=floorStep(upperFloor,x,y,dx,dy),next=step.x;
   return {...step,descend:next<=321&&((inputY<0&&step.atBack)||(next===279&&dx<0))};
  }
+ // Port plaza: the 1024 px backdrop covers this rectangle, in tenths of a coordinate.
+ const portFrame={x:-115,y:-90,width:1230,height:1490,source:1024};
+ const portPoint=(x,y)=>[(portFrame.x+x*portFrame.width/portFrame.source)/10,(portFrame.y+y*portFrame.height/portFrame.source)/10];
+ // Floor edges in source pixels, at the feet: [y, left, right]. They clear the walls and
+ // awning posts, and stop behind the railing: the landing pad below stays out of reach.
+ const portFloor=[[399,182,843],[492,162,868],[575,130,880],[687,100,925]]
+  .map(([y,left,right])=>[portPoint(0,y)[1],portPoint(left,y)[0],portPoint(right,y)[0]]);
+ function portClamp(x,y){
+  y=clamp(y,portFloor[0][0],portFloor[portFloor.length-1][0]);
+  const i=Math.max(1,portFloor.findIndex(row=>y<=row[0])),a=portFloor[i-1],b=portFloor[i],t=(y-a[0])/(b[0]-a[0]);
+  return {x:clamp(x,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t),y};
+ }
  // Author alley landmarks in source pixels, keeping the saved 0–850 X axis.
  const alleyWidth=563*1536/614,alleyScale=alleyWidth/850;
  const alleyPoint=(x,y)=>[x*850/1536,y/614];
@@ -123,5 +135,5 @@
   }
   return {x,y,heading,done:waypoints.length===0};
  }
- root.ZoneTransitions={plan,advance,initialHeading,zoneScale,alleyWidth,alleyScale,alleyStep,actorScale,streetWidth,streetScale,streetStep,streetEntrance,roomMotion,homeStep,upstairsStep};if(typeof module!=='undefined')module.exports=root.ZoneTransitions;
+ root.ZoneTransitions={plan,advance,initialHeading,zoneScale,portFrame,portClamp,alleyWidth,alleyScale,alleyStep,actorScale,streetWidth,streetScale,streetStep,streetEntrance,roomMotion,homeStep,upstairsStep};if(typeof module!=='undefined')module.exports=root.ZoneTransitions;
 })(typeof globalThis!=='undefined'?globalThis:this);
