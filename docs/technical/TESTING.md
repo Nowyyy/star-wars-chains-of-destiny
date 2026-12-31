@@ -1,0 +1,51 @@
+# Stratégie et état des tests
+
+## Exécution
+
+Depuis la racine, avec Node.js :
+`node --test tests/*.test.js`
+
+Un script ciblé peut être exécuté avec `node tests/dialogue-engine.test.js`, par exemple. Tester sans dépendances npm. Lancer le jeu via HTTP : voir [README](../../README.md).
+
+## Couverture actuelle
+
+| Fichier | Domaine |
+|---|---|
+| [pad-direction.test.js](../../tests/pad-direction.test.js) | Directions tactiles, diagonales et sortie du pad |
+| [story-intro.test.js](../../tests/story-intro.test.js) | Enchaînement, annulation et mouvement réduit de l’introduction |
+| [team-management.test.js](../../tests/team-management.test.js) | Équipement, échange, effectifs et sauvegarde d’essai |
+| [progression.test.js](../../tests/progression.test.js) | EXP, niveaux, défaite, fuite et stockage isolé |
+| [combat-core.test.js](../../tests/combat-core.test.js) | Initiative, actions, impacts, dégâts, victoire/défaite, relance |
+| [combat-team.test.js](../../tests/combat-team.test.js) | Ciblage, soin, protection |
+| [combat-presentation.test.js](../../tests/combat-presentation.test.js) | DOM simulé, contrôles, retour et relance ; rencontre ATB, stock isolé et callback unique |
+| [atb.test.js](../../tests/atb.test.js) | Recharge, modes, interruptions, protection, cadrage |
+| [cover.test.js](../../tests/cover.test.js) | Couverture, durée, résistance |
+| [items.test.js](../../tests/items.test.js) | Stock, impact et effets |
+| [flee.test.js](../../tests/flee.test.js) | Fuite, succès/échec |
+| [momentum.test.js](../../tests/momentum.test.js) | Pastilles, coûts, dégâts, rafale ennemie |
+| [formations.test.js](../../tests/formations.test.js) | 600 formations, 4 formats, orientation |
+| [opening.test.js](../../tests/opening.test.js) | Variantes d'introduction, projection, regard |
+| [stance.test.js](../../tests/stance.test.js) | Appuis, poses, boucle de repos, abris |
+| [volley.test.js](../../tests/volley.test.js) | Trois projectiles, impact unique, ratés |
+| [dialogue-engine.test.js](../../tests/dialogue-engine.test.js) | JSON, variantes, pagination, callbacks |
+| [transitions.test.js](../../tests/transitions.test.js) | Chemins, positions, orientation, escaliers |
+
+## Résultat de l'audit du 29 décembre 2026
+
+Node.js 24.24.0 : 14 scripts réussis, 0 échec, environ 11,2 s. Les tests ne valident pas à eux seuls l'ergonomie ou un parcours narratif complet. Les fichiers sources n'ont pas été modifiés par l'audit documentaire.
+
+## Nettoyage après la version documentaire 88
+
+Les 14 scripts passent, y compris le nouveau scénario d'intégration ATB. Prévisualisation navigateur : démarrage libre, pause/aide ATB, inventaire et dialogue du billet, démarrage du simulateur et tir/rafale vérifiés. Aucun parcours complet du nouveau prologue ni essai sur appareil mobile physique réalisé.
+
+## Vérification manuelle (à effectuer pour l'interface et les changements structurants)
+
+- PC : clavier, souris, clic PNJ, arrêt du déplacement en perte de focus, menu pause.
+- Mobile portrait : 360 × 640, 390 × 844 et 430 × 932 par exemple ; paysage court en complément. Vérifier commandes accessibles, safe-area, non-débordement, changements de taille réels.
+- Parcourir les zones [GEBOTH](../world/GEBOTH.md) dans les deux sens ; vérifier collisions, seuils, orientation avant fondu et état du HUD.
+- Dialogue long : pagination et accélération, choix, retour à la scène, erreur JSON testée sans toucher la version publiée.
+- Combat : duel puis 2 × 2/4 × 4, Attente et Actif, annulation, objets, fuite, protection, couverture, rafale ; vérifier cadrage, PV à l'impact, retour à l'emplacement initial.
+- Sauvegarde de test : comparer la clé avant/après simulation et exploration libre ; parcours narratif uniquement sur profil isolé si mode réactivé.
+- Introduction narrative : lorsque réalisée, tester démarrage sans création, réveil, restauration de la session et annulation.
+
+La réorganisation documentaire précédente n'avait comporté aucun essai navigateur ; le nettoyage a vérifié la sélection indiquée ci-dessus. Voir les [problèmes connus](../KNOWN_ISSUES.md).
