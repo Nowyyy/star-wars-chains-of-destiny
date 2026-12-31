@@ -1,0 +1,115 @@
+# Journal des modifications
+
+- Perspective plus visible dès les premiers pas vers le fond, réduction maximale de 14 %.
+- Perspective légère dans les six zones, limitée à −8 % au fond et +2 % au premier plan.
+- Allée : escalier vers le bas, barrière latérale, perspective sous l’arche et trois cheminées animées.
+- Allée des marchands élargie, zone praticable et passages recalés sur le nouveau dallage.
+- Rue résidentielle : nouveau décor, limites des caisses et du véhicule, passages et éclairages recalés.
+- Quartier résidentiel : personnage agrandi de 45 % à point d’appui constant.
+- Quartier résidentiel : chaussée, marches et seuil recalés sur le nouveau décor. Sortie intérieure sur toute la largeur de la porte.
+- Réveil : après 2 s de chambre seule, les bandeaux et le message apparaissent en fondu sur 1 s.
+- Réveil : chambre seule pendant l’ouverture de l’iris et les 3 secondes suivantes.
+- Maison : axes de marche propres à chaque tapis et suivi de caméra ajusté pour rendre la pente visible.
+- Déplacements et orientation du joueur alignés sur les axes du sol dans les deux pièces de la maison.
+- RDC : sol adapté au nouveau décor, repas côté cuisine, trajets distincts pour la porte et les marches.
+- Décor de l’étage plus net, tracé du sol et escalier conservés.
+- Maison, étage : nouveau décor, limites du sol, réveil sur le tapis et trajet diagonal sur les marches.
+- Couleurs des deux tenues 3D du joueur harmonisées avec les portraits, en exploration et au combat.
+- Buste d’Aurek recadré à la hauteur du joueur sur les cinq portraits.
+- Épaules complétées sur les cinq expressions d’Aurek dans les dialogues et les menus.
+- Dix portraits du joueur harmonisés avec Aurek, avec cadrage commun aux dialogues et aux menus.
+- Netteté renforcée pour les portraits du joueur dans Groupe et Équipement.
+- Nouvelle vue orbitale de Geboth et délai de 15 s avant le fondu des commandes.
+- Ciel de l’introduction densifié, avec deux plans d’étoiles de tailles et de luminosités variées.
+- Introduction de Geboth avec phrase en fondu sur noir et recul progressif du logo.
+- Venator vu de dessous, centré sur sa trajectoire vers Geboth.
+- Introduction : survol lent de la caméra par le Venator, puis éloignement vers Geboth.
+- Fondu complet des commandes au repos, Venator 3D temps réel et accélération ×8 de l’introduction.
+- Commandes d’exploration raccourcies et bandeaux translucides au repos.
+- Bandeaux d’exploration bleus, accès au Journal et essai de combat déplacé dans Développement.
+- Pause bleue à quatre commandes et panneau Développement avec réglages temporaires du héros.
+- Dialogues bleus à hauteur fixe, pagination, portraits selon les émotions et réponses défilantes.
+- Inventaire au format du groupe avec recherche, filtres et examen du billet.
+- Même cadre adaptatif pour le groupe et le choix d’équipement.
+- Sélecteur d’équipement bleu avec bandeau comparatif, recherche et liste à défilement indépendant.
+- Dimensions et défilement du menu Groupe conservés au changement de personnage.
+
+- Groupe bleu à quatre places avec fiche de personnage, statistiques et accès à l’équipement.
+
+- Cadrage commun des bustes en dialogue et dans le groupe.
+
+- Coiffures 3D du garçon et de la fille adaptées aux portraits, en exploration et en combat.
+
+- Dix portraits du personnage jouable en dialogue et portraits neutres dans le groupe.
+
+- Nouveau portrait du clone et cadrage tête et épaules des cinq expressions d’Aurek.
+
+- Nouveaux portraits transparents d’Aurek dans le groupe et gestion des cinq émotions en dialogue.
+
+- Venator redressé en vue arrière avec jets bleus, modèle Blender conservé dans art/.
+
+- Approche du Venator pendant la découverte de Geboth.
+
+- Parallaxe du ciel pendant la descente vers Geboth et suppression du halo bleu à la fermeture.
+
+- Appui accéléré dès le logo et fermeture du cercle visible depuis les coins du ciel étoilé.
+
+- Introduction à 35°, accélération par appui, descente et iris ralentis. Geboth disparaît entièrement au réveil.
+
+- Centrage du logo indépendant du zoom et perspective renforcée du texte en portrait.
+
+- Introduction sur toute la hauteur, descente accélérée, nom de Geboth en fondu et transition circulaire adoucie.
+
+- Introduction : logo centré, texte plus incliné et raccord plus rapide vers Geboth dézoomée. Pause, inventaire et groupe en fenêtres superposées à la scène.
+
+- Inventaire d’équipement en icônes avec détails, glissement tactile et enchaînement continu de l’introduction.
+
+- Fiches de groupe compactes avec portraits ; retour animé du compagnon après dialogue.
+
+- Groupe : navigation par personnage et emplacement, recherche et confirmation pour les objets déjà équipés.
+
+- Gestion de l’équipe d’essai : fiches, équipement partagé et présence d’Aurek.
+
+- Écran de fin de combat et progression EXP/niveaux du simulateur, distincte du récit.
+
+- Animations du bâton : distance et orientation ajustées pour frapper avec la pointe.
+
+- Coiffures et visages procéduraux distincts pour le protagoniste et Aurek.
+
+- Aurek : silhouette contrastée, placement dégagé et orientation vers le PNJ pendant les dialogues.
+
+- Aurek : modèle procédural provisoire, équipe d’essai, combat par défaut et apparition lors des dialogues du quai.
+
+- Portraits du protagoniste : cinq émotions par variante et choix par réplique.
+
+- Deux variantes procédurales du mineur en exploration et combat ; garçon par défaut et choix dans la pause.
+
+- Introduction : texte validé, logo initial simplifié et vue orbitale minière de Geboth.
+
+- Ajout d’un essai d’introduction depuis la pause : titre, texte provisoire, planète stylisée, réveil et retour à la partie.
+
+Dates du projet en 2026 ; historique synthétique, pas une liste des commits génériques.
+
+## 29 décembre — Nettoyage avant reprise du prologue
+
+- Retrait de l'ancienne quête du filtre/paie, de ses objets, choix et embranchements, du vieux combat à PT et des conseils obsolètes.
+- Conservé : exploration, six décors, PNJ et dialogues neutres, matinée/création préparatoires, billet, visionneuse et simulateur.
+- Un seul moteur ATB ; nouvelle entrée `startEncounter` pour les futurs combats narratifs avec roster et stock propres, résultat transmis après retour à la scène.
+- Emplacement de sauvegarde versionné distinct afin de préserver l'ancien fichier local sans le réinjecter.
+- Contrôles de régression : tests Node incluant la nouvelle rencontre et contrôle navigateur ciblé ; voir [TESTING](docs/technical/TESTING.md).
+
+## 29 décembre — Réorganisation documentaire
+
+- Audit de la version source `f6399c6` (site version 87 au début de l'intervention).
+- Documentation française structurée, indexée ; transfert des trois anciennes notices vers leurs références spécialisées, avec pointeurs conservés dans `dist/`.
+- Distinction entre scénario actuel et décisions narratives ultérieures, entre combat narratif ancien et simulateur.
+- Suite automatisée : 14/14 scripts réussis sur Node.js 24.24.0. Voir [tests](docs/technical/TESTING.md).
+- Aucune modification du code, des règles, des sauvegardes ni des ressources.
+
+## État antérieur au 29 décembre — jalons constatés, dates individuelles non reconstituées
+
+- Exploration de six zones de Geboth, déplacements, collisions et transitions animées.
+- Création minimale, prologue historique à choix, inventaire scénarisé, sauvegarde locale et moteur de dialogues JSON.
+- Mode temporaire d'exploration libre ; simulateur de combat indépendant et extensible jusqu'à 4 × 4.
+- Initiative, ATB, ciblage, couverture, protection, objets, fuite, réserve de pastilles, rafale et attaques au bâton ; modèles procéduraux, effets, formations et introductions de combat.
+- Batterie de tests Node.js sans dépendances.
