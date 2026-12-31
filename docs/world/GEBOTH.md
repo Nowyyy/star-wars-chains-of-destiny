@@ -15,7 +15,7 @@
 
 Les seuils, coordonnées et chemins de transition sont dans [exploration/zones.js](../../dist/exploration/zones.js) et [transitions.js](../../dist/transitions.js). Voir [Exploration](../gameplay/EXPLORATION.md).
 
-Le quai abrite Mara, Venn, CT-4092. Lampes, projecteurs et bornes font partie du décor peint. La piste d’atterrissage, au premier plan, est inaccessible : la place s’arrête au garde-corps. Les autres cartes sont des décors navigables ; la mine du nouveau scénario n'est pas encore développée au-delà de son entrée dans cette version.
+Le quai abrite Mara, Venn, CT-4092. Lanternes et balises font partie du décor peint. La piste d’atterrissage, au premier plan, est inaccessible : la place s’arrête au garde-corps. Les autres cartes sont des décors navigables ; la mine du nouveau scénario n'est pas encore développée au-delà de son entrée dans cette version.
 
 ## Modifier les données
 

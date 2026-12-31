@@ -5,7 +5,7 @@
 ## Déplacement
 
 - Deux conventions de coordonnées : quai en pourcentages de la carte (position `s.x/y`), autres zones `corridorX` (0–850) et `corridorY` normalisé. `move(dt)` vérifie le mode, la pause et les transitions.
-- Quai : accélération et décélération, diagonales normalisées, collisions avec les PNJ et les bords de la place. `ZoneTransitions.portClamp()` définit ces bords en pixels du décor et fait glisser le joueur le long des côtés obliques. Le garde-corps et les projecteurs sont redessinés devant les personnages. Clic au sol déplace vers une destination ; `route()` calcule un chemin discret à 8 directions pour rejoindre des objectifs/PNJ.
+- Quai : accélération et décélération, diagonales normalisées, collisions avec les PNJ et les bords de la place. `ZoneTransitions.portClamp()` définit ces bords en pixels du décor et fait glisser le joueur le long des côtés obliques. Le garde-corps est redessiné devant les personnages. Clic au sol déplace vers une destination ; `route()` calcule un chemin discret à 8 directions pour rejoindre des objectifs/PNJ.
 - Autres zones : déplacement clavier/pad, seuils et obstacles propres à la zone ; pas de détection de clic sur le décor pour marcher.
 - `ZoneTransitions.plan()` décrit sortie, apparition, entrée, sens ; `advance()` progresse sans saut. `updateTransition()` verrouille les commandes et enchaîne marche, fondu noir, changement de zone, réapparition et marche d'entrée.
 - La carte et ses liaisons sont dans [GEBOTH](../world/GEBOTH.md), les commandes dans [CONTROLS](../technical/CONTROLS.md).

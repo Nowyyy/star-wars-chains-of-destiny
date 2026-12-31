@@ -59,12 +59,12 @@
   const step=floorStep(upperFloor,x,y,dx,dy),next=step.x;
   return {...step,descend:next<=321&&((inputY<0&&step.atBack)||(next===279&&dx<0))};
  }
- // Port plaza: the 1024 px backdrop covers this rectangle, in tenths of a coordinate.
- const portFrame={x:-115,y:-90,width:1230,height:1490,source:1024};
+ // Port plaza: the 1254 px backdrop covers this rectangle, in tenths of a coordinate.
+ const portFrame={x:-115,y:-90,width:1230,height:1490,source:1254};
  const portPoint=(x,y)=>[(portFrame.x+x*portFrame.width/portFrame.source)/10,(portFrame.y+y*portFrame.height/portFrame.source)/10];
  // Floor edges in source pixels, at the feet: [y, left, right]. They clear the walls and
  // awning posts, and stop behind the railing: the landing pad below stays out of reach.
- const portFloor=[[399,182,843],[492,162,868],[575,130,880],[687,100,925]]
+ const portFloor=[[488,222,1030],[534,200,1040],[568,152,1077],[597,111,1112],[637,60,1188],[755,46,1207]]
   .map(([y,left,right])=>[portPoint(0,y)[1],portPoint(left,y)[0],portPoint(right,y)[0]]);
  function portClamp(x,y){
   y=clamp(y,portFloor[0][0],portFloor[portFloor.length-1][0]);
