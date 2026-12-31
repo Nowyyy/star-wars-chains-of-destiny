@@ -82,16 +82,20 @@ function showTeamScreen(onClose,view=panel){
    content.append(btn('←  Retour',onClose,'squad-return'));
    if(dialog)dialog.scrollTop=scroll
   }
-  // Un objet déjà porté doit d'abord revenir dans l'inventaire.
-  function confirmUnequip(item,holder,refresh){
+  // Prévient que l'objet va être retiré à son porteur avant de l'équiper sur « id ».
+  function confirmUnequip(id,slot,item,holder,refresh){
    const dialog=document.createElement('dialog'),box=node('div','squad unequip');dialog.className='team-confirm';dialog.setAttribute('aria-labelledby','team-confirm-title');
    const title=node('h2','squad-title','Déséquiper'),frame=node('div','unequip-item'),img=node('img'),info=node('div'),wearer=node('span','','Équipé par ');
    title.id='team-confirm-title';img.src=item.icon||'icons/objet.svg';img.alt='';
    wearer.append(node('b','',nameOf(holder.id)));info.append(node('strong','',item.label),wearer);
    const picture=node('div','unequip-picture');picture.append(img);frame.append(picture,info);
    const actions=node('div','unequip-actions'),cancel=btn('Annuler',()=>dialog.close());
-   const confirm=btn('Déséquiper',()=>{simulationTeam.unequip(item.id);dialog.close();refresh(item.id)},'unequip-confirm');
-   actions.append(cancel,confirm);box.append(title,frame,node('p','',(item.short||'Cet objet')+' retournera dans l’inventaire.'),actions);
+   const confirm=btn('Déséquiper',()=>{simulationTeam.equipSlot(id,slot,item.id);dialog.close();refresh()},'unequip-confirm');
+   const previous=itemById(simulationTeam.equipped(id,slot)),named=who=>who==='hero'&&!s.playerName?'toi':nameOf(who),from=named(holder.id);
+   const message=(item.short||'Cet objet')+' sera déséquipé '+(/^[aeiouyhàâéèêëîïôœùûü]/i.test(from)?'d’':'de ')+from+' et équipé sur '+named(id)+'.';
+   actions.append(cancel,confirm);box.append(title,frame,node('p','',message));
+   if(previous)box.append(node('p','unequip-note',(previous.short||previous.label)+' retournera dans l’inventaire.'));
+   box.append(actions);
    dialog.append(box);dialog.onclose=()=>dialog.remove();document.body.append(dialog);showGameDialog(dialog);cancel.focus()
   }
   function showItems(id,slotId){
@@ -163,8 +167,10 @@ function showTeamScreen(onClose,view=panel){
     info.append(node('strong','',item.label),node('span',worn?'worn':'',worn?'Équipé':owner?'Sur '+nameOf(owner.id):'Disponible'));
     head.append(img,info,node('span','gear-chevron'));head.setAttribute('aria-expanded','false');
     body.append(item.weapon?actionTable(item):node('p','',item.description||''));body.hidden=true;
-    body.append(owner?btn('Déséquiper',()=>confirmUnequip(item,owner,refresh),'gear-equip gear-unequip'):
-     btn('Équiper',()=>{simulationTeam.equipSlot(id,slotId,item.id);refresh()},'gear-equip'));
+    if(!worn)body.append(btn('Équiper',()=>{
+     if(owner)confirmUnequip(id,slotId,item,owner,refresh);
+     else{simulationTeam.equipSlot(id,slotId,item.id);refresh()}
+    },'gear-equip'));
     card.append(head,body);card.item=item;return card
    }
    // Une seule fiche dépliée à la fois ; elle pilote l'aperçu du bandeau.
@@ -178,12 +184,12 @@ function showTeamScreen(onClose,view=panel){
     const top=card.offsetTop,bottom=top+card.offsetHeight;
     if(top<list.scrollTop||bottom>list.scrollTop+list.clientHeight)list.scrollTop=Math.min(top,Math.max(0,bottom-list.clientHeight))
    }
-   function refresh(focus=simulationTeam.equipped(id,slotId)){
+   function refresh(){
     const query=normalizeItem(search.value);
     const cards=items.filter(item=>item.slot===slotId&&normalizeItem(item.label).includes(query)).map(gearCard);
     list.replaceChildren(...cards);list.scrollTop=0;
     if(!cards.length)list.append(node('p','gear-empty',query?'Aucun résultat.':'Aucun objet disponible pour cet emplacement.'));
-    openCard(cards.find(card=>card.item.id===focus)??null)
+    openCard(cards.find(card=>card.item.id===simulationTeam.equipped(id,slotId))??null)
    }
    search.oninput=()=>refresh();refresh()
   }

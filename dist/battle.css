@@ -164,7 +164,7 @@ main.combat-result{display:flex;flex-direction:column;background:#050e16}
 
 /* Fiche de groupe, indépendante de la barre de commandes. */
 .game-overlay:has(.squad){
- top:50dvh;max-height:96dvh;width:min(96vw,460px);padding:9px;overflow:hidden;
+ top:50dvh;left:max(var(--game-dialog-x,50vw),min(50vw,236px));max-height:96dvh;width:min(96vw,460px);padding:9px;overflow:hidden;
  background:linear-gradient(#006bb61a 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,#006bb61a 1px,transparent 1px) 0 0/8px 8px,radial-gradient(ellipse at 42% 26%,#04274b,#001224 72%);
  border:1px solid #3096ca;box-shadow:inset 0 0 22px #0366a833,0 12px 40px #000b
 }
@@ -234,7 +234,7 @@ main.combat-result{display:flex;flex-direction:column;background:#050e16}
 :is(.arsenal,.bag-view) .team-search{min-width:0;padding-left:34px;background:radial-gradient(circle at 15px 18px,transparent 5px,#a0dcff 5px 6px,transparent 7px),linear-gradient(45deg,transparent 40%,#a0dcff 41% 58%,transparent 59%) 20px 23px/7px 7px no-repeat,#00172b;border-color:#50bbec}
 .gear-list{position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#45daff #032443;scrollbar-width:thin;padding:8px;border-radius:10px}
 /* Fenêtre « Déséquiper ». */
-.team-confirm{top:50dvh;width:min(94vw,470px);max-height:96dvh;padding:14px 16px 16px;color:#e6f7ff;border:1px solid #3f9fd0;box-shadow:0 12px 40px #000b;
+.team-confirm{top:50dvh;left:max(var(--game-dialog-x,50vw),min(50vw,241px));width:min(94vw,470px);max-height:96dvh;padding:14px 16px 16px;color:#e6f7ff;border:1px solid #3f9fd0;box-shadow:0 12px 40px #000b;
  background:repeating-linear-gradient(90deg,#2b8fd01f 0 1px,transparent 1px 8px),radial-gradient(ellipse at 45% 30%,#05294f,#000f21 75%)}
 .team-confirm::backdrop{background:#020811c9}
 .unequip{display:grid;gap:15px}
@@ -244,6 +244,7 @@ main.combat-result{display:flex;flex-direction:column;background:#050e16}
 .unequip-item span{font-size:clamp(14px,3.7cqw,16px);color:#a9cfea}
 .unequip-item b{color:#7ceaff}
 .unequip p{margin:0;font-size:clamp(15px,3.9cqw,17px)}
+.unequip .unequip-note{margin-top:-8px;font-size:clamp(13px,3.4cqw,15px);color:#a9cfea}
 .unequip-picture,.unequip-actions button{position:relative;isolation:isolate;border:0;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px);background:#3fb8f5}
 .unequip-picture{display:grid;height:60px;padding:6px 8px}
 .unequip-picture img{width:100%;height:100%;min-height:0;object-fit:contain}
@@ -284,8 +285,6 @@ main.combat-result{display:flex;flex-direction:column;background:#050e16}
 .gear-body p{margin:8px 0;padding:0 16px;color:#bfd5e6}
 .arsenal .gear-equip{display:block;width:calc(100% - 32px);margin:2px 16px 12px;min-height:44px;border:0;clip-path:none;background:#75ecff;color:#00182d;font-size:16px;font-weight:800;text-align:center}
 .arsenal .gear-equip:is(:hover,:focus-visible){background:white}
-.arsenal .gear-unequip{background:#0c3352;color:#9befff;box-shadow:inset 0 0 0 1px #3f9fd0}
-.arsenal .gear-unequip:is(:hover,:focus-visible){background:#135079;color:white}
 .gear-empty{text-align:center;padding:10px;color:#c6efff}
 @container (max-width:330px){.gear-stats svg{display:none}.gear-banner{grid-template-columns:18% minmax(0,1fr)}.gear-stats dd{word-spacing:-1px}}
 @media(max-height:500px){.game-overlay .arsenal{gap:3px}.arsenal .squad-title,.gear-note{display:none}.game-overlay .arsenal{grid-template-rows:auto 44px minmax(0,1fr) auto}.gear-stats>div{padding:1px}.gear-banner>.team-portrait{max-width:74px}.game-overlay .arsenal>button.squad-return{margin:0}}

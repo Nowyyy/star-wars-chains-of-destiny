@@ -16,17 +16,16 @@
   function equipped(id,slot){if(!MEMBERS.includes(id)||!validId(slot))return null;return slot==='weapon'?state[id]:(extra[id][slot]||null)}
   function owner(item){for(const id of MEMBERS)for(const slot of catalog.slots)if(equipped(id,slot.id)===item)return {id,slot:slot.id};return null}
   function setSlot(id,slot,value){if(slot==='weapon')state[id]=value;else if(value===null)delete extra[id][slot];else extra[id][slot]=value}
+  // L'ancien porteur perd l'objet ; ce que portait le nouveau retourne dans l'inventaire.
   function equipSlot(id,slot,item){
    if(!MEMBERS.includes(id)||!catalog.slots.some(s=>s.id===slot)||!catalog.items.some(i=>i.id===item&&i.slot===slot))return false;
-   const current=equipped(id,slot);if(current===item)return true;
-   const previous=owner(item);if(previous&&previous.id!==id){if(previous.slot!==slot)return false;setSlot(previous.id,slot,current)}
+   if(equipped(id,slot)===item)return true;
+   const previous=owner(item);if(previous&&previous.id!==id){if(previous.slot!==slot)return false;setSlot(previous.id,slot,null)}
    setSlot(id,slot,item);persist();return true;
   }
-  // Retire un objet de son porteur ; il redevient disponible dans l'inventaire.
-  function unequip(item){const holder=owner(item);if(!holder)return false;setSlot(holder.id,holder.slot,null);persist();return true}
   function equip(id,weapon){return equipSlot(id,'weapon',weapon)}
   function setIncluded(value){if(typeof value!=='boolean')return false;state.includeAurek=value;persist();return true}
-  return {get,equip,equipSlot,unequip,equipped,owner,setIncluded};
+  return {get,equip,equipSlot,equipped,owner,setIncluded};
  }
  function apply(units,config,store){
   return units.map(u=>{if(u.side==='player'&&MEMBERS.includes(u.id)&&store.equipped(u.id,'weapon')===null)return {...u,weapon:{id:null,actions:[]}};
