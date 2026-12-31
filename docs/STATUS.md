@@ -24,6 +24,6 @@ Le démarrage est volontairement forcé par `FREE_EXPLORE=true` dans `dist/explo
 
 ## Vérification
 
-19 scripts automatisés réussis, avec scénario supplémentaire de rencontre ATB. Prévisualisation navigateur : démarrage, pause/aide, dialogue du billet, combat et tirs vérifiés ; mobile réel et parcours narratif complet non vérifiés. Voir [TESTING](technical/TESTING.md).
+21 scripts automatisés réussis, avec scénario supplémentaire de rencontre ATB. Prévisualisation navigateur : démarrage, pause/aide, dialogue du billet, combat et tirs vérifiés ; mobile réel et parcours narratif complet non vérifiés. Voir [TESTING](technical/TESTING.md).
 
 Aurek : présent par défaut dans le combat d’essai, et pendant les dialogues avec les PNJ du quai. Placement et trajectoire contrôlés contre les obstacles du quai, avec orientation vers le PNJ puis retour animé vers le protagoniste à la fin ; aucun placement si les positions sont bloquées. L’équipe et le modèle 3D texturé restent à développer.

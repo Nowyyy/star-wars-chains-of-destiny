@@ -7,21 +7,23 @@ function movementHeading(dx,dy){
  return inHouse()?ZoneTransitions.roomMotion(dx,dy,zone).heading:Math.atan2(dx,dy)
 }
 function faceDirection(k){const d={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]}[k];if(d)heading=movementHeading(...d)}
-// Port lamp posts: position and collision radius.
-const LAMPS=[[14,60,2.5],[86,60,2.5],[14,89,2.5],[86,89,2.5],[42,47,2.4],[58,47,2.4],[42,94,2.4],[58,94,2.4]];
-// Crate and terminal: centre, half width and half height.
-const OBSTACLES=[[52,92.5,3.8,2.8],[87,73,2.2,3.4]];
+// Port only: inside the plaza floor and clear of its inhabitants.
 function free(x,y){
- return x>=15&&x<=85&&y>=49&&y<=91&&
-   !locals.some(n=>Math.hypot(x-n.x,y-n.y)<5.3)&&
-   !OBSTACLES.some(([u,v,w,h])=>Math.abs(x-u)<w&&Math.abs(y-v)<h)&&
-   !LAMPS.some(([u,v,r])=>Math.hypot(x-u,y-v)<r)
+ const floor=ZoneTransitions.portClamp(x,y);
+ return Math.hypot(floor.x-x,floor.y-y)<1e-6&&!locals.some(n=>Math.hypot(x-n.x,y-n.y)<5.3)
 }
 const locals=[
  {x:62,y:59,id:1,name:'Mara',face:1,lines:['quai.mara.cle','quai.mara.dortoir']},
  {x:25,y:54,id:5,name:'Venn',face:2,lines:['quai.venn.horloge','quai.venn.bureau']},
- {x:53,y:71,id:4,name:'CT-4092',face:3,lines:['quai.six.surveillance','quai.six.surnom']}
+ {x:60,y:75.5,id:4,name:'CT-4092',face:3,lines:['quai.six.surveillance','quai.six.surnom']}
 ];
+// The clone guards the opening to the landing pad; he warns once per approach.
+let padWarned=false;
+function guardLandingPad(){
+ const near=ZoneTransitions.atPadOpening(s.x,s.y);
+ if(near&&!padWarned)playDialogue('quai.six.interdit',{actor:3,helmet:true});
+ padWarned=near
+}
 const visits=new Map();
 let aurekDialogue=null;
 function talk(n){
@@ -67,15 +69,9 @@ function walkHouse(dx,dy,dt){
 }
 // Alley, street and mine share a horizontal axis from 0 to 850 and a depth from 0 to 1.
 function walkStreet(dx,dy,dt){
- const mag=Math.hypot(dx,dy)||1,across=dx/mag*132*dt,deep=dy/mag*.25*dt;
- if(zone==='mine'){
-  corridorX=Math.max(0,Math.min(850,corridorX+across));
-  corridorY=Math.max(.67,Math.min(.89,corridorY+deep));
-  if(corridorX<120&&corridorY<=.70&&dy<0)changeZone('corridor');
-  return
- }
- const [walk,scale]=zone==='corridor'?[ZoneTransitions.alleyStep,ZoneTransitions.alleyScale]:[ZoneTransitions.streetStep,ZoneTransitions.streetScale];
- const step=walk(corridorX,corridorY,across*(900/850)/scale,deep);
+ const mag=Math.hypot(dx,dy)||1;
+ const walk={corridor:ZoneTransitions.alleyStep,residential:ZoneTransitions.streetStep,mine:ZoneTransitions.mineStep}[zone];
+ const step=walk(corridorX,corridorY,dx/mag*132*dt*(900/850)/ZoneTransitions.zoneScale(zone)[0],dy/mag*.25*dt);
  corridorX=step.x;corridorY=step.y;
  if(step.to)changeZone(step.to)
 }
@@ -99,8 +95,11 @@ function walkPort(dt){
  walking=l>0||Math.hypot(velocity.x,velocity.y)>.15;
  if(!walking)return;
  let x=s.x+velocity.x*step,y=s.y+velocity.y*step;
- if(y<49 && x>44 && x<56 && dy<0){changeZone('corridor');return}
+ if(y<49.1 && x>44 && x<56 && dy<0){changeZone('corridor');return}
+ // Follow the slanted edges of the plaza.
+ ({x,y}=ZoneTransitions.portClamp(x,y));
+ if(Math.hypot(x-s.x,y-s.y)<1e-6){stop();return}
  // Slide along an obstacle when only one axis is blocked.
  if(!free(x,y)){if(free(x,s.y))y=s.y;else if(free(s.x,y))x=s.x;else{stop();return}}
- s.x=x;s.y=y;
+ s.x=x;s.y=y;guardLandingPad()
 }
