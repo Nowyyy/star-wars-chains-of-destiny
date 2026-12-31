@@ -1,5 +1,6 @@
 # Journal des modifications
 
+- Publication automatique de `dist/` sur GitHub Pages depuis `main`, sans modification du jeu.
 - Documentation : ajout de l’archive de conception du prologue du 31 décembre 2026 et de son lien dans l’index, sans modification du jeu.
 - Perspective plus visible dès les premiers pas vers le fond, réduction maximale de 14 %.
 - Perspective légère dans les six zones, limitée à −8 % au fond et +2 % au premier plan.
