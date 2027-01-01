@@ -39,8 +39,8 @@ Table `loot` de [combat-config.json](../../dist/combat-config.json), une entrée
 
 ## Stock du groupe
 
-- Le Bacta (cuve fine) remplace le Médipack (identifiant technique inchangé : `medpack`, +35 PV).
-- Le Gros bacta (grosse cuve, `medpack_large`, +70 PV à valider) ne vient que d'un butin scripté. Son stock est compté à part : il n'entre pas dans la limite de 5.
+- Le Bacta (cuve fine) remplace le Médipack (identifiant technique inchangé : `medpack`, +50 PV).
+- Le Gros bacta (grosse cuve, `medpack_large`, +150 PV) ne vient que d'un butin scripté. Son stock est compté à part : il n'entre pas dans la limite de 5.
 - Une rencontre utilise les bactas du groupe, sauf si elle impose son propre stock. Ceux utilisés sont retirés à la victoire ou à la fuite ; après une défaite, le groupe les retrouve.
 - Les combats d'essai gardent leur stock fixe de 3 bactas, 1 gros bacta et 2 grenades.
 

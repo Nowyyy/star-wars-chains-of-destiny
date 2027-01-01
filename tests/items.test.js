@@ -26,9 +26,10 @@ act('shoot','hero');assert.equal(b.queue('hero','grenade','droid'),null);
 assert.equal(fresh().snapshot().inventory.grenade,2);
 assert(!b.available('droid').includes('grenade'));
 // Gros bacta : même règle que le bacta, avec sa propre valeur et son propre stock
+assert.deepEqual([cfg.items.medpack.healing,cfg.items.medpack_large.healing],[50,150]);
 const large=fresh(),use=(key,target)=>{const id=large.snapshot().current;assert(large.queue(id,key,target),key);const r=large.impact();large.complete();return r};
 assert.deepEqual(large.targets('hero','medpack_large'),[],'personne à soigner');
 for(let i=0;i<5;i++){use('leave_cover'===large.available('hero').find(k=>k==='leave_cover')?'leave_cover':'shoot',large.snapshot().units[0].covered?'hero':'droid');if(large.snapshot().result)break;use('shoot','hero');if(i===2)break}
-const hurt=large.snapshot().units[0].hp;assert(hurt<100);assert.equal(large.preview('hero','medpack_large','hero').healing,Math.min(70,100-hurt));
-assert.equal(use('medpack_large','hero').healing,Math.min(70,100-hurt));assert.deepEqual([large.snapshot().inventory.medpack,large.snapshot().inventory.medpack_large],[3,0]);
+const hurt=large.snapshot().units[0].hp;assert(hurt<100);assert.equal(large.preview('hero','medpack_large','hero').healing,Math.min(150,100-hurt));
+assert.equal(use('medpack_large','hero').healing,Math.min(150,100-hurt));assert.deepEqual([large.snapshot().inventory.medpack,large.snapshot().inventory.medpack_large],[3,0]);
 console.log('OK objets, quantités, cibles, soins plafonnés, impact unique, action unique et relance');

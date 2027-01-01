@@ -36,7 +36,7 @@ function validateBattleConfig(cfg){
  Loot.validate(cfg.loot??{})
 }
 async function loadBattleConfig(){
- const res=await fetch('combat-config.json?v=butin2',{cache:'no-store'});if(!res.ok)throw Error('Configuration indisponible');
+ const res=await fetch('combat-config.json?v=butin3',{cache:'no-store'});if(!res.ok)throw Error('Configuration indisponible');
  const cfg=await res.json();validateBattleConfig(cfg);return cfg
 }
 function applyEncounter(cfg,encounter){

@@ -49,7 +49,7 @@ La rafale représente trois projectiles animés mais un seul jet et une seule ap
 
 ### Objets et fuite
 
-- Stock commun du test : 3 bactas (+35 PV, allié vivant blessé), 1 gros bacta (+70 PV, valeur provisoire), 2 grenades (32 dégâts, réussite automatique, monocible, ignore abri mais pas protection).
+- Stock commun du test : 3 bactas (+50 PV, allié vivant blessé), 1 gros bacta (+150 PV), 2 grenades (32 dégâts, réussite automatique, monocible, ignore abri mais pas protection).
 - Consomme l'objet et l'action à l'impact ; annuler le ciblage ne consomme rien.
 - Fuite : 50 % de réussite ; échec consomme l'action, succès résultat distinct `escaped`, sans gain de victoire.
 

@@ -202,12 +202,12 @@
     "medpack": {
       "label": "Bacta",
       "quantity": 3,
-      "healing": 35
+      "healing": 50
     },
     "medpack_large": {
       "label": "Gros bacta",
       "quantity": 1,
-      "healing": 70
+      "healing": 150
     },
     "grenade": {
       "label": "Grenade",
