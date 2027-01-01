@@ -1,5 +1,8 @@
 # Journal des modifications
 
+- Intérieur de la mine : galerie, extraction, collecte et poste de sécurité reliés entre eux et à l'entrée, sols détectés, état d'alerte avec éboulement.
+- Matin : réveil dans la chambre, repas, puis billet du père ; plus d'étape d'habillage.
+- Documentation du prologue mise à jour : réveil, billet du père, clones, choix des armures, zones de la mine, progression et rencontres. Nouveau document [PROGRESSION](docs/gameplay/PROGRESSION.md). Aucun changement du jeu.
 - Combat : six nouvelles scènes de lancement, entrée en courant, écran partagé, vue du droïde, réveil des droïdes, plongée du ciel et tir de sommation.
 - Combat : mise en scène du lancement tirée au hasard, sans revoir la même avant d’avoir vu les autres.
 - Menu principal : bouton « Quitter » retiré.

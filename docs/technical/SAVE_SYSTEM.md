@@ -12,7 +12,7 @@ En mode narratif seulement, les étapes du matin, la création et le bouton Sauv
 
 ## Progression du simulateur
 
-La clé indépendante `chains-of-destiny-simulation-xp-v1` conserve les niveaux et EXP des personnages d’essai, séparément de `chains-of-destiny-v1`. Si le stockage est indisponible, la progression reste en mémoire pendant la session. Ces données ne modifient pas la sauvegarde ni la progression du récit ; les gains narratifs restent à définir. Règles : [combat](../gameplay/COMBAT.md#résultat-et-expérience-de-simulation).
+La clé indépendante `chains-of-destiny-simulation-xp-v1` conserve les niveaux et EXP des personnages d’essai, séparément de `chains-of-destiny-v1`. Si le stockage est indisponible, la progression reste en mémoire pendant la session. Ces données ne modifient pas la sauvegarde ni la progression du récit ; gains prévus pour l'histoire : [progression](../gameplay/PROGRESSION.md). Règles du simulateur : [combat](../gameplay/COMBAT.md#résultat-et-expérience-de-simulation).
 
 La clé `chains-of-destiny-simulation-team-v1` stocke séparément les équipements et la composition des essais. Détails : [équipe](../gameplay/EQUIPE.md).
 

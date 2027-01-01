@@ -4,7 +4,7 @@
 
 RPG narratif original autour d'un jeune travailleur pauvre sur une planète industrielle. La guerre lui offre une possibilité de quitter sa condition par une usurpation d'identité militaire. Le joueur doit composer avec les relations, la survie, la loyauté et les conséquences de ses décisions.
 
-- Contexte souhaité : époque de l'Attaque des clones ; ton sombre, guerre, réaliste et moral.
+- Période : pendant la guerre des clones, après Geonosis. Ton sombre, guerre, réaliste et moral.
 - Choix et conséquences plutôt qu'un protagoniste prédestiné : sensibilité à la Force éventuelle, orientation sombre éventuelle, ou parcours sans manifestation.
 - Protagoniste personnalisable de façon minimale : prénom et garçon/fille.
 - Exploration en perspective isométrique/2,5D, esthétique pixel art HD, dialogues narratifs et combats au tour par tour avec jauges actives dans le prototype actuel.

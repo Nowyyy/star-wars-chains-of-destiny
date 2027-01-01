@@ -29,7 +29,7 @@ function restart(){
 function characterSetup(){
  init('setup');title('GEBOTH // HABITATIONS','Ton personnage');
  panel.innerHTML='<h2>Qui es-tu ?</h2><form id="create-character"><label for="player-name">Prénom</label><input id="player-name" name="name" maxlength="24" required autocomplete="off" style="display:block;width:100%;margin:8px 0;padding:10px;font-size:16px"><label for="player-gender">Personnage</label><select id="player-gender" style="display:block;width:100%;margin:8px 0;padding:10px;font-size:16px"><option value="garcon">Garçon</option><option value="fille">Fille</option></select><button class="gold" type="submit">Commencer</button></form>';
- $('#create-character').onsubmit=e=>{e.preventDefault();const name=$('#player-name').value.trim();if(!name)return;s.playerName=name;s.gender=$('#player-gender').value;s.morning=0;placeInHouse('home');save();explore()};
+ $('#create-character').onsubmit=e=>{e.preventDefault();const name=$('#player-name').value.trim();if(!name)return;s.playerName=name;s.gender=$('#player-gender').value;s.morning=0;placeInHouse('upstairs');save();explore()};
 }
 rechargerDonneesMonde();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rechargerDonneesMonde()});

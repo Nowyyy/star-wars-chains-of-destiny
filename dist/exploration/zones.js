@@ -14,11 +14,15 @@ function refreshZoneControls(){
   corridor:['couloir','Traverse le couloir. Une arche et des marches se trouvent au bout.'],
   residential:['quartier','Tu arrives au pied des marches. Remonte-les pour retourner au couloir.'],
   mine:['mine','Retourne à gauche pour rejoindre le couloir.'],
+  galerie:['galerie','Galerie principale. Le tunnel mène à l’extraction, l’arche de droite à la collecte.'],
+  extraction:['extraction','Salle d’extraction. Les rails ramènent à la galerie.'],
+  collecte:['collecte','Point de collecte. Le tunnel ramène à la galerie, la porte mène au poste de sécurité.'],
+  securite:['securite','Poste de sécurité. La porte ouverte donne dehors.'],
   home:['maison','Cuisine et salon. Les escaliers mènent à l’étage.'],
   upstairs:['etage','Chambre et salle de bain. Reprends les escaliers pour descendre.']
  };
- const task=inHouse()&&s.morning===0?libelle('objectifs','repas','Prends ton repas dans la cuisine à gauche.'):
-  inHouse()&&s.morning===1?libelle('objectifs','tenue','Monte chercher ta tenue de mineur.'):
+ const task=inHouse()&&s.morning===0?libelle('objectifs','repas','Descends manger : la cuisine est à gauche.'):
+  inHouse()&&s.morning===1?libelle('objectifs','billet','Remonte chercher le billet de ton père.'):
   indications[zone]?libelle('indications',...indications[zone]):objective;
  $('#panel h2').textContent=task;
  syncExplorationHeader()
@@ -33,7 +37,7 @@ function updateTransition(dt){
  }else if(tr.phase==='fadein'){
   tr.fade=Math.max(0,tr.fade-dt/.32);if(tr.fade<=0)tr.phase='enter'
  }else{
-  const step=ZoneTransitions.advance(zonePosition(),tr.waypoints,(inHouse()?205:135)*dt,...ZoneTransitions.zoneScale(zone));
+  const step=ZoneTransitions.advance(zonePosition(),tr.waypoints,(inHouse()?205:inMine()?170:135)*dt,...ZoneTransitions.zoneScale(zone));
   setZonePosition(step);faceGround(step.heading);walking=!step.done;
   if(!step.done)return;
   if(tr.phase==='exit'){tr.phase='fadeout';tr.fade=0}
@@ -51,7 +55,7 @@ function faceGround(angle){if(angle!==null)heading=inHouse()?roomFacing(angle):a
 // The location and current objective live in the header during exploration.
 function syncExplorationHeader(){
  if(scene!=='walk'||!panel.querySelector('#pad'))return;
- const zones=planeteCourante()?.zones||{port:'Spatioport',corridor:'Allée des marchands',residential:'Quartier résidentiel',mine:'Entrée de la mine',home:'Maison - RDC',upstairs:'Maison - Étage'};
+ const zones=planeteCourante()?.zones||{port:'Spatioport',corridor:'Allée des marchands',residential:'Quartier résidentiel',mine:'Entrée de la mine',galerie:'Galerie principale',extraction:'Salle d’extraction',collecte:'Point de collecte',securite:'Poste de sécurité',home:'Maison - RDC',upstairs:'Maison - Étage'};
  const objective=panel.querySelector('h2')?.textContent?.trim();
  $('#tag').textContent=(planeteCourante()?.nom||'Geboth')+' — '+(zones[zone]||'Spatioport');
  $('header h1').textContent=trackedObjective()||(FREE_EXPLORE?libelle('objectifs','exploration_libre','Exploration libre'):(objective||libelle('objectifs','exploration_libre','Exploration libre')));

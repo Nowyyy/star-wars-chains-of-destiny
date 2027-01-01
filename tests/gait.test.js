@@ -3,11 +3,11 @@ const assert=require('node:assert/strict');
 const Gait=require('../dist/exploration/gait.js'),Rig=require('../dist/combat/rig.js'),B=Rig.BODIES.walker;
 const len=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i])),near=(a,b,eps,text)=>assert(Math.abs(a-b)<eps,text+' : '+a+' / '+b);
 // Fait avancer un personnage : route(t) donne sa vitesse à l'écran et son orientation.
-function play({route,scale=3.3,seconds=3,fps=60,calm=false,x=500,y=600}){
+function play({route,scale=3.3,seconds=3,fps=60,calm=false,x=500,y=600,pitch=Gait.PITCH}){
  const memory=Gait.create(),log=[];
  for(let i=0;i<=seconds*fps;i++){
   const t=i/fps,{vx=0,vy=0,heading}=route(t),moving=!!(vx||vy);x+=vx/fps;y+=vy/fps;
-  const pose=Gait.update(memory,{x,y,scale,heading,moving,time:t+1,calm}),rig=Rig.solve(pose),at=p=>{const [X,Y]=Rig.screen(p,memory.angle,Gait.PITCH);return [x+X*scale,y+Y*scale]};
+  const pose=Gait.update(memory,{x,y,scale,heading,moving,time:t+1,calm,pitch}),rig=Rig.solve(pose),at=p=>{const [X,Y]=Rig.screen(p,memory.angle,pitch);return [x+X*scale,y+Y*scale]};
   const feet={};for(const k of ['L','R']){const f=pose.feet[k],[X,Y]=at([f.x,f.y,f.z]);feet[k]={X,Y,down:f.planted,lift:f.y}}
   log.push({t,x,y,pose,rig,feet,memory:{...memory},points:[...['hands','elbows','knees','ankles'].flatMap(k=>[rig[k].L,rig[k].R]),rig.head([0,27,0])].map(at),moving})
  }
@@ -71,6 +71,11 @@ for(const jump of [0,43])for(let turn=0;turn<360;turn+=15)for(const fps of [30,6
   assert((l.rig.hips.L[1]+l.rig.hips.R[1])/2>9.5,name+'corps affaissé à '+l.t.toFixed(2));
   for(const k of ['L','R'])assert(l.pose.feet[k].y<4.2&&Math.abs(l.pose.feet[k].z)<7,name+'pied '+k+' mal placé à '+l.t.toFixed(2)+' : '+l.pose.feet[k].y.toFixed(1)+' / '+l.pose.feet[k].z.toFixed(1))
  }
+}
+// Salle vue de haut : pieds fixes et corps debout dans toutes les directions
+for(const [name,[vx,vy]] of Object.entries(walks)){
+ const heading=Math.atan2(vx,vy),log=play({pitch:.72,scale:6.5,route:t=>t>.4&&t<2.4?{vx:vx*1.3,vy:vy*.9,heading}:{heading:t<=.4?.45:heading}});
+ assert(verify(log,'vue de haut, '+name,6.5)>=4,name+' : marche');for(const l of log)assert((l.rig.hips.L[1]+l.rig.hips.R[1])/2>9.4,'vue de haut, '+name+' : corps affaissé')
 }
 // Maison : grande échelle, allure lente ; demi-tours et virages rapides
 verify(play({scale:7.9,route:t=>({vx:t%1<.9?220:0,vy:-29,heading:1.95})}),'maison',7.9);

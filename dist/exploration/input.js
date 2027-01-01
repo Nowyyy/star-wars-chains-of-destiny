@@ -11,10 +11,10 @@ function availableAction(){
  }
  if(zone==='residential'&&ZoneTransitions.streetEntrance(corridorX,corridorY)==='home')return {label:'Entrer',icon:'door',run:()=>changeZone('home')};
  if(zone==='home'&&s.morning===0&&corridorX<=440&&corridorY<=817)return {label:'Manger',icon:'hand',run(){
-  s.morning=1;save();setTask('tenue','Monte chercher ta tenue de mineur.');flash('Tu prends ton repas.')
+  s.morning=1;save();setTask('billet','Remonte chercher le billet de ton père.');flash('Tu prends ton repas.')
  }};
- if(zone==='upstairs'&&s.morning===1&&corridorX>=475&&corridorX<=865&&corridorY<845)return {label:'S’habiller',icon:'hand',run(){
-  s.morning=2;save();setTask('sortir','Ta tenue est prête. Tu peux sortir.');flash('Tenue de mineur enfilée.')
+ if(zone==='upstairs'&&s.morning===1&&corridorX>=475&&corridorX<=865&&corridorY<845)return {label:'Prendre le billet',icon:'hand',run(){
+  s.morning=2;save();setTask('sortir','Tu as le billet. Tu peux sortir.');flash('Billet périmé ajouté à l’inventaire.')
  }};
  return null
 }
@@ -25,7 +25,7 @@ function use(){
  flash(zone==='port'?'Approche-toi d’un personnage pour lui parler.':
   zone==='corridor'?'Avance jusqu’à l’arche.':
   zone==='home'&&s.morning===0?'Approche-toi de la cuisine à gauche.':
-  zone==='upstairs'&&s.morning===1?'Approche-toi de ta tenue près du lit.':'Rien à utiliser ici.')
+  zone==='upstairs'&&s.morning===1?'Approche-toi du billet, près du lit.':'Rien à utiliser ici.')
 }
 const controls={arrowup:'u',arrowdown:'d',arrowleft:'l',arrowright:'r',z:'u',w:'u',q:'l',a:'l',s:'d',d:'r'};
 function dialogueKey(e){

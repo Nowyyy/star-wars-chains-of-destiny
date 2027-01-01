@@ -55,6 +55,7 @@ menuTabs.systeme=()=>{
    menuRow('group','Personnage',()=>{s.gender=s.gender==='fille'?'garcon':'fille';if(!closed)save();development()},{value:s.gender==='fille'?'Fille':'Garçon'}),
    menuRow('history','Revoir l’intro',()=>{close();if(introSession)returnFromIntro();startIntroPreview()}),
    menuRow('sword','Modifier les stats',()=>stats()),
+   menuRow('pin','Mine',()=>{s.mineAlert=!s.mineAlert;if(!closed)save();development()},{value:s.mineAlert?'En alerte':'Normale'}),
    menuRow('screen','Régler l’effet rétro',()=>{close();openRetroTool()}));
   shell.page('tool','Développement',[list(...rows)],home)
  }

@@ -2,7 +2,9 @@
 (function(root){
  'use strict';
  const Rig=root.Rig||require('../combat/rig.js');
- const {clamp,mix,smooth,blend,turnTo}=Rig,TAU=Math.PI*2,B=Rig.BODIES.walker,LEG=(B.thigh+B.shin)*B.reach-.02,PITCH=.34,SP=Math.sin(PITCH),CP=Math.cos(PITCH);
+ const {clamp,mix,smooth,blend,turnTo}=Rig,TAU=Math.PI*2,B=Rig.BODIES.walker,LEG=(B.thigh+B.shin)*B.reach-.02,PITCH=.34;
+ // Inclinaison de la caméra : celle du lieu, relue à chaque appel.
+ let SP=Math.sin(PITCH),CP=Math.cos(PITCH);
  const bell=u=>Math.sin(Math.PI*clamp(u)),lag=(rate,dt)=>1-Math.exp(-rate*dt);
  const REST={L:{x:2.35,z:.9,yaw:.14},R:{x:-2.35,z:-.5,yaw:-.16}},SIDE={L:1,R:-1};
  // Gestes d'attente, jamais deux fois le même de suite : durée en secondes.
@@ -25,8 +27,9 @@
  }
  // Portée de l'appui et longueur d'un pas : plus l'allure est vive, plus le pas s'allonge ; plus court vers le haut ou le bas de l'écran.
  const shape=m=>{const v=Math.abs(m.ey),half=4.3*(1-.5*Math.abs(m.ex*m.ey))/Math.hypot(m.ex,m.ey/SP);return {half,step:Math.max(1.96*half,m.speed*mix(.25,.19,v))}};
- /* o : x, y (dans le décor), scale, heading, moving, time, calm (sans mouvement d'attente). */
+ /* o : x, y (dans le décor), scale, heading, moving, time, pitch, calm (sans mouvement d'attente). */
  function update(m,o){
+  SP=Math.sin(o.pitch??PITCH);CP=Math.cos(o.pitch??PITCH);
   const gap=m.feet?Math.hypot(o.x-m.x,o.y-m.y)/o.scale:0;
   // Replacé d'un coup (bord de zone, obstacle) : ce n'est pas un pas, l'animation repart d'ici.
   if(m.feet&&gap>2+90*Math.max(0,o.time-m.time)){const {angle}=m;reset(m,o);m.angle=angle}

@@ -11,8 +11,9 @@ function ownedItems(){
   ...Object.values(BACTAS).map(({key,icon})=>({id:key,kind:'soins',label:menuConfig.items[key].label,quantity:stock[key],icon,description:'Rend '+menuConfig.items[key].healing+' PV à un allié blessé.',note:'Utilisable pendant les combats.'})),
   // « loot » dans le catalogue : l'objet n'apparaît qu'une fois obtenu.
   ...EquipmentCatalog.items.filter(item=>!item.loot||s.loot.equipment.includes(item.id)).map(item=>({...item,kind:SLOT_TABS[item.slot],quantity:item.quantity??1})),
-  {id:'billet',kind:'quete',label:'Billet périmé',quantity:1,icon:'icons/carte.webp',description:'Le seul souvenir que ton père a gardé du spatioport.',
-   action:['Examiner',()=>{gameMenu.close();playDialogue('maison.billet',{actor:0})}]}
+  // Le billet n'apparaît qu'une fois pris dans la chambre.
+  ...(s.morning>=2?[{id:'billet',kind:'quete',label:'Billet périmé',quantity:1,icon:'icons/carte.webp',description:'Le seul souvenir que ton père a gardé du spatioport.',
+   action:['Examiner',()=>{gameMenu.close();playDialogue('maison.billet',{actor:0})}]}]:[])
  ]
 }
 const BAG_COLUMNS=4,BAG_ROWS=4;

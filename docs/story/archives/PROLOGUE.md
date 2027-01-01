@@ -1,71 +1,36 @@
 # Star Wars: Chains of Destiny — Prologue
 
+> **Archive.** Le déroulement, les personnages, la progression et les zones du prologue sont désormais dans [PROLOGUE](../PROLOGUE.md), [PROGRESSION](../../gameplay/PROGRESSION.md) et [GEBOTH](../../world/GEBOTH.md) ; en cas d'écart, ces documents font foi. Les passages repris ou contredits ont été retirés d'ici.
+
 > Consolidation des échanges disponibles au 31 décembre 2026. Ce document décrit la conception, non un audit du code. Les messages anciens ne sont pas tous accessibles intégralement. Les propositions et contradictions sont signalées ; aucune valeur manquante n'est inventée.
 
 ## 1. Vision et contexte
 
-- RPG narratif Star Wars, époque de L’Attaque des clones et du début de la guerre des clones.
 - Geboth : planète minière pauvre, exploitant un gaz utilisé dans la fabrication des blasters des clones. Ressource stratégique protégée par la République. Nom du gaz non validé (Tibanna proposé).
 - Ton : guerre, pauvreté, monotonie, choix moraux et conséquences. Le titre ne doit pas révéler la future rupture des héros.
 - Exploration en décors à perspective fixe ou défilement, personnages 3D ; combat au tour par tour. Prototype Godot/web, PC et mobile vertical.
-- Le prologue se termine par le départ de Geboth, sauf fin alternative.
 
 ## 2. Personnages
 
-- Protagoniste original : nom choisi par le joueur, garçon ou fille uniquement. Jeune mineur pauvre vivant seul dans une petite maison. Amer et révolté dans la conception narrative récente ; une description initiale optimiste et rêveuse existe, à considérer comme ancienne ou à arbitrer.
-- Aurek Korr : meilleur ami, mineur, optimiste et rêveur. Accompagne quotidiennement le protagoniste. Personnalité et décisions propres dans le récit ; entièrement contrôlé par le joueur en combat lorsqu'il est allié.
-- Deux clones escortent habituellement les mineurs. Leurs corps sont découverts pendant l'attaque.
-- PNJ du village : dialogues ordinaires même hors quête. Tous doivent être interactifs. CT-4092 : exemple de réplique au quai, « On m’a dit de surveiller le quai. Personne n’a pensé à me dire combien de temps dure une journée ici. »
+- PNJ du village : dialogues ordinaires même hors quête. Tous doivent être interactifs.
 - Portraits de dialogue adaptés au personnage et à l'émotion. Variantes proposées : neutre, sourire, inquiétude, tristesse, colère. Clone avec casque.
 - Tenue des deux héros : vêtements de travail gris-brun/beige, usés, bottes, gants, sangles, protections anthracite, lunettes ambrées, dispositif dorsal à voyants orange. Matériaux mats. Pas de sabre ni de Force visible au départ.
 
 ## 3. Déroulement du prologue
 
-### Introduction et réveil
+Repris dans [PROLOGUE](../PROLOGUE.md). Propositions non reprises :
 
-- Texte jaune déroulant sur fond étoilé, façon Star Wars. Utiliser le titre du jeu, pas « Les oubliés de Geboth ».
-- Présenter la guerre, l'intérêt stratégique de Geboth, la pauvreté et le quotidien des deux amis.
-- Proposition : logo, vue spatiale de Geboth, village, maison, réveil ; introduction d'environ une minute, possibilité de passer. Ordre exact de la personnalisation à confirmer.
-- Début imposé : manger au réfrigérateur, récupérer/enfiler la tenue de mine à l'étage avant de sortir. Le placement exact du réveil et les allers-retours entre étages doivent être cohérents avec la carte.
-
-### Quêtes quotidiennes
-
-Les tâches quotidiennes obligatoires servent à faire ressentir la monotonie avant la rupture. Découpage de conception retrouvé (titres et détails à vérifier avant implémentation) :
-
-| Quête | Contenu |
-|---|---|
-| Un matin ordinaire | Se préparer, manger, récupérer la tenue de mine. |
-| De quoi tenir la journée | Acheter une ration ; évoquer la hausse des prix, introduire crédits et inventaire. |
-| Les problèmes du quotidien | Aider à réparer une installation collective, récupérer une pièce chez un ferrailleur. |
-| Comme chaque matin | Retrouver Aurek, parler du salaire et des rêves. |
-| Une journée de plus | Passer le contrôle, rejoindre les deux clones et aller à la mine. |
-
-- Travail minier : activer une foreuse, surveiller la pression, remplir plusieurs réservoirs de gaz, livrer au point de collecte.
-- Estimation de conception retrouvée : environ 31 minutes pour la séquence quotidienne et l'introduction ; non contractuelle.
-- Réutiliser les lieux et PNJ familiers lors de l'attaque est une proposition narrative.
-
-### Attaque séparatiste
-
-- Une armée de droïdes attaque Geboth pendant le travail à la mine.
-- Aurek accompagne l'apprentissage du combat. Progression envisagée : bâton (attaque/couverture), récupération de blasters, tir et tir à couvert ; soin si consommables disponibles.
-- Explosion, éclairage de secours, poste de sécurité, rencontres progressives avec droïdes B1 : propositions ; nombre exact et dialogues non retrouvés avec certitude.
-- Près de l'entrée de la mine, découverte des deux clones morts.
-
-### Choix des armures
-
-**Sauvegarde automatique obligatoire immédiatement avant le choix.**
-
-- Accepter : les deux amis récupèrent les armures et usurpent les identités des clones pour quitter Geboth. Ils combattent les droïdes jusqu'au spatioport, rejoignent un régiment de clones après/pendant la fin de l'attaque, embarquent vers une base spatiale républicaine. Fin du prologue au départ de la planète. Le risque de découverte de l'imposture existe ; conditions exactes à définir.
-- Refuser : une patrouille de clones interrompt immédiatement les deux amis. Aucun ne prend les armures. Ils sont raccompagnés en sécurité. Fondu au noir, texte expliquant que le protagoniste poursuivra sa vie monotone. Véritable fin alternative, pas une défaite en combat. Aurek ne part pas seul dans cette branche.
-- Préserver la sauvegarde et permettre « Revenir au dernier choix » pour essayer l'autre branche. Texte final exact non validé dans les éléments accessibles.
+- Texte jaune déroulant façon Star Wars, d'environ une minute, avec possibilité de passer : logo, vue spatiale de Geboth, village, maison, réveil. Utiliser le titre du jeu, pas « Les oubliés de Geboth ». Ordre de la personnalisation à confirmer.
+- Réutiliser les lieux et PNJ familiers lors de l'attaque.
+- Apprentissage progressif du combat : bâton (attaque, couverture), puis tir et tir à couvert, soin si des consommables sont disponibles.
 
 ## 4. Combat et progression
 
 - Tour par tour, initiative individuelle, ordre visible, une action par combattant et par tour. Alliés contrôlés par le joueur, ennemis par IA. Positions fixes, déplacements possibles dans les animations puis retour à la position.
-- Six caractéristiques communes : PV (résistance), Attaque (puissance offensive mêlée/distance), Défense (réduction des dégâts), Précision (réussite de l'attaque), Esquive (éviter une attaque), Initiative (ordre de passage).
-- Dégâts de l'arme intégrés à l'attaque ; protection de l'armure intégrée à la défense. Formules, valeurs initiales et plafonds à retrouver/valider. Ne pas ajouter de caractéristiques sans décision.
+- Caractéristiques : [PROGRESSION](../../gameplay/PROGRESSION.md). Rôles : PV, résistance ; Attaque, puissance en mêlée et à distance ; Défense, réduction des dégâts ; Précision, réussite de l'attaque ; Esquive, éviter une attaque ; Initiative, ordre de passage.
+- Dégâts de l'arme intégrés à l'attaque ; protection de l'armure intégrée à la défense. Formules, valeurs initiales et plafonds à retrouver/valider.
 - Attaque au bâton, couverture, tir normal, tir à couvert (précision réduite), rafale (blasters compatibles, notamment clones), soin par consommable.
-- Tir à couvert = une seule action. Protection conservée jusqu'au prochain tour du personnage. Rafale : conception initiale à résolution unique malgré plusieurs tirs ; des variantes ultérieures à trois impacts sont mentionnées dans d'autres échanges, à vérifier dans le code avant arbitrage.
+- Tir à couvert = une seule action. Protection conservée jusqu'au prochain tour du personnage. Rafale : voir [COMBAT](../../gameplay/COMBAT.md).
 - Victoire commune aux membres du groupe. Défaite/victoire explicites. Entrées verrouillées pendant animations et tours ennemis.
 - Animations : repos, attaque, tir, couverture, tir à couvert, rafale, réaction aux impacts, ratés, défaite ; projectiles, impacts, nombres de dégâts, indicateur de raté, PV visibles.
 - Premier essai de combat séparé : protagoniste seul contre un B1, architecture extensible. IA simple. Accès depuis menu Développement.
@@ -104,7 +69,7 @@ Zones : Spatioport, Allée des marchands, Quartier résidentiel, Entrée de la m
 ### Groupe, équipement et inventaire
 
 - Afficher les six caractéristiques du personnage. Écran de sélection d'objet : portrait et rappel compact du personnage en haut, statistiques et différences en vert/rouge selon amélioration/dégradation, liste d'armes/objets scrollable occupant le reste, petit bouton Équiper pour l'objet sélectionné. Ne pas modifier réellement les stats avant validation de l'équipement.
-- Inventaire : afficher les objets possédés (dont ceux obtenus dans les caisses), crédits, informations et actions pertinentes. Exemple existant : billet périmé, souvenir du père au spatioport, action Examiner le billet. Organisation précise de la maquette et catégories non intégralement récupérées.
+- Inventaire : afficher les objets possédés (dont ceux obtenus dans les caisses), crédits, informations et actions pertinentes. Organisation précise de la maquette et catégories non intégralement récupérées.
 
 ### Dialogues
 

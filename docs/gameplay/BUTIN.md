@@ -4,6 +4,8 @@
 
 ## Règles
 
+**Validé** pour le prologue : butin scripté uniquement, sauf un peu d'argent et des bactas, seuls à pouvoir tomber aléatoirement. Montants et chances : à équilibrer.
+
 - Calculé une seule fois, à la victoire. Fuite et défaite ne donnent rien.
 - Deux sources, qui s'additionnent : aléatoire et scriptée.
 
