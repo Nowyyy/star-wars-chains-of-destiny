@@ -4,7 +4,7 @@
 
 | Contexte | Ordinateur | Mobile |
 |---|---|---|
-| Déplacement | Flèches, ZQSD ou WASD ; clic au sol au quai | Joystick, huit directions, le doigt peut sortir du cercle ; toucher le sol au quai |
+| Déplacement | Flèches, ZQSD ou WASD ; clic au sol au quai | Joystick flottant : glisser le doigt n'importe où sur la scène, huit directions ; toucher court sur le sol au quai |
 | Interaction | E ou bouton d’action ; clic PNJ au quai | Bouton d’action (Parler, Entrer…), visible seulement si une action est possible ; toucher PNJ au quai |
 | Inventaire | I ou Menu | Menu → Inventaire |
 | Groupe et Journal | Menu | Menu → Groupe ou Journal |
@@ -25,7 +25,7 @@ Le moteur ATB est la seule interface de combat (voir [COMBAT](../gameplay/COMBAT
 - Boutons tactiles et choix de cibles sur la scène ou les fiches ; groupes alliés/ennemis séparés ; le CSS adapte tailles et commandes à l'espace.
 - `prefers-reduced-motion` réduit certains effets et saute les introductions de combat ; ne pas supposer que toutes animations sont désactivées.
 
-Le joystick suit un seul pointeur et libère la direction à la fin ou à l’annulation ; les touches clavier restent indépendantes. [pad-direction.js](../../dist/pad-direction.js).
+Le joystick vient sous le doigt, puis reprend sa place quand on le lâche. Un toucher sans glisser reste un toucher (parler, aller à un endroit du quai). Il suit un seul pointeur et libère la direction à la fin ou à l’annulation ; les touches clavier restent indépendantes. [pad-direction.js](../../dist/pad-direction.js).
 
 Sources : [index.html](../../dist/index.html), [battle.css](../../dist/battle.css), [exploration/input.js](../../dist/exploration/input.js), [interface/hud.js](../../dist/interface/hud.js), [combat/input.js](../../dist/combat/input.js). Test manuel recommandé : [TESTING](TESTING.md).
 

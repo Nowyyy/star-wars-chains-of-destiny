@@ -36,6 +36,8 @@ function init(type){
 // The knob follows the finger, or the keyboard when nobody touches the joystick.
 function syncStick(){
  if(padPointer!==null)return;
+ // The scene can stop every control while the finger is still down.
+ if(stickOrigin)resetStick();
  const x=+held('r')-held('l'),y=+held('d')-held('u'),reach=Math.hypot(x,y)||1;
  setKnob(x/reach*.6,y/reach*.6)
 }
@@ -43,6 +45,32 @@ function setKnob(x,y){
  const pad=$('#pad');if(!pad)return;
  pad.style.setProperty('--x',x.toFixed(2));pad.style.setProperty('--y',y.toFixed(2))
 }
+// Floating joystick: it comes under the finger, wherever the scene is touched.
+// A press without sliding stays a plain tap (talk, or walk to a spot on the port).
+let stickOrigin=null,stickDragged=false;
+function placeStick(x,y,floating=false){
+ const pad=$('#pad');if(!pad)return;
+ pad.style.translate=x+'px '+y+'px';pad.classList.toggle('floating',floating)
+}
+function resetStick(){padPointer=null;padKeys={};stickOrigin=null;placeStick(0,0);setKnob(0,0)}
+function steerStick(event){
+ const stick=PadDirection.stick(event.clientX,event.clientY,stickOrigin);
+ padKeys=stick.keys;setKnob(stick.x,stick.y);
+ const dx=+!!padKeys.r-+!!padKeys.l,dy=+!!padKeys.d-+!!padKeys.u;
+ if(dx||dy){goal=null;stickDragged=true;heading=movementHeading(dx,dy)}
+}
+gameRoot.addEventListener('pointerdown',event=>{
+ const pad=$('#pad'),onPad=!!event.target.closest('#pad');
+ if(padPointer!==null||event.button||!pad||!(onPad||event.target===canvas)||paused||locked||transition||scene!=='walk')return;
+ placeStick(0,0);
+ const rest=pad.getBoundingClientRect(),{width,height}=rest;
+ padPointer=event.pointerId;stickDragged=false;stickOrigin=rest;
+ if(onPad){event.preventDefault();steerStick(event);move(.05);return}
+ const x=event.clientX-width/2,y=event.clientY-height/2;
+ stickOrigin={left:x,top:y,width,height};placeStick(x-rest.left,y-rest.top,true)
+});
+addEventListener('pointermove',event=>{if(event.pointerId===padPointer)steerStick(event)});
+for(const type of ['pointerup','pointercancel'])addEventListener(type,event=>{if(event.pointerId===padPointer)resetStick()});
 // The action button only exists when something can be done here.
 let shownAction='';
 function syncAction(){
@@ -70,15 +98,5 @@ function explore(){
  init('walk');shownAction='';
  panel.innerHTML='<h2 hidden></h2><div id="pad" role="group" aria-label="Joystick de déplacement"><i></i></div><button id="use" hidden></button>';
  $('#use').onclick=use;
- const pad=$('#pad');
- function updatePad(event){
-  const stick=PadDirection.stick(event.clientX,event.clientY,pad.getBoundingClientRect());
-  padKeys=stick.keys;setKnob(stick.x,stick.y);
-  const dx=+!!padKeys.r-+!!padKeys.l,dy=+!!padKeys.d-+!!padKeys.u;if(dx||dy)heading=movementHeading(dx,dy)
- }
- function releasePad(event){if(event.pointerId!==padPointer)return;padPointer=null;padKeys={};setKnob(0,0)}
- pad.onpointerdown=event=>{if(padPointer!==null||paused||locked||transition||scene!=='walk')return;event.preventDefault();goal=null;padPointer=event.pointerId;pad.setPointerCapture(event.pointerId);updatePad(event);move(.05)};
- pad.onpointermove=event=>{if(event.pointerId===padPointer){event.preventDefault();updatePad(event)}};
- pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=releasePad;
  refreshZoneControls()
 }

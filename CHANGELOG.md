@@ -1,5 +1,6 @@
 # Journal des modifications
 
+- Exploration : le joystick vient sous le doigt, où qu’on touche la scène. Un toucher court garde son effet. Buter contre un obstacle du quai ne coupe plus le déplacement en cours.
 - Combat : nouveau décor crépusculaire, affiché net et sans déformation. Flou, voile coloré, halos, poussières et assombrissement des bords retirés.
 - Combat : bouton Objets déplacé à côté de Fuite.
 - Coups critiques : chance liée à la Technique et à l’arme, × 1,5 après la Défense, un tirage par tir de rafale, affichage doré et secousse.
