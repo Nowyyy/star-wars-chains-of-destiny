@@ -34,6 +34,8 @@ body:not(.menu-seen) .walk header:after{content:'';position:absolute;right:10px;
 }
 .walk #panel:has(#pad):before{display:none}
 #pad{--size:clamp(124px,34vw,146px);position:relative;flex:none;width:var(--size);height:var(--size);border:2px solid #8fb9d9cc;border-radius:50%;background:#0c1f38b8;box-sizing:border-box;cursor:pointer;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}
+/* Sous le doigt, le joystick ne doit pas intercepter un simple toucher. */
+#pad.floating{pointer-events:none;opacity:.6}
 #pad:before{content:'';position:absolute;inset:10px;border:1px solid #6db4d8a8;border-radius:50%}
 #pad i{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;box-sizing:border-box;border:2px solid #7fe0f0;border-radius:50%;background:#2c5f83d9;transform:translate(calc(var(--x,0)*58%),calc(var(--y,0)*58%))}
 #pad i:before{content:'';position:absolute;inset:5px;border:1px solid #8fc4dc99;border-radius:50%}

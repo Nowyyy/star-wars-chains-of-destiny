@@ -48,6 +48,8 @@ window.onkeydown=e=>{
 window.onkeyup=e=>delete keys[controls[e.key.toLowerCase()]];
 window.onblur=stop;
 canvas.onclick=e=>{
+ // Fin d'un glissement du joystick : ce n'est pas un toucher.
+ if(stickDragged){stickDragged=false;return}
  if(paused||transition||scene!=='walk'||zone!=='port')return;
  const r=playfield.getBoundingClientRect(),camera=portCamera(r.width,r.height),scale=10*camera.scale;
  const x=camera.x/10+(e.clientX-r.left-r.width/2)/scale,y=camera.y/10+(e.clientY-r.top-r.height*.58)/scale;

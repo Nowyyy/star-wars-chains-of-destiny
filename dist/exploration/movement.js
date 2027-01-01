@@ -91,9 +91,11 @@ function followPath(dt){
  walking=true;
  if(!goal.path.length){const arrive=goal.onArrival;stop();arrive()}
 }
+// Blocked or arrived: stand still, but keep the joystick and keys held by the player.
+function halt(){goal=null;velocity.x=velocity.y=0;walking=false}
 function walkPort(dt){
  let dx=+held('r')-held('l'),dy=+held('d')-held('u');
- if(goal){dx=goal[0]-s.x;dy=goal[1]-s.y;if(Math.hypot(dx,dy)<1){stop();return}}
+ if(goal){dx=goal[0]-s.x;dy=goal[1]-s.y;if(Math.hypot(dx,dy)<1){halt();return}}
  const l=Math.hypot(dx,dy);
  const step=Math.min(dt,.05),accel=76,targetX=l?dx/l*14:0,targetY=l?dy/l*14:0;
  const approach=(current,target)=>current+Math.max(-accel*step,Math.min(accel*step,target-current));
@@ -104,9 +106,9 @@ function walkPort(dt){
  if(y<49.1 && x>44 && x<56 && dy<0){changeZone('corridor');return}
  // Follow the slanted edges of the plaza.
  ({x,y}=ZoneTransitions.portClamp(x,y));
- if(Math.hypot(x-s.x,y-s.y)<1e-6){stop();return}
+ if(Math.hypot(x-s.x,y-s.y)<1e-6){halt();return}
  // Slide along an obstacle when only one axis is blocked.
- if(!free(x,y)){if(free(x,s.y))y=s.y;else if(free(s.x,y))x=s.x;else{stop();return}}
+ if(!free(x,y)){if(free(x,s.y))y=s.y;else if(free(s.x,y))x=s.x;else{halt();return}}
  const retreating=y<s.y;
  s.x=x;s.y=y;guardLandingPad(retreating)
 }

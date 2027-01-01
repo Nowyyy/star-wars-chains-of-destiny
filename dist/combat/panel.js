@@ -63,12 +63,14 @@ function actionView(st,actor){
    note:cost?cost+' charges'+(locked?' requises':''):'',aria:label+(cost?', '+cost+' charges':'')});
   grid.append(button)
  }
- if(Object.keys(config.items||{}).length)grid.append(commandButton('box','Objets',()=>{combatView.itemsOpen=true;syncTestBattle()}));
  combatView.commands=[...grid.children];
- let flee=null;
- if(config.escapeChance!=null){flee=commandButton('leave','Fuite',()=>chooseAction('flee'),{cls:'small',aria:'Tentative de fuite'});combatView.commands.push(flee)}
+ // Actions secondaires, à côté du titre : objets puis fuite.
+ const extras=node('div','combat-extras');
+ if(Object.keys(config.items||{}).length)extras.append(commandButton('box','Objets',()=>{combatView.itemsOpen=true;syncTestBattle()},{cls:'small'}));
+ if(config.escapeChance!=null)extras.append(commandButton('leave','Fuite',()=>chooseAction('flee'),{cls:'small',aria:'Tentative de fuite'}));
+ combatView.commands.push(...extras.children);
  const turn=actor.id==='hero'?'À toi de jouer':'Au tour '+possessive(actor.name);
- return [combatHead(turn,flee),grid]
+ return [combatHead(turn,extras),grid]
 }
 function itemView(st){
  const grid=node('div','combat-grid');
