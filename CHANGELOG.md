@@ -1,5 +1,6 @@
 # Journal des modifications
 
+- Combat : jambes presque droites en garde, au tir, au coup reçu et pendant les attaques au bâton, humains et droïdes ; genoux pliés seulement à couvert et à la mort.
 - Logo animé de No Way Studio au lancement.
 - Exploration : le corps ne se baisse plus par à-coups à la marche, ni au départ quand le décor recale le personnage ; le bassin suit une courbe régulière.
 - Exploration : jambes et bras tendus à la marche et à l’arrêt, pour une allure naturelle.

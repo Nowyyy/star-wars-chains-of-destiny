@@ -127,7 +127,7 @@
   p.recoil=1.5*kick;p.chestYaw-=.07*kick;p.lean-=.07*kick;p.nod-=.05*kick;p.hip=[p.hip[0],p.hip[1],p.hip[2]-.4*kick];
   const droid=body==='droid';
   p.lean-=(droid?.3:.42)*hit.lean;p.nod-=.16*hit.lean;p.chestYaw-=.16*hit.lean;
-  p.hip=[p.hip[0],p.hip[1]-.5*hit.back,p.hip[2]-.9*hit.lean-1.7*hit.back];
+  p.hip=[p.hip[0],p.hip[1],p.hip[2]-.7*hit.lean-1.1*hit.back];
   if(o.free?.w){p.loose={L:{w:o.free.w,point:o.free.point}};p.chestYaw+=o.free.twist}
   const feet=p.feet=Rig.standing(body);
   feet.R.z-=3.3*hit.back;feet.R.y+=1.3*hit.lift;
@@ -135,6 +135,10 @@
   if(o.steps)for(const k of ['L','R']){
    const f=feet[k],s=o.steps[k],r=o.mirror?-s.turn:s.turn,[x,,z]=turn([f.x,0,f.z],r);Object.assign(f,{x,z,yaw:f.yaw+r,y:f.y+s.lift})
   }
+  // Debout, jambes tendues ; seul l'abri garde les genoux pliés.
+  const low=kind==='staff'?-1.5:GUARDS[kind].hip[1];p.hip[1]=Rig.mix(Rig.tall(p),p.hip[1],kind==='staff'?0:duck);
+  // Gestes de la main libre : réglés pour une garde basse, ils montent avec le corps.
+  if(p.loose&&o.free?.w)p.loose.L.point=o.free.point.map((v,i)=>i===1?v+p.hip[1]-low:v);
   if(o.death)die(p,o.death);
   return p
  }

@@ -4,18 +4,19 @@
  const Rig=root.Rig||require('./rig.js');
  const {PITCH,clamp,mix,smooth,blend,turnTo,screen}=Rig,GROUND=.3,STANCE=Rig.BODIES.human.stance;
  const GUARD={hip:[0,-1.5,0],hipYaw:-.5,chestYaw:-.72,lean:.1,headYaw:-.12,nod:.02,main:[-2.2,13.9,5.2],dir:[.6,.72,.36]};
+ GUARD.hip[1]=Rig.tall(GUARD);
  const solve=pose=>Rig.solve({...GUARD,...pose});
  // ---- Attaque : temps en secondes
- const RUN={hip:[0,-1.6,.6],hipYaw:-.25,chestYaw:-.55,lean:.3,headYaw:-.05,nod:-.12,main:[-2.6,12.6,5.3],dir:[.78,.4,.46]};
+ const RUN={hip:[0,0,.6],hipYaw:-.25,chestYaw:-.55,lean:.3,headYaw:-.05,nod:-.12,main:[-2.6,12.6,5.3],dir:[.78,.4,.46]};
  const MOVES={
   staff_strike:{
-   wind:{hip:[-.3,-2.5,-1.6],hipYaw:-1,chestYaw:-1.5,lean:-.06,headYaw:-.3,nod:.02,main:[1.3,13.6,5.6],dir:[-.42,.9,.16]},
-   hit:{hip:[.2,-2.5,2.7],hipYaw:-.45,chestYaw:-.9,lean:.24,headYaw:-.1,nod:.04,main:[-3.4,16,5.6],dir:[.9,.5,.34]},
-   end:{hip:[.4,-2.7,3.2],hipYaw:-.1,chestYaw:-.32,lean:.34,headYaw:0,nod:.06,main:[-3.5,14.6,5.5],dir:[.9,-.3,.28]}},
+   wind:{hip:[-.3,0,-1],hipYaw:-1,chestYaw:-1.5,lean:-.06,headYaw:-.3,nod:.02,main:[1.3,13.6,5.6],dir:[-.42,.9,.16]},
+   hit:{hip:[.2,0,1.3],hipYaw:-.45,chestYaw:-.9,lean:.24,headYaw:-.1,nod:.04,main:[-3.4,16,5.6],dir:[.9,.5,.34]},
+   end:{hip:[.4,0,1.6],hipYaw:-.1,chestYaw:-.32,lean:.34,headYaw:0,nod:.06,main:[-3.5,14.6,5.5],dir:[.9,-.3,.28]}},
   staff_heavy:{leap:8,hop:4.5,
-   wind:{hip:[-.3,-1.2,-1.8],hipYaw:-1.05,chestYaw:-1.6,lean:-.2,headYaw:-.3,nod:-.05,main:[1.6,15.6,6.4],dir:[-.66,.74,.14]},
-   hit:{hip:[.2,-3.4,2.9],hipYaw:-.4,chestYaw:-.85,lean:.38,headYaw:-.1,nod:.1,main:[-3.4,16.4,6],dir:[.9,.86,.42]},
-   end:{hip:[.4,-4,3.3],hipYaw:0,chestYaw:-.25,lean:.52,headYaw:0,nod:.12,main:[-3.3,13.6,5.8],dir:[.84,-.46,.26]}}
+   wind:{hip:[-.3,0,-1],hipYaw:-1.05,chestYaw:-1.6,lean:-.2,headYaw:-.3,nod:-.05,main:[1.6,15.6,6.4],dir:[-.66,.74,.14]},
+   hit:{hip:[.2,0,1.4],hipYaw:-.4,chestYaw:-.85,lean:.38,headYaw:-.1,nod:.1,main:[-3.4,16.4,6],dir:[.9,.86,.42]},
+   end:{hip:[.4,0,1.7],hipYaw:0,chestYaw:-.25,lean:.52,headYaw:0,nod:.12,main:[-3.3,13.6,5.8],dir:[.84,-.46,.26]}}
  };
  const TIME={go:.06,arrive:.62,wound:.87,impact:.99,end:1.19,back:1.24,home:2.08,total:2.2};
  const SIDE=1.22;
@@ -58,7 +59,8 @@
   const angle=(t,home=rest)=>t<T.arrive?turnTo(turnTo(rest,run,smooth(t/.16)),face,smooth((t-T.arrive+.14)/.14)):turnTo(face,home,smooth((t-T.home+.22)/.24));
   const place=(x,z,a)=>{const [ox]=screen([x,0,z],a);return {ox,d:z*Math.cos(a)-x*Math.sin(a)}};
   const lanes={L:[],R:[]},half=4.2;
-  const plant=(k,p,at,x,z,yaw,a,on,off)=>lanes[k].push({p,at,...place(x,z,a),world:a+yaw,on,off})&&lanes[k].at(-1);
+  // « at » : avance réelle du pied le long du trajet, quelle que soit l'orientation du corps.
+  const plant=(k,p,at,x,z,yaw,a,on,off)=>{const spot=place(x,z,a);lanes[k].push({p,at:p+spot.ox*step[0]+spot.d*step[1]/GROUND,...spot,world:a+yaw,on,off});return lanes[k].at(-1)};
   const width={L:1.9,R:-1.9},S=STANCE;
   // Aller : le pied arrière part le premier.
   plant('R',0,S.R.z,S.R.x,S.R.z,S.R.yaw,rest,-1);plant('L',0,S.L.z,S.L.x,S.L.z,S.L.yaw,rest,-1);
@@ -81,14 +83,22 @@
    if(i>=begin)f.on=reach(clamp(f.at+half,.05,length-.05),T.back,T.home);
    f.off=i===all.length-1?9:i===begin-1&&k==='L'?T.back:reach(clamp(f.at-half,.04,length-.04),T.back,T.home)
   });
-  return {action,from,size,step,length,body,angle,lanes,hop,place,stride:{go:gap/(n+1),back:room/(m+1)}}
+  const path={action,from,size,step,length,body,angle,lanes,hop,place,stride:{go:gap/(n+1),back:room/(m+1)}};
+  path.ride=ride(path);return path
+ }
+ // Hauteur du bassin pendant toute l'attaque : aussi haut que les jambes le permettent, puis lissée, pour un corps sans à-coup.
+ // Minimum glissant puis moyenne sur une durée plus courte : le résultat reste toujours à portée des jambes.
+ const RATE=120,SOFT=.1,FLOOR=0;
+ function ride(path){
+  const n=Math.round(TIME.total*RATE),all=Array.from({length:n+1},(_,i)=>Math.max(FLOOR,Rig.tall(sample(path,i/RATE).pose))),span=i=>Math.min(Math.round(SOFT*RATE),i,n-i);
+  const around=(list,i)=>list.slice(i-span(i),i+span(i)+1),low=all.map((_,i)=>Math.min(...around(all,i)));
+  return low.map((_,i)=>{const half=span(i)>>1,a=low.slice(i-half,i+half+1);return a.reduce((s,v)=>s+v,0)/a.length})
  }
  // Position, orientation et pose à l'instant t. « home » : orientation de repos actuelle, qui a pu changer pendant l'attaque.
  function sample(plan,t,home){
   const {body,step,lanes,hop}=plan,T=TIME,b=body(t),angle=plan.angle(t,home),pose=gesture(plan.action,t),feet={};
   const cos=Math.cos(angle),sin=Math.sin(angle),sp=Math.sin(PITCH),cp=Math.cos(PITCH);
-  const offset=(f,at)=>[f.ox+step[0]*(f.p-at),f.d*sp+step[1]*(f.p-at),f.d];
-  let air=1;
+  const offset=(f,at)=>[f.ox+step[0]*(f.p-at),f.d*sp+step[1]*(f.p-at),f.d+step[1]/GROUND*(f.p-at)];
   for(const k of ['L','R']){
    const list=lanes[k];let i=0;while(i<list.length-1&&t>=list[i+1].on)i++;
    const live=f=>f?.final&&home!==undefined?{...f,...plan.place(f.final.x,f.final.z,home),world:home+f.final.yaw}:f;
@@ -96,15 +106,14 @@
    if(next&&t>f.off){
     const u=clamp((t-f.off)/(next.on-f.off)),e=smooth(u),a=offset(f,body(f.off)),z=offset(next,body(next.on));
     [ox,oy,d]=a.map((v,j)=>mix(v,z[j],e));world=turnTo(f.world,next.world,e);
-    const far=Math.hypot(next.p-f.p,next.ox-f.ox);lift=Math.sin(Math.PI*u)*Math.min(3.2,.5+far*.2);pitch=Math.sin(Math.PI*2*u)*Math.min(.6,far*.05)
-   }else air=0;
+    const far=Math.hypot(next.p-f.p,next.ox-f.ox);lift=Math.sin(Math.PI*u)*Math.min(2.2,.5+far*.13);pitch=Math.sin(Math.PI*2*u)*Math.min(.6,far*.05)
+   }
    feet[k]={x:ox*cos-d*sin,y:(d*sp-oy)/cp+lift,z:ox*sin+d*cos,yaw:world-angle,pitch,planted:!next||t<=f.off}
   }
   const leapT=clamp((t-T.wound+.05)/(T.impact-T.wound+.05)),jump=hop*Math.sin(Math.PI*leapT);
-  // Le corps monte légèrement quand aucun pied ne touche le sol.
   pose.hip=[...pose.hip];
-  if(air&&!jump){const on=Math.min(...['L','R'].map(k=>lanes[k].find(f=>f.on>t)?.on??9)),off=Math.max(...['L','R'].map(k=>[...lanes[k]].reverse().find(f=>f.off<t)?.off??0));pose.hip[1]+=1.1*Math.sin(Math.PI*clamp((t-off)/(on-off||1)))}
-  if(jump){pose.hip[1]+=jump;for(const k of ['L','R'])feet[k].y+=jump*.8}
+  if(plan.ride){const at=clamp(t/T.total)*(plan.ride.length-1),i=Math.floor(at);pose.hip[1]=mix(plan.ride[i],plan.ride[Math.min(i+1,plan.ride.length-1)],at-i);Rig.peel(pose,feet)}
+  if(jump&&plan.ride){pose.hip[1]+=jump;for(const k of ['L','R'])feet[k].y+=jump}
   return {x:plan.from.x+step[0]*b*plan.size,y:plan.from.y+step[1]*b*plan.size,angle,pose:{...pose,feet}}
  }
  const times=()=>({duration:TIME.total*1000,shots:[TIME.wound/TIME.total],impacts:[TIME.impact/TIME.total]});

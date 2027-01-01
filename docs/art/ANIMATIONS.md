@@ -15,7 +15,8 @@ Les personnages sont des volumes 3D recalculés à chaque image par [actors.js](
 
 - Bras, avant-bras, cuisses et tibias ont une longueur fixe ; coudes et genoux se plient en conséquence.
 - L'arme est attachée à la main principale, l'autre main tient un point fixe de l'arme. Si un bras manque de portée, toute l'arme se rapproche : aucune main ne glisse.
-- Chaque pied reste à un point fixe du sol entre deux pas ; le bassin descend si l'appui est loin.
+- Chaque pied reste à un point fixe du sol entre deux pas ; un pied trop loin du corps se décolle, talon levé.
+- Debout, les jambes sont presque droites : la hauteur du bassin est calculée depuis les pieds (`tall` dans rig.js), pas réglée dans les poses. Pendant une attaque au bâton elle est lissée d'avance (`ride` dans staff.js), pour un corps sans à-coup. Seuls l'abri et la mort plient les genoux.
 - Quand le corps pivote, les pieds restent en place puis se replacent l'un après l'autre.
 - Le mouvement part des hanches, puis le buste, puis les bras.
 - Vers la gauche, la garde est en miroir, pour que le buste reste visible. Ce sens est choisi une fois par combat.

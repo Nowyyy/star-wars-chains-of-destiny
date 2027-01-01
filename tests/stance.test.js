@@ -26,6 +26,9 @@ for(const [body,weapon] of KINDS){
  for(const o of [{idle:Motion.idleAt(1,.3,body)},{raise:ALL,elevation:.4},{raise:ALL,kick:1,climb:.12},{duck:1},{free:Motion.throwAt(.3)},{hit:{lean:.4,back:0,lift:0}}]){
   assert.equal(JSON.stringify(pose(o).feet),feet,name+' : pieds fixes');check(solve(o),body,name,{free:!!o.free})
  }
+ // Jambes tendues en garde, en visée et pendant le recul ; pliées seulement à couvert
+ {const reach=(o,k)=>{const s=solve(o);return len(s.hips[k],s.ankles[k])/(Rig.BODIES[body].thigh+Rig.BODIES[body].shin)};
+  for(const k of ['L','R']){for(const o of [{},{idle:Motion.idleAt(1,.3,body)},{raise:ALL},{raise:ALL,kick:1}])assert(reach(o,k)>.94,name+' : genou plié '+k+' '+reach(o,k).toFixed(2));if(weapon!=='staff')assert(reach({duck:1},k)<.85,name+' : accroupi à couvert')}}
  // Chaque geste, toutes les 5 ms : pas de saut, os intacts
  const total=2.65,fire=[1.14,1.35,1.56],sequences={
   attente:t=>({idle:Motion.idleAt(t*2,.1,body)}),
