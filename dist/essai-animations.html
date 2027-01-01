@@ -1,0 +1,76 @@
+<!doctype html><html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Essai des animations de combat</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050d1a;color:#f3fbff;font:15px system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,430px) minmax(280px,1fr);gap:16px;max-width:1200px;margin:auto;padding:12px}
+iframe{width:100%;height:min(88vh,860px);border:1px solid #2f6f96;background:#000}
+h1{font-size:20px;margin:0 0 10px}fieldset{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:10px;border:1px solid #2f6f96}
+button,select{min-height:42px;padding:6px 12px;border:1px solid #3f9fd0;background:#0b3e66;color:inherit;font:inherit}button[aria-pressed=true]{background:#f7b548;color:#2a1a05}
+input[type=range]{width:100%}#sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#sheet figure{margin:0}#sheet canvas{width:100%;display:block}#sheet figcaption{font-size:12px;text-align:center}
+output{font-variant-numeric:tabular-nums}@media(max-width:760px){main{grid-template-columns:1fr}iframe{height:62vh}}
+</style></head><body><main>
+<iframe id="game" title="Combat d’essai"></iframe>
+<section><h1>Essai des animations</h1>
+<fieldset><legend>Animation</legend><select id="action" aria-label="Animation"><option value="garde">Garde au bâton</option><option value="staff_strike">Coup de bâton</option><option value="staff_heavy">Coup puissant</option></select>
+<select id="layout" aria-label="Placement"><option value="1">1 droïde</option><option value="2">2 droïdes</option><option value="4">4 droïdes, encerclement</option></select>
+<label><input type="checkbox" id="miss"> Raté</label><button id="play">Lancer</button></fieldset>
+<fieldset><legend>Vitesse</legend><span id="speeds"></span><button id="pause">Pause</button><button id="back">◀ Image</button><button id="next">Image ▶</button></fieldset>
+<fieldset style="display:block"><legend>Temps : <output id="time">0,00 s</output></legend><input type="range" id="scrub" min="0" max="2200" value="0" step="10" aria-label="Temps"></fieldset>
+<button id="make">Planche de 8 images</button><div id="sheet"></div></section></main>
+<script>
+'use strict';
+// Le vrai jeu tourne dans le cadre, avec une horloge pilotée par cette page et un stockage en mémoire.
+const $=s=>document.querySelector(s),frame=$('#game'),STEP=1000/60;
+let speed=1,paused=false,game=null,began=0;
+function hook(){
+ const store={};Object.defineProperty(window,'localStorage',{value:{getItem:k=>store[k]??null,setItem(k,v){store[k]=String(v)},removeItem(k){delete store[k]}}});
+ Math.random=()=>.3; // placement identique à chaque essai
+ window.virtual=0;let queue=[];performance.now=()=>window.virtual;
+ window.requestAnimationFrame=f=>queue.push(f);
+ window.tick=ms=>{window.virtual+=ms;const now=queue;queue=[];for(const f of now)f(window.virtual)}
+}
+const run=code=>game.eval(code),wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function load(){
+ const html=await(await fetch('index.html',{cache:'no-store'})).text();
+ frame.srcdoc=html.replace('<head>','<head><base href="'+new URL('.',location.href)+'"><script>('+hook+')()<\/script>');
+ await new Promise(r=>frame.onload=r);game=frame.contentWindow;
+ let last=performance.now();
+ (function loop(t){if(!paused)game.tick(Math.min(50,t-last)*speed);last=t;show();requestAnimationFrame(loop)})(last)
+}
+async function setup(){
+ const foes=+$('#layout').value;
+ run('if(combatView.returnState)leaveTestFight();simulationTeam.equip("medic","baton_metal")');
+ run('startTestFight(false,{players:2,enemies:'+foes+',layout:"auto"})');
+ for(let i=0;i<100&&!run('!!testBattle');i++)await wait(30);
+ run('finishIntro();combatView.config.atb.cycleMs=1e9');game.tick(STEP);game.tick(600)
+}
+// Aurek joue directement, sans attendre sa jauge : même dessin et mêmes instants que dans le jeu.
+async function play(){
+ const action=$('#action').value;await setup();began=game.virtual;
+ if(action==='garde')return;
+ run('{const key="'+action+'",hit='+!$('#miss').checked+',target=testBattle.snapshot().units.find(u=>u.side==="enemy").id,times=Staff.times();'+
+  'testBattle.impact=()=>({hit,damage:hit?24:0,criticals:0});testBattle.complete=()=>{};'+
+  'combatView.anim={actorId:"medic",targetId:target,action:key,take:0,start:performance.now(),duration:times.duration,shots:times.shots,impacts:times.impacts,impactAt:times.impacts[0],hit,hitApplied:false};'+
+  'combatView.history.push({icon:"sword",name:"Aurek",text:CombatCore.actions[key].label,result:"…",tone:""});syncTestBattle()}');
+ game.tick(0)
+}
+async function seek(ms){await play();paused=true;mark();for(let t=0;t<ms-.01;t+=STEP)game.tick(Math.min(STEP,ms-t))}
+function show(){if(!game)return;const t=Math.max(0,game.virtual-began);$('#time').value=(t/1000).toFixed(2).replace('.',',')+' s';if(document.activeElement!==$('#scrub'))$('#scrub').value=t}
+function mark(){$('#pause').setAttribute('aria-pressed',paused);for(const b of $('#speeds').children)b.setAttribute('aria-pressed',+b.value===speed)}
+for(const v of [1,.5,.25,.1]){const b=document.createElement('button');b.value=v;b.textContent=v===1?'Normale':'× '+String(v).replace('.',',');b.onclick=()=>{speed=v;paused=false;mark()};$('#speeds').append(b)}
+$('#play').onclick=()=>{paused=false;mark();play()};$('#pause').onclick=()=>{paused=!paused;mark()};
+$('#next').onclick=()=>{paused=true;mark();game.tick(STEP)};$('#back').onclick=()=>seek(Math.max(0,game.virtual-began-STEP));
+$('#scrub').onchange=e=>seek(+e.target.value);
+$('#make').onclick=async()=>{
+ const times=$('#action').value==='garde'?[0,490,980,1470,1960,2450,2940,3430]:[0,250,500,870,940,990,1190,1700];
+ $('#sheet').replaceChildren();await play();paused=true;mark();let now=0;
+ for(const t of times){
+  while(now<t){const d=Math.min(STEP,t-now);game.tick(d);now+=d}
+  const from=frame.contentDocument.querySelector('canvas'),stage=frame.contentDocument.querySelector('#stage'),h=Math.round(from.width*stage.clientHeight/stage.clientWidth),to=document.createElement('canvas'),figure=document.createElement('figure'),text=document.createElement('figcaption');
+  to.width=from.width;to.height=h;to.getContext('2d').drawImage(from,0,0,from.width,h,0,0,from.width,h);
+  text.textContent=(t/1000).toFixed(2).replace('.',',')+' s';figure.append(to,text);$('#sheet').append(figure)
+ }
+};
+load().then(()=>{mark();play()})
+</script></body></html>

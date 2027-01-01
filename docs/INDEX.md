@@ -31,6 +31,7 @@ Commencer par [STATUS](STATUS.md) en reprise. Ouvrir seulement les documents uti
 | Commandes et adaptation mobile | [technical/CONTROLS](technical/CONTROLS.md) |
 | Tests, vérifications et lancement | [technical/TESTING](technical/TESTING.md) |
 | Graphismes, modèles, animations, interface, audio | [art/ART_DIRECTION](art/ART_DIRECTION.md) |
+| Animations de combat et page de test | [art/ANIMATIONS](art/ANIMATIONS.md) |
 | Conventions techniques | [CONVENTIONS](CONVENTIONS.md) |
 
 ## Légende

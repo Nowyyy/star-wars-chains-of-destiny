@@ -36,34 +36,25 @@ function idleMotion(now,slot,weight){
   blink:strength>.6&&t>=.82&&t<.855,cloth:strength*(Math.sin(wave*2)+.32*Math.sin(wave*3))}
 }
 const quant=n=>Math.round(n*8)/8;
-// Raise the staff, hold the wind-up and strike when damage lands.
-function applyStaffSwing(pose,a,q){
- if(a.action==='staff_heavy'){
-  // Raise both hands above the head, hold the wind-up, and strike at impact.
-  const raised=easeBattle((q-.15)/.20),strike=easeBattle((q-.48)/.12),recover=easeBattle((q-.68)/.22);
-  pose.staffLift=quant(19*raised-15*strike-4*recover);
-  pose.staffReach=quant(-2*raised+4*strike-2*recover);
-  pose.staffSwing=quant(-.5*raised+.7*strike-.2*recover);
-  pose.lean=quant(-2.2*raised+6.3*strike-4.1*recover);
-  pose.bodyTurn=quant(-.35*raised+.75*strike-.4*recover);
-  pose.duck=quant(.12*raised-.12*strike)
- }else{
-  // The distal end is extended toward the target when damage lands.
-  pose.staffSwing=quant(-1.05*easeBattle((q-.18)/.18)+1.15*easeBattle((q-.39)/.21)-.10*easeBattle((q-.63)/.25));
-  pose.lean=quant(-3.4*easeBattle((q-.19)/.17)+7.1*easeBattle((q-.46)/.14)-3.7*easeBattle((q-.66)/.22));
-  pose.bodyTurn=quant(-.65*easeBattle((q-.19)/.16)+1.15*easeBattle((q-.46)/.14)-.5*easeBattle((q-.65)/.24));
-  pose.duck=quant(.15*easeBattle((q-.20)/.16)-.15*easeBattle((q-.51)/.1))
- }
+// Attaque au bâton : la course, la frappe et le retour sont calculés une fois, puis lus à chaque image.
+function staffFrame(u,a,q,view,rest){
+ const {poses,scale}=view,from=combatView.slots[u.id],base=view.base[u.id],to=poses[a.targetId];
+ const key=[base.x,base.y,to.x,to.y,scale].map(Math.round).join();
+ if(a.staff?.key!==key)a.staff={key,rest,plan:Staff.plan({action:a.action,from:{...base,sign:from.sign},to,size:scale,rest,mirror:from.mirror})};
+ a.staff.home=rest;
+ return Staff.frame(a.staff.plan,q*a.duration/1000,rest)
 }
-// Move the attacker into staff range, then back to its place.
-function approachTarget(from,to,q,scale){
- const approach=.84*easeBattle(q/.23);
- const lunge=.16*easeBattle((q-.44)/.16);
- const advance=(approach+lunge)*(1-easeBattle((q-.69)/.25));
- const dx=to.x-from.x,dy=to.y-from.y,dist=Math.hypot(dx,dy);
- // Leave enough space for the far end of the staff to reach the target.
- const reach=Math.max(0,dist-29*scale);
- from.x+=dx/(dist||1)*reach*advance;from.y+=dy/(dist||1)*reach*advance;
+// Squelette du porteur de bâton, hors attaque : garde, respiration, impact et chute.
+function staffGuard(idle,hit,fall,mirror){
+ const g=Staff.GUARD,feet=Staff.standing();
+ return {...g,feet,mirror,breath:.3*(idle.breath||0),headYaw:g.headYaw+(idle.scan||0),nod:g.nod+(idle.nod||0)*.5-.1*hit,
+  hip:[g.hip[0],g.hip[1]-3.2*fall,g.hip[2]-1.3*hit],lean:g.lean-.3*hit}
+}
+function staffRig(pose,angle){
+ const rig=Staff.solve(pose),[x]=Staff.screen(rig.tip,angle),[X]=Staff.screen(rig.butt,angle);
+ // Le bâton peut dépasser l'image du personnage : elle se décale avec lui.
+ const far=Math.abs(x)>Math.abs(X)?x:X;rig.shift=Math.round(Math.sign(far)*Math.max(0,Math.min(12,Math.abs(far)-22)));
+ return rig
 }
 function poseUnit(u,view){
  const {st,a,q,now,w,scale,offensive,melee,shots,opening,poses}=view;
@@ -96,15 +87,13 @@ function poseUnit(u,view){
  }
  if(u.weapon.id===null)pose.unarmed=true;
  if(u.weapon.id==='baton_metal'){
-  pose.staff=true;
-  if(acting&&melee)applyStaffSwing(pose,a,q);
-  else pose.staffSwing=0
+  pose.staff=true
  }
  pose.key=Object.values(pose).join(',');
  pose.loop=!acting&&!taking&&!fall&&!hit&&!duck;
  const size=slot.viewSize??scale;
  const height=35;
- const pivot=acting&&offensive?easeBattle(q/[.235,.17,.285][take])*(1-easeBattle((q-.775)/.225)):0;
+ const pivot=acting&&offensive&&!melee?easeBattle(q/[.235,.17,.285][take])*(1-easeBattle((q-.775)/.225)):0;
  // Keep the entire stance turned toward the deployed cover until it retracts.
  const behind=previousCover&&(!acting||!offensive||a.action==='cover_shot');
  let hold=behind?(previousCover.end!=null?rising:easeBattle((now-previousCover.start)/300)):0;
@@ -113,19 +102,33 @@ function poseUnit(u,view){
  const facing=battleHeading({...slot,rest:gaze},reaction?poses[a.actorId]:null,reaction);
  if(reaction&&!u.hp)combatView.look.get(u.id).angle=facing;
  const rest=battleHeading({...slot,rest:facing},hold?poses[previousCover.target]:null,hold);
- const heading=viewHeading(battleHeading({...slot,rest},pivot?poses[a.targetId]:null,pivot),slot,opening,w);
+ let heading=viewHeading(battleHeading({...slot,rest},pivot?poses[a.targetId]:null,pivot),slot,opening,w),skeleton=null;
+ if(pose.staff){
+  // Sens de la garde choisi une fois par combat, pour ne jamais changer de mains en cours de route.
+  combatView.slots[u.id].mirror??=Math.sin(gaze)<0;
+  const move=acting&&melee?staffFrame(u,a,q,view,heading):null;
+  if(move)heading=move.angle;
+  skeleton=move?.pose??staffGuard(idle,pose.hit,pose.fall,combatView.slots[u.id].mirror);
+  pose.rig=staffRig(skeleton,heading);
+  pose.key=(skeleton.mirror?'miroir/':'')+(move?'baton/'+a.action+'/'+q.toFixed(4):'baton/'+pose.key)
+ }
  const model=actor3d(bot?6:{aurek:8,mara:1,clone:4}[u.appearance]??(u.id==='medic'?8:back?1:typeof s!=='undefined'&&s.gender==='fille'?7:0),heading,0,true,pose);
  poses[u.id]={...slot,model,x,y,bot,sign,size,pose,fall,hit,duck,back,
    chest:y-(bot?19:18-duck*7)*size,top:y-height*size,
    muzzle:[x+model.muzzle[0]*size,y+model.muzzle[1]*size]};
 }
 function poseUnits(view){
- const {st,a,q,w,h,scale,melee,opening,poses}=view;
+ const {st,a,q,w,h,melee,opening,poses}=view;
  for(const u of st.units){
   const slot=combatView.slots[u.id];
   const point=opening?opening.project(slot):{x:slot.laneX*w,y:slot.laneY*h};
   poses[u.id]={...slot,...point}
  }
- if(melee&&poses[a.actorId]&&poses[a.targetId])approachTarget(poses[a.actorId],poses[a.targetId],q,scale);
+ view.base=Object.fromEntries(Object.entries(poses).map(([id,p])=>[id,{x:p.x,y:p.y}]));
+ // Seul l'attaquant se déplace ; la cible garde sa place.
+ if(melee&&poses[a.actorId]&&poses[a.targetId]){
+  const u=st.units.find(v=>v.id===a.actorId),look=combatView.look.get(u.id)?.angle??battleHeading(combatView.slots[u.id],null,0);
+  const {x,y}=staffFrame(u,a,q,view,a.staff?.home??look);Object.assign(poses[u.id],{x,y})
+ }
  for(const u of st.units)poseUnit(u,view)
 }
