@@ -283,7 +283,7 @@ const BattleStage=(()=>{
   if(a){
    const u=poses[a.actorId],v=poses[a.targetId];
    const pulse=1-ease(Math.abs(t-a.impactAt)/.21);
-   const support=a.action==='heal'||a.action==='medpack'||a.action==='shield';
+   const support=a.action==='heal'||a.action?.startsWith('medpack')||a.action==='shield';
    if(a.action==='shield'){
     g.save();g.globalAlpha=Math.sin(t*Math.PI);
     g.strokeStyle='#80dfff';g.fillStyle='#449fff42';g.lineWidth=2;

@@ -16,9 +16,9 @@ Les compétences listées sont les vraies actions du personnage selon son arme ;
 
 ## État des objets
 
-- Le stock d’essai comprend un Blaster E-5 (identifiant interne `fusil_test`, conservé pour les sauvegardes) et un bâton métallique. La tenue de mine et les lunettes de mineur sont portées au départ par le héros, sans effet sur les statistiques ni sur l’apparence.
+- Le stock d’essai comprend un Blaster E-5 (identifiant interne `fusil_test`, conservé pour les sauvegardes) et un bâton métallique. La tenue de mine et les lunettes de mineur sont portées au départ par le héros et par Aurek (deux exemplaires), sans effet sur les statistiques ni sur l’apparence.
 - Les armes choisies et leurs actions s’appliquent aux combats simulés, sans toucher aux rencontres narratives. Les capacités propres d’Aurek restent disponibles.
-- Le catalogue d’essai [equipment-catalog.js](../../dist/equipment-catalog.js) définit les emplacements et objets uniques ; un nouvel objet reçoit un identifiant unique, un emplacement et, pour une arme, une définition d’actions compatible avec le moteur de combat. Il représente actuellement tout le stock d’essai : acquisition, quantités et inventaire narratif restent à développer.
+- Le catalogue d’essai [equipment-catalog.js](../../dist/equipment-catalog.js) définit les emplacements et les objets, uniques sauf `quantity` ; s'il reste un exemplaire libre, équiper ne retire rien à l'autre personnage ; un nouvel objet reçoit un identifiant unique, un emplacement et, pour une arme, une définition d’actions compatible avec le moteur de combat. Il représente actuellement tout le stock d’essai : acquisition, quantités et inventaire narratif restent à développer.
 
 ## Données et sources
 

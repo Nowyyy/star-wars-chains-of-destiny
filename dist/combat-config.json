@@ -10,6 +10,7 @@
     "heal": 1850,
     "shield": 1850,
     "medpack": 1850,
+    "medpack_large": 1850,
     "grenade": 2400,
     "flee": 1200,
     "staff_strike": 1900,
@@ -199,14 +200,34 @@
   ],
   "items": {
     "medpack": {
-      "label": "Médipack",
+      "label": "Bacta",
       "quantity": 3,
-      "healing": 35
+      "healing": 50
+    },
+    "medpack_large": {
+      "label": "Gros bacta",
+      "quantity": 1,
+      "healing": 150
     },
     "grenade": {
       "label": "Grenade",
       "quantity": 2,
       "damage": 32
+    }
+  },
+  "loot": {
+    "prologue": {
+      "credits": {
+        "min": 8,
+        "max": 15
+      },
+      "bacta": {
+        "start": 3,
+        "chance": 0.2,
+        "missBonus": 0.15,
+        "maxStock": 5
+      },
+      "items": []
     }
   },
   "escapeChance": 0.5,

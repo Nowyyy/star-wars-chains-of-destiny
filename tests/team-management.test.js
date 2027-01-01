@@ -32,3 +32,14 @@ try{
  assert(store.equipSlot('medic','gear','outil_test'));assert.equal(store.equipped('hero','gear'),null);assert.equal(store.owner('outil_test').id,'medic');
  assert.equal(store.equipSlot('hero','outfit','outil_test'),false);
 }finally{catalog.items.splice(-2)}
+// Tenue et lunettes en deux exemplaires : chacun garde les siennes ; une arme reste unique.
+{
+ const store=createStore(null);
+ for(const id of ['hero','medic'])assert.deepEqual([store.equipped(id,'outfit'),store.equipped(id,'gear')],['tenue_mine','lunettes_mineur']);
+ assert.equal(store.lender('medic','tenue_mine'),null,'aucun transfert');assert(store.equipSlot('medic','outfit','tenue_mine'));assert.equal(store.equipped('hero','outfit'),'tenue_mine');
+ assert.equal(store.lender('medic','fusil_test').id,'hero');
+ const old=createStore({getItem:()=>JSON.stringify({version:1,team:{hero:'fusil_test',medic:'baton_metal',includeAurek:true},extra:{hero:{outfit:'tenue_mine',gear:'lunettes_mineur'},medic:{}}}),setItem(){}});
+ assert.equal(old.equipped('medic','gear'),'lunettes_mineur','ancienne sauvegarde complétée');
+ const swapped=createStore({getItem:()=>JSON.stringify({version:1,team:{hero:'fusil_test',medic:'baton_metal',includeAurek:true},extra:{hero:{},medic:{outfit:'tenue_mine'}}}),setItem(){}});
+ assert.equal(swapped.equipped('hero','outfit'),'tenue_mine')
+}

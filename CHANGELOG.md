@@ -1,5 +1,7 @@
 # Journal des modifications
 
+- Butin de fin de combat : crédits républicains et bactas aléatoires, butin scripté unique en doré, table par chapitre. Le Médipack devient le Bacta ; l’Inventaire affiche le stock du groupe et le total de crédits.
+- Gros bacta (+150 PV), symbole et image des crédits, tenue et lunettes de mineur pour Aurek.
 - Exploration : le joystick vient sous le doigt, où qu’on touche la scène. Un toucher court garde son effet. Buter contre un obstacle du quai ne coupe plus le déplacement en cours.
 - Combat : nouveau décor crépusculaire, affiché net et sans déformation. Flou, voile coloré, halos, poussières et assombrissement des bords retirés.
 - Combat : bouton Objets déplacé à côté de Fuite.

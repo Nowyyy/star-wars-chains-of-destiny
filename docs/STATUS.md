@@ -16,6 +16,7 @@ Référence : nettoyage après la version documentaire 88 (commit de départ `b2
 | Inventaire d'exploration | 🟡 catégories, fiches d’objets, équipement et examen du billet | [Exploration](gameplay/EXPLORATION.md) |
 | Personnages et décors | 🧪 héros garçon/fille et Aurek procéduraux, images provisoires | [Art](art/ART_DIRECTION.md) |
 | Introduction générale jusqu'au réveil | 🟡 essai avec défilement plein écran, Venator 3D, pause sur Geboth et iris diffus | [Prologue](story/PROLOGUE.md) |
+| Butin de fin de combat | 🟡 règles et affichage complets ; aucune rencontre de l’histoire ne l’utilise encore | [Butin](gameplay/BUTIN.md) |
 | Gestion du groupe et équipement | 🟡 quatre places, équipement, attributs et compétences du simulateur | [Équipe](gameplay/EQUIPE.md) |
 | Progression de simulation | 🟡 EXP et niveaux isolés, gains narratifs à définir | [Combat](gameplay/COMBAT.md) |
 | Équipement narratif et audio | ❓ pas de module constaté | [Problèmes](KNOWN_ISSUES.md) |
@@ -24,6 +25,6 @@ Le démarrage est volontairement forcé par `FREE_EXPLORE=true` dans `dist/explo
 
 ## Vérification
 
-23 scripts automatisés réussis, avec scénario supplémentaire de rencontre ATB. Prévisualisation navigateur : démarrage, pause/aide, dialogue du billet, combat et tirs vérifiés ; mobile réel et parcours narratif complet non vérifiés. Voir [TESTING](technical/TESTING.md).
+24 scripts automatisés réussis, avec scénario supplémentaire de rencontre ATB. Prévisualisation navigateur : démarrage, pause/aide, dialogue du billet, combat et tirs vérifiés ; mobile réel et parcours narratif complet non vérifiés. Voir [TESTING](technical/TESTING.md).
 
 Aurek : présent par défaut dans le combat d’essai, et pendant les dialogues avec les PNJ du quai. Placement et trajectoire contrôlés contre les obstacles du quai, avec orientation vers le PNJ puis retour animé vers le protagoniste à la fin ; aucun placement si les positions sont bloquées. L’équipe et le modèle 3D texturé restent à développer.

@@ -17,6 +17,7 @@ Un script ciblé peut être exécuté avec `node tests/dialogue-engine.test.js`,
 | [mine-floor.test.js](../../tests/mine-floor.test.js) | Limites de l’entrée de la mine, route interdite |
 | [attributes.test.js](../../tests/attributes.test.js) | Points par niveau, bonus, sauvegarde et précision en combat |
 | [critical.test.js](../../tests/critical.test.js) | Coups critiques : chances, plafond, défense, couverture, ratés, rafale et objets |
+| [loot.test.js](../../tests/loot.test.js) | Butin : 10 000 combats du prologue, chance de bacta, plafond, butin scripté unique, fuite et défaite |
 | [port-floor.test.js](../../tests/port-floor.test.js) | Limites de la place, piste d’atterrissage interdite |
 | [progression.test.js](../../tests/progression.test.js) | EXP, niveaux, défaite, fuite et stockage isolé |
 | [combat-core.test.js](../../tests/combat-core.test.js) | Initiative, actions, impacts, dégâts, victoire/défaite, relance |

@@ -41,7 +41,7 @@ for(const key of ['intro/2','intro/4','intro/6','action/hero/second','action/sec
  assert.equal(new Set(sequence.slice(0,3)).size,3);
  assert.deepEqual(sequence.slice(0,3),sequence.slice(3))
 }
-assert.deepEqual(Object.values(ctx.CombatCore.actions).map(a=>a.label),['Médipack','Grenade','Soin','Protection','Coup de bâton','Coup puissant','Tir','Couverture','Tir à couvert','Quitter la couverture','Rafale','Tentative de fuite'])
+assert.deepEqual(Object.values(ctx.CombatCore.actions).map(a=>a.label),['Bacta','Gros bacta','Grenade','Soin','Protection','Coup de bâton','Coup puissant','Tir','Couverture','Tir à couvert','Quitter la couverture','Rafale','Tentative de fuite'])
 console.log('OK alternance des variantes et libellés des six actions');
 // Each team shot must include both members. During the orbit all six stay in frame.
 for(const [w,h] of [[320,340],[390,490],[620,650],[450,320]]){

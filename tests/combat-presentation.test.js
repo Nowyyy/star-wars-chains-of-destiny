@@ -18,7 +18,7 @@ async function main(){
  const context={CombatCore,CombatProgression,CharacterAttributes:require('../dist/attributes.js'),TeamManagement,console,Math,performance:{now:()=>now},scene:'walk',zone:'port',heading:0,paused:false,locked:false,transition:null,matchMedia:()=>({matches:true}),
   window:{addEventListener:(name,fn)=>{handler[name]=fn}},document:{createElement:element,querySelector:s=>s==='main'?main:nodes[s]},
   $:s=>nodes[s],panel,fetch:async()=>({ok:true,json:async()=>JSON.parse(JSON.stringify(config))}),
-  framePlayer(){},s:{gender:'garcon'},btn:(label,fn)=>{const b=element('button');b.textContent=label;b.onclick=fn;return b},stop:()=>{},title:(a,b)=>{tag.textContent=a;head.textContent=b},
+  framePlayer(){},s:{gender:'garcon'},save:()=>false,btn:(label,fn)=>{const b=element('button');b.textContent=label;b.onclick=fn;return b},stop:()=>{},title:(a,b)=>{tag.textContent=a;head.textContent=b},
   init:type=>{context.scene=type;main.className=type;panel.replaceChildren();turn.replaceChildren()}
  };
  vm.createContext(context);loadCombat(context);

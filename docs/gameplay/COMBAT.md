@@ -49,7 +49,7 @@ La rafale représente trois projectiles animés mais un seul jet et une seule ap
 
 ### Objets et fuite
 
-- Stock commun du test : 3 médipacks (+35 PV, allié vivant blessé), 2 grenades (32 dégâts, réussite automatique, monocible, ignore abri mais pas protection).
+- Stock commun du test : 3 bactas (+50 PV, allié vivant blessé), 1 gros bacta (+150 PV), 2 grenades (32 dégâts, réussite automatique, monocible, ignore abri mais pas protection).
 - Consomme l'objet et l'action à l'impact ; annuler le ciblage ne consomme rien.
 - Fuite : 50 % de réussite ; échec consomme l'action, succès résultat distinct `escaped`, sans gain de victoire.
 
@@ -70,15 +70,15 @@ Les fiches du groupe (portrait, PV, ATB, abri, charges) sont dans le panneau ; c
 
 À trois ou quatre, les combattants se placent en deux colonnes en quinconce. Mara (75 PV) et le Clone (110 PV) complètent le groupe des essais ; leurs valeurs sont provisoires. Le bouton de réglages en haut à droite change effectifs, disposition et mode ATB ; il est absent des rencontres narratives.
 
-Fin de combat : victoire avec expérience par personnage, défaite (Réessayer) ou fuite. Aucun butin n'existe encore.
+Fin de combat : victoire avec expérience par personnage, défaite (Réessayer) ou fuite. Butin : [BUTIN](BUTIN.md).
 
 Les effets et caméras sont décrits dans [Art](../art/ART_DIRECTION.md).
 
 ## Intégration future
 
-L'ancien combat narratif a été supprimé. `startTestFight()` est l'entrée simulation ; `startEncounter({units,items,layout,escapeChance,onComplete,onError})` utilise le même `startBattle`, le même CombatCore, les mêmes animations et rendu. Une rencontre doit fournir sa composition et un callback : pas de stock de test offert par défaut, pas de changement arbitraire des effectifs, relance ni encerclement depuis les menus de simulation. Le callback `onComplete(snapshot)` reçoit victoire/défaite/fuite une fois après restitution de l'exploration, lorsque le joueur confirme Continuer ; `onError` est facultatif. L'appel se fait depuis l'exploration, hors transition et pause.
+L'ancien combat narratif a été supprimé. `startTestFight()` est l'entrée simulation ; `startEncounter({units,items,layout,escapeChance,loot,onComplete,onError})` utilise le même `startBattle`, le même CombatCore, les mêmes animations et rendu. Une rencontre doit fournir sa composition et un callback : pas de stock de test offert par défaut (seuls les bactas du groupe sont disponibles), pas de changement arbitraire des effectifs, relance ni encerclement depuis les menus de simulation. Le callback `onComplete(snapshot)` reçoit victoire/défaite/fuite une fois après restitution de l'exploration, lorsque le joueur confirme Continuer ; `onError` est facultatif. L'appel se fait depuis l'exploration, hors transition et pause.
 
-📋 Le nouveau scénario doit débuter avec un duel joueur/droïde et acquisition de blasters, puis déblocage de Rafale par arme plus puissante (décision D04). Les capacités du fusil de simulation sont déjà toutes ouvertes en fonction des charges : ce n'est pas encore une acquisition dans le scénario. Lier les déclencheurs narratifs, butin, équipement et progression sans changer les règles validées.
+📋 Le nouveau scénario doit débuter avec un duel joueur/droïde et acquisition de blasters, puis déblocage de Rafale par arme plus puissante (décision D04). Les capacités du fusil de simulation sont déjà toutes ouvertes en fonction des charges : ce n'est pas encore une acquisition dans le scénario. Lier les déclencheurs narratifs, équipement et progression sans changer les règles validées.
 
 ## Sources et dépendances
 

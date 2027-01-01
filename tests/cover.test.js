@@ -16,7 +16,7 @@ function duel(options={}){
  assert.equal(b.queue('hero','cover_shot','droid'),null);
  assert.equal(b.queue('hero','leave_cover'),null);
  act('cover');
- assert.deepEqual(b.available('hero'),['medpack','grenade','cover_shot','leave_cover','flee']);
+ assert.deepEqual(b.available('hero'),['medpack','medpack_large','grenade','cover_shot','leave_cover','flee']);
  return {hero,act,b}
 }
 {

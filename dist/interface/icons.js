@@ -23,4 +23,6 @@ const ICONS=Object.fromEntries(Object.entries({
  broken:'M11 3L4 5.5V11q0 6.5 6 9.700l2-5-3-3 3-4zM14 3.300l6 2.200V11q0 6.5-7 10l2-6-3-3 3-3z',
  tool:'M21.5 6.5a5.5 5.5 0 0 1-7.5 6.5L7 20a2 2 0 0 1-3-3l7-7a5.5 5.5 0 0 1 6.5-7.5L14 6l4 4z'
 }).map(([name,path])=>[name,icon(path)]));
+// Symbole du crédit républicain, plein.
+ICONS.credits='<svg class="icon credit-sign" viewBox="100 90 824 844" aria-hidden="true"><path d="M120 207H903V325L835 410 388 922H263V879L762 315H120zM214 102h84v312h-84zM360 102h87v312h-87z"/></svg>';
 const symbol=(name,cls='symbol')=>{const el=node('span',cls);el.innerHTML=ICONS[name];return el};

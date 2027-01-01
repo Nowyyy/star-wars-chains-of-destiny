@@ -13,6 +13,7 @@ Les décisions de conception sont issues des demandes explicites disponibles, pa
 | D05 | Pixel art HD, perspective diagonale, conserver les décors et rendre les tests accessibles sur PC et mobile vertical. | [Art](art/ART_DIRECTION.md) |
 | D06 | Dialogues modifiables dans des fichiers dédiés, moteur réutilisable et texte paginé ; avance par Entrée. | [Dialogues](story/DIALOGUES.md) |
 | D07 | Documentation modulaire, contexte minimal, conservation des fonctionnalités et changements documentés. | [AGENTS](../AGENTS.md) |
+| D09 | Butin du prologue : crédits et bactas aléatoires seulement ; l’équipement vient uniquement d’un butin scripté, donné une seule fois. | [Butin](gameplay/BUTIN.md) |
 
 ## Choix techniques constatés (pas de réorientation nouvelle)
 
