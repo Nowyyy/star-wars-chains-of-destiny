@@ -1,6 +1,7 @@
 /* Door-to-door paths, in zone coordinates. Entrances are authored at actual passage thresholds. */
 (function(root){
  'use strict';
+ const Mine=root.MineRooms||require('./mine-rooms.js');
  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
  // Both rooms use the original 1536 × 1024 backdrop pixels, measured at the feet.
  const stairs=[[199,751],[239,806],[279,858]];
@@ -87,7 +88,7 @@
  const mineFloor=[[240,636,745],[1195,636,745],[1250,606,745],[1350,606,745],[1432,606,682],[1452,606,636],[1466,606,608]];
  function mineStep(x,y,dx,dy){
   const step=floorStep(mineFloor,x*1712/850,y*919,dx*1712/850,dy*919),[nextX,nextY]=minePoint(step.x,step.y);
-  return {x:nextX,y:nextY,to:dy<0&&step.atBack&&step.x<=340?'corridor':null};
+  return {x:nextX,y:nextY,to:dy<0&&step.atBack?step.x<=340?'corridor':step.x>=1245&&step.x<=1360?'galerie':null:null};
  }
  // Base scale at the usual arrival point, far depth, arrival depth.
  // In the house the horizontal floor axis slopes up to the right.
@@ -97,6 +98,7 @@
   upstairs:[8.2,751+199*64/429,783+650*64/429]
  };
  function actorScale(zone,x,y){
+  if(Mine.has(zone))return Mine.scale(zone,y);
   const [base,far,anchor]=perspective[zone];
   const depth=y+(zone==='home'?x*52/395:zone==='upstairs'?x*64/429:0);
   const t=clamp((anchor-depth)/(anchor-far),-.25,1);
@@ -104,7 +106,7 @@
  }
  // Ground units per coordinate, to measure distances and headings in each zone.
  function zoneScale(zone){
-  if(zone==='home'||zone==='upstairs')return [1,1];
+  if(zone==='home'||zone==='upstairs'||Mine.has(zone))return [1,1];
   if(zone==='port')return [10,10];
   return [zone==='corridor'?alleyScale:zone==='mine'?mineScale:streetScale,563];
  }
@@ -120,6 +122,12 @@
  }
  function plan(from,to,p){
   const key=from+'>'+to;let exit=[],spawn,enter=[];
+  if(Mine.knows(key)){
+   exit=Mine.DEPARTS[key]?.map(point=>point.slice())??[minePoint(1305,596)];
+   // Le poste de sécurité ressort au pied du rocher, à droite du tunnel.
+   const points=Mine.ENTRIES[key]??(from==='securite'?[minePoint(1452,612),minePoint(1330,690)]:[minePoint(1305,596),minePoint(1290,690)]);
+   return {exit,spawn:points[0],enter:points.slice(1)}
+  }
   switch(key){
    case 'port>corridor':exit=[[p.x,49]];spawn=[0,.82];enter=[[65,.82]];break;
    case 'corridor>port':exit=[[0,p.y]];spawn=[50,49];enter=[[50,53]];break;

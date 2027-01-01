@@ -7,7 +7,7 @@ Les décisions de conception sont issues des demandes explicites disponibles, pa
 | ID | Décision | Référence |
 |---|---|---|
 | D01 | Star Wars: Chains of Destiny est le titre retenu ; pendant la guerre des clones, après Geonosis, tonalité sombre et morale. | [Vision](PROJECT.md) |
-| D02 | Création limitée au prénom et au choix garçon/fille ; manifestation éventuelle de la Force selon choix, imposture éventuellement découverte. | [Prologue](story/PROLOGUE.md) |
+| D02 | Création limitée au prénom et au choix garçon/fille ; imposture éventuellement découverte. Aucune Force pendant le prologue. | [Prologue](story/PROLOGUE.md) |
 | D03 | Prologue : retour au travail imposé par le contremaître, récupération du matériel militaire à l'abri des regards. | [Prologue](story/PROLOGUE.md) |
 | D04 | Blaster plus puissant obtenu sur les clones, débloquant une rafale moins précise mais potentiellement plus dommageable. | [Combat](gameplay/COMBAT.md) |
 | D05 | Pixel art HD, perspective diagonale, conserver les décors et rendre les tests accessibles sur PC et mobile vertical. | [Art](art/ART_DIRECTION.md) |
@@ -18,8 +18,9 @@ Les décisions de conception sont issues des demandes explicites disponibles, pa
 | D11 | Réveil à l'étage, tenue de mine déjà portée ; billet du père récupéré dans la chambre, de retour au départ de Geboth. | [Prologue](story/PROLOGUE.md) |
 | D12 | Séquence quotidienne complète ; choix des armures volontairement faux, le refus menant à une fin alternative. | [Prologue](story/PROLOGUE.md) |
 | D13 | Progression du niveau 1 vers le niveau 5, même expérience pour Aurek, boss B2 au spatioport. | [Progression](gameplay/PROGRESSION.md) |
-| D14 | Quatre zones intérieures de la mine, parcours et variantes d'attaque. | [Geboth](world/GEBOTH.md) |
+| D14 | Quatre zones intérieures de la mine, parcours et variantes d'attaque ; gaz livré avant l'explosion. | [Geboth](world/GEBOTH.md) |
 | D15 | Coups critiques prévus en combat, sans septième caractéristique. | [Combat](gameplay/COMBAT.md) |
+| D16 | Premières armes prises sur les deux premiers droïdes ; armures et blasters des clones trouvés au poste de sécurité, avant la porte de service. | [Prologue](story/PROLOGUE.md) |
 
 ## Choix techniques constatés (pas de réorientation nouvelle)
 
@@ -31,7 +32,7 @@ Les décisions de conception sont issues des demandes explicites disponibles, pa
 ## ❓ À faire valider
 
 - Attributs : points par niveau (deux), remboursement, effet de la Force et niveau de sa révélation ; contenu réel des quêtes du journal.
-- Prologue : casque à retirer devant des clones, lieu de la découverte des armures, première arme, ordre livraison/explosion ([liste](story/PROLOGUE.md#à-décider)).
+- Prologue : casque à retirer devant des clones, nombre de droïdes du premier combat, arme de départ, blasters du poste de sécurité ([liste](story/PROLOGUE.md#à-décider)).
 - Combat : taux et multiplicateur des coups critiques, rafale à un ou trois impacts ([Combat](gameplay/COMBAT.md)).
 - Gains de caractéristiques par niveau ([Progression](gameplay/PROGRESSION.md)).
 - Comment concilier l'essai d'introduction sans création de personnage avec le vrai démarrage narratif comprenant sa création.

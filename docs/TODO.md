@@ -12,8 +12,7 @@ Priorités recommandées, non équivalentes à des décisions validées. Les bug
 ## P1 — Prologue et combat narratif
 
 - [ ] Implémenter l'introduction générale du jeu et son entrée « Voir l'introduction » dans la pause, avec restauration intégrale de la session testée.
-- [ ] Aligner le réveil, la tenue et le billet du code sur [PROLOGUE](story/PROLOGUE.md) (P1 à P3 de [KNOWN_ISSUES](KNOWN_ISSUES.md)).
-- [ ] Réaliser les quêtes quotidiennes, les [zones de la mine et leurs variantes d'attaque](world/GEBOTH.md), puis le choix des armures.
+- [ ] Réaliser les quêtes quotidiennes, le travail et les combats de la [mine, et les variantes d'attaque](world/GEBOTH.md), puis le choix des armures.
 - [ ] Appliquer l'expérience et les rencontres de [PROGRESSION](gameplay/PROGRESSION.md), dont le B2.
 - [ ] Brancher les rencontres du futur prologue à `startEncounter` ; définir équipement persistant, gains et issues.
 - [ ] Rédiger les nouveaux dialogues de prologue dans les JSON à identifiants stables.

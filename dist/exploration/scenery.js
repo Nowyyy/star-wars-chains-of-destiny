@@ -62,10 +62,12 @@ function alleySmoke(ctx,time){
 }
 // Décors chargés par accueil/ressources.js, avant la partie.
 const zoneFiles={corridor:'corridor.webp?v=alley152',home:'home.webp?v=room143',upstairs:'upstairs.webp?v=room142',mine:'mine.webp?v=road3',residential:'residential.webp?v=street150'},zoneArt={};
+// Salles de la mine : une image par éclairage disponible.
+for(const room of Object.values(MineRooms.ROOMS))for(const file of [room.art,room.alertArt])if(file)zoneFiles[file]=file;
 for(const name in zoneFiles)zoneArt[name]=new Image();
 const sceneryImages=()=>[[town,'town.webp?v=landing2'],...Object.entries(zoneFiles).map(([name,file])=>[zoneArt[name],file])];
 function drawZone(w,h){
- if(zone==='port')drawPort(w,h);else if(inHouse())drawRoom(w,h);else drawStreet(w,h)
+ if(zone==='port')drawPort(w,h);else if(inHouse()||inMine())drawRoom(w,h);else drawStreet(w,h)
 }
 function drawPlayer(x,y){drawPerson(0,x,y,ZoneTransitions.actorScale(zone,corridorX,corridorY),heading,walking)}
 // Le joueur et Aurek : attente et marche articulées, une mémoire par personnage et par lieu.
@@ -115,14 +117,18 @@ function drawStreet(w,h){
  drawPlayer(worldX,footY);c.restore()
 }
 function drawRoom(w,h){
- const art=zoneArt[zone],x=corridorX,y=corridorY,scale=w>h?Math.max(w/1536,h/800):Math.max(w/960,h/1024);
+ const mine=inMine(),art=zoneArt[mine?MineRooms.artOf(zone,!!s.mineAlert):zone],x=corridorX,y=corridorY,scale=w>h?Math.max(w/1536,h/800):Math.max(w/960,h/1024);
  // Keep the floor anchored vertically. Let the actor travel across the frame.
  const viewW=w/scale,viewH=h/scale;
  const camX=Math.max(0,Math.min(1536-viewW,x-viewW*(.5+.34*(x/1536-.5))));
- const camY=Math.max(0,Math.min(1024-viewH,Math.min(960-viewH,y-Math.min(310,viewH*.65))));
+ const camY=Math.max(0,Math.min(1024-viewH,Math.min((mine?1024:960)-viewH,y-Math.min(310,viewH*.65))));
  box(0,0,w,canvas.clientHeight,'#000');c.save();c.scale(scale,scale);c.translate(-camX,-camY);gameView.align(c,true);
  if(art.naturalWidth)Mips.draw(c,art,0,0,art.naturalWidth,art.naturalHeight);
- explorationGlow(zone);drawPlayer(x,y);c.restore()
+ if(mine&&MineRooms.ROOMS[zone].deep&&art.naturalWidth)groundBelow(art,art.naturalWidth,art.naturalHeight);
+ explorationGlow(zone);drawPlayer(x,y);
+ const front=mine&&MineRooms.ROOMS[zone].front;
+ if(front&&art.naturalWidth){c.save();c.beginPath();for(const point of front)c.lineTo(...point);c.closePath();c.clip();Mips.draw(c,art,0,0,art.naturalWidth,art.naturalHeight);c.restore()}
+ c.restore()
 }
 // Aurek walks out of the player, stands beside the speaker, then walks back.
 function companionActor(){

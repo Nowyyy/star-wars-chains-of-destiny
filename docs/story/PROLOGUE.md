@@ -8,16 +8,16 @@ Chaque point de conception porte son statut : **validé**, **à équilibrer** (v
 
 Le protagoniste, pauvre, travaille à la mine pour survivre et ne voit pas d'avenir sur sa planète. Une bataille lui offre une chance de partir en se faisant passer pour un clone mort. La guerre, la survie et le prix moral de l'imposture sont au centre du récit. Période : [PROJECT](../PROJECT.md).
 
-Choix du joueur : être découvert rapidement ou non ; manifestations possibles de la Force (claire, sombre ou aucune) selon ses actes. Le prologue se termine au départ de Geboth, sauf fin alternative.
+Choix du joueur : être découvert rapidement ou non. **Aucune Force pendant le prologue**, ni indice pour le joueur. Le prologue se termine au départ de Geboth, sauf fin alternative.
 
 ## Personnages
 
-- **Protagoniste** : jeune mineur, prénom et garçon/fille au choix, vit seul dans une petite maison.
-- **Aurek Korr** : meilleur ami, mineur, optimiste et rêveur. Accompagne le protagoniste chaque jour ; contrôlé par le joueur en combat.
+- **Protagoniste — validé** : jeune mineur amer et révolté, prénom et garçon/fille au choix, vit seul dans une petite maison.
+- **Aurek Korr — validé** : meilleur ami, mineur, optimiste et rêveur. Accompagne le protagoniste chaque jour ; contrôlé par le joueur en combat.
 - **Clones — validé** : hommes et femmes, toujours casqués. Règle volontaire du jeu, différente des films : ne pas la corriger.
-- **Les deux clones escorteurs — validé** : ils accompagnent les mineurs et servent seulement le contexte. Pas de développement émotionnel. Leurs corps sont découverts près de l'entrée de la mine pendant l'attaque.
+- **Les deux clones escorteurs — validé** : ils accompagnent les mineurs et servent seulement le contexte. Pas de développement émotionnel. Leurs corps sont découverts pendant l'attaque, avec les armures.
 - Mara : compagne/alliée du prototype, mécanicienne selon ses dialogues. Venn : contremaître.
-- CT-4092 (« Six ») : soldat rencontré sur le quai. CT-7186 (« Fil ») : référence historique à confirmer.
+- CT-4092 (« Six ») : soldat rencontré sur le quai ; ses dialogues actuels sont temporaires. CT-7186 (« Fil ») : référence historique à confirmer.
 - Droïde/B1 et Medic du simulateur : unités d'essai, non compagnons persistants.
 
 Lieux et présence des clones : [GEBOTH](../world/GEBOTH.md).
@@ -45,14 +45,14 @@ Séquence complète conservée : elle fait ressentir la monotonie avant la ruptu
 | Comme chaque matin | Retrouver Aurek, parler du salaire et des rêves |
 | Une journée de plus | Passer le contrôle, rejoindre les deux clones et aller à la mine |
 
-Le contremaître impose le retour au travail dans les profondeurs de la mine ; pas de choix sur les conduites. Travail : activer une foreuse, surveiller la pression, remplir des réservoirs de gaz, livrer au point de collecte. Titres et détails des quêtes à vérifier avant implémentation.
+Le contremaître impose le retour au travail dans les profondeurs de la mine ; pas de choix sur les conduites. Travail : activer une foreuse, surveiller la pression, remplir des réservoirs de gaz, livrer au point de collecte. La livraison a lieu **avant** l'explosion. Titres et détails des quêtes à vérifier avant implémentation.
 
 ### Attaque séparatiste — validé
 
-1. Explosion pendant le travail sur la foreuse ; un éboulement ferme la sortie normale de la galerie.
-2. Traversée de la mine, avec Aurek, jusqu'au poste de sécurité : soins et blasters.
-3. Sortie par la porte de service, près de l'entrée de la mine.
-4. Découverte des deux clones morts et choix des armures ; combats à l'entrée de la mine, puis dans les lieux du quotidien jusqu'au spatioport.
+1. Explosion pendant le travail sur la foreuse, une fois le gaz livré ; un éboulement ferme la sortie normale de la galerie.
+2. Traversée de la mine avec Aurek. Les premières armes sont prises sur les deux premiers droïdes, dans la galerie principale.
+3. Poste de sécurité : juste avant la porte de service, découverte des deux clones morts et choix des armures. Les blasters des clones, avec la rafale ([D04](../DECISIONS.md)), sont pris en même temps.
+4. Sortie par cette porte, près de l'entrée de la mine ; combats à l'entrée, puis dans les lieux du quotidien jusqu'au spatioport.
 5. Boss du spatioport, puis départ.
 
 Parcours et zones : [GEBOTH](../world/GEBOTH.md). Combats obligatoires, boss et expérience : [PROGRESSION](../gameplay/PROGRESSION.md). Butin : [BUTIN](../gameplay/BUTIN.md).
@@ -67,22 +67,19 @@ Faux choix volontaire, avec sauvegarde automatique juste avant.
 ### À décider
 
 - Scène où des clones demandent aux héros de retirer leur casque.
-- Lieu exact de la découverte et du changement de tenue : près de l'entrée de la mine, où sont les corps, ou dans une grotte à l'abri des regards (ancienne version). Aucune grotte ne figure dans les zones validées.
-- Combat de l'entrée de la mine avant ou après le choix des armures.
-- Première arme : l'ancienne version la prend sur les deux premiers droïdes abattus ; les blasters viennent désormais du poste de sécurité, après deux combats. L'arme de ces deux combats n'est pas fixée (le bâton était envisagé).
-- Blasters plus puissants pris sur les clones, avec la rafale ([D04](../DECISIONS.md)) : articulation avec ceux du poste de sécurité.
-- Ordre entre la livraison du gaz au point de collecte et l'explosion dans la salle d'extraction.
-- Force : la vision ci-dessus admet des manifestations dans le prologue, l'[archive](archives/PROLOGUE.md) place sa découverte plus tard, lors d'une mission.
+- Premier combat : la galerie compte un seul B1 dans [PROGRESSION](../gameplay/PROGRESSION.md), alors que les armes y sont prises sur deux droïdes. Nombre à accorder, ce qui change le budget d'expérience.
+- Arme des héros pendant ce premier combat, avant d'en prendre une (le bâton était envisagé).
+- Blasters du poste de sécurité, prévus dans la [description de la salle](../world/GEBOTH.md) : encore utiles, maintenant que les armes viennent des droïdes puis des clones ?
 - Conditions et conséquences d'une découverte de l'imposture ; rôle futur du compagnon.
 
 ## État dans le code
 
-🟡 Vérifié dans la source. Écarts avec la conception : [KNOWN_ISSUES](../KNOWN_ISSUES.md), lignes P1 à P6.
+🟡 Vérifié dans la source. Écarts avec la conception : [KNOWN_ISSUES](../KNOWN_ISSUES.md), lignes P3 à P5.
 
-- Création minimale : prénom (24 caractères maximum), garçon/fille, placement au RDC.
-- `morning=0,1,2` : étapes de l'ancien matin (repas, tenue à l'étage, sortie).
+- Création minimale : prénom (24 caractères maximum), garçon/fille, réveil dans la chambre.
+- `morning=0,1,2` : repas au RDC, billet dans la chambre, sortie. La sortie est bloquée tant que les deux premières étapes ne sont pas faites ; le billet n'est dans l'inventaire qu'une fois pris.
 - En `FREE_EXPLORE=true`, aucune de ces étapes n'est déclenchée au démarrage, qui se fait au spatioport.
-- Rien après la matinée : ni quête, ni mine intérieure, ni rencontre, ni choix des armures. Les futurs déclencheurs devront appeler `startEncounter` ([Combat](../gameplay/COMBAT.md)).
+- Les quatre salles de la mine se visitent, sans quête ni combat. Rien d'autre après la matinée : ni rencontre, ni choix des armures. Les futurs déclencheurs devront appeler `startEncounter` ([Combat](../gameplay/COMBAT.md)).
 
 ### Introduction générale : essai
 

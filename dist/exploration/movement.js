@@ -3,6 +3,8 @@
 function held(key){return !!(keys[key]||padKeys[key])}
 function roomFacing(angle){return Math.atan2(Math.sin(angle)*Math.sin(.34),Math.cos(angle))}
 function inHouse(){return zone==='home'||zone==='upstairs'}
+// Intérieur de la mine, normal ou en alerte.
+function inMine(){return MineRooms.has(zone)}
 function movementHeading(dx,dy){
  return inHouse()?ZoneTransitions.roomMotion(dx,dy,zone).heading:Math.atan2(dx,dy)
 }
@@ -61,7 +63,7 @@ function move(dt){
  if(zone==='port'){if(goal?.path)followPath(dt);else walkPort(dt);return}
  const dx=+held('r')-held('l'),dy=+held('d')-held('u');
  walking=!!(dx||dy);if(walking)heading=movementHeading(dx,dy);
- if(inHouse())walkHouse(dx,dy,dt);else walkStreet(dx,dy,dt)
+ if(inHouse())walkHouse(dx,dy,dt);else if(inMine())walkMine(dx,dy,dt);else walkStreet(dx,dy,dt)
 }
 function walkHouse(dx,dy,dt){
  const motion=ZoneTransitions.roomMotion(dx,dy,zone),mag=Math.hypot(dx,dy)||1;
@@ -70,8 +72,15 @@ function walkHouse(dx,dy,dt){
  corridorX=step.x;corridorY=step.y;
  if(step.descend)changeZone('home');
  else if(step.to==='upstairs'&&s.morning===0)flash('Mange avant de monter.');
- else if(step.to==='residential'&&Number.isInteger(s.morning)&&s.morning<2)flash(s.morning===0?'Mange avant de sortir.':'Récupère ta tenue à l’étage.');
+ else if(step.to==='residential'&&Number.isInteger(s.morning)&&s.morning<2)flash(s.morning===0?'Mange avant de sortir.':'Va chercher le billet de ton père à l’étage.');
  else if(step.to)changeZone(step.to)
+}
+// Même allure dans toute la salle : le pas suit la taille du personnage.
+function walkMine(dx,dy,dt){
+ if(!dx&&!dy)return;
+ const mag=Math.hypot(dx,dy),pace=34*MineRooms.scale(zone,corridorY)*dt;
+ const step=MineRooms.step(zone,corridorX,corridorY,dx/mag*pace,dy/mag*pace*.55,!!s.mineAlert);
+ corridorX=step.x;corridorY=step.y;if(step.to)changeZone(step.to)
 }
 // Alley, street and mine share a horizontal axis from 0 to 850 and a depth from 0 to 1.
 function walkStreet(dx,dy,dt){

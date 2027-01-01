@@ -6,12 +6,12 @@ Référence : nettoyage après la version documentaire 88 (commit de départ `b2
 
 | Système | État | Référence |
 |---|---|---|
-| Exploration des six zones, commandes et transitions | ✅ | [Exploration](gameplay/EXPLORATION.md) |
+| Exploration des dix zones, commandes et transitions | ✅ | [Exploration](gameplay/EXPLORATION.md) |
 | Journal des quêtes | 🧪 écran complet, contenu d’exemple non relié au jeu | [Exploration](gameplay/EXPLORATION.md) |
 | Dialogues paginés + fichiers JSON | ✅ panneau fixe, portraits et choix défilants, sept dialogues existants | [Dialogues](story/DIALOGUES.md) |
 | Simulateur ATB, actions, équipes, effets | ✅ moteur unique ; simulateur et API de rencontre, histoire à reconstruire | [Combat](gameplay/COMBAT.md) |
-| Création et tâches du matin | 🟡 socle conservé, désactivé au démarrage ; suit encore l'ancien réveil | [Prologue](story/PROLOGUE.md), écarts [P1 à P3](KNOWN_ISSUES.md) |
-| Scénario du prologue après le matin | 📋 conception à jour, rien dans le code | [Prologue](story/PROLOGUE.md) |
+| Création et tâches du matin | 🟡 socle conservé, désactivé au démarrage ; réveil, repas et billet à jour | [Prologue](story/PROLOGUE.md) |
+| Scénario du prologue après le matin | 📋 conception à jour ; seules les salles de la mine existent, sans quête ni combat | [Prologue](story/PROLOGUE.md) |
 | Menu principal | ✅ logo du studio animé, écran titre, chargement | [Menu principal](technical/MENU_PRINCIPAL.md) |
 | Effet rétro | ✅ Fort par défaut, Faible ou Désactivé dans les options | [Effet rétro](technical/EFFET_RETRO.md) |
 | Menu et développement | ✅ options, variante, introduction et statistiques temporaires | [Commandes](technical/CONTROLS.md) |
@@ -28,6 +28,6 @@ Le démarrage est volontairement forcé par `FREE_EXPLORE=true` dans `dist/explo
 
 ## Vérification
 
-30 scripts automatisés réussis, avec scénario supplémentaire de rencontre ATB. Prévisualisation navigateur : démarrage, pause/aide, dialogue du billet, combat et tirs vérifiés ; mobile réel et parcours narratif complet non vérifiés. Voir [TESTING](technical/TESTING.md).
+31 scripts automatisés réussis, avec scénario supplémentaire de rencontre ATB. Prévisualisation navigateur : démarrage, pause/aide, dialogue du billet, combat et tirs vérifiés ; mobile réel et parcours narratif complet non vérifiés. Voir [TESTING](technical/TESTING.md).
 
 Aurek : présent par défaut dans le combat d’essai, et pendant les dialogues avec les PNJ du quai. Placement et trajectoire contrôlés contre les obstacles du quai, avec orientation vers le PNJ puis retour animé vers le protagoniste à la fin ; aucun placement si les positions sont bloquées. L’équipe et le modèle 3D texturé restent à développer.

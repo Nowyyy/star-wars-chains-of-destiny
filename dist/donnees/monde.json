@@ -8,6 +8,10 @@
         "corridor": "Allée des marchands",
         "residential": "Quartier résidentiel",
         "mine": "Entrée de la mine",
+        "galerie": "Galerie principale",
+        "extraction": "Salle d’extraction",
+        "collecte": "Point de collecte",
+        "securite": "Poste de sécurité",
         "home": "Maison - RDC",
         "upstairs": "Maison - Étage"
       }
@@ -15,15 +19,19 @@
   },
   "objectifs": {
     "exploration_libre": "Exploration libre",
-    "repas": "Prends ton repas dans la cuisine à gauche.",
-    "tenue": "Monte chercher ta tenue de mineur.",
-    "sortir": "Ta tenue est prête. Tu peux sortir."
+    "repas": "Descends manger : la cuisine est à gauche.",
+    "billet": "Remonte chercher le billet de ton père.",
+    "sortir": "Tu as le billet. Tu peux sortir."
   },
   "indications": {
     "couloir": "Traverse le couloir. Une arche et des marches se trouvent au bout.",
     "quartier": "Tu arrives au pied des marches. Remonte-les pour retourner au couloir.",
     "maison": "Cuisine et salon. Les escaliers mènent à l’étage.",
     "etage": "Chambre et salle de bain. Reprends les escaliers pour descendre.",
-    "mine": "Retourne à gauche pour rejoindre le couloir."
+    "mine": "L’arche mène au couloir, le tunnel à la galerie.",
+    "galerie": "Le tunnel mène à l’extraction, l’arche de droite à la collecte.",
+    "extraction": "Les rails ramènent à la galerie.",
+    "collecte": "Le tunnel ramène à la galerie, la porte mène au poste de sécurité.",
+    "securite": "La porte ouverte donne dehors."
   }
 }

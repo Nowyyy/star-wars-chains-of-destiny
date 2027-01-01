@@ -1,0 +1,37 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const M=require('../dist/mine-rooms.js'),{plan,mineStep,actorScale}=require('../dist/transitions.js');
+const zones=Object.keys(M.ROOMS),ways=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+const names=JSON.parse(fs.readFileSync('dist/donnees/monde.json','utf8')).planetes.geboth.zones;
+// Sortie normale fermée en alerte ; les autres passages restent ouverts
+const expected=(zone,alert)=>M.ROOMS[zone].exits.filter(e=>!(alert&&e.calm)).map(e=>e.to).sort();
+assert.deepEqual(expected('galerie',false),['collecte','extraction','mine']);assert.deepEqual(expected('galerie',true),['collecte','extraction']);
+for(const zone of zones)for(const alert of [false,true]){
+ const label=zone+(alert?' en alerte':'');assert(names[zone],label+' : nom affiché');
+ const art=M.artOf(zone,alert);assert(fs.existsSync('dist/'+art.split('?')[0]),art);
+ const floor=M.floorOf(zone,alert);assert(floor.every(([x,y])=>x>=0&&x<=1536&&y>=300&&y<=1024));
+ // Depuis chaque arrivée, toute la salle et toutes ses sorties sont accessibles, sans jamais quitter le sol
+ for(const [key,points] of Object.entries(M.ENTRIES))if(key.endsWith('>'+zone)&&!(alert&&key==='mine>galerie')){
+  const [x0,y0]=points.at(-1);assert(M.walkable(zone,x0,y0,alert),key+' : arrivée sur le sol'+(alert?' (alerte)':''));
+  const todo=[[x0,y0]],seen=new Set(),exits=new Set();
+  while(todo.length){
+   const [x,y]=todo.pop();
+   for(const [u,v] of ways){
+    const p=M.step(zone,x,y,u*14,v*8,alert);if(p.to){exits.add(p.to);continue}
+    assert(M.walkable(zone,p.x,p.y,alert),label+' : hors du sol');
+    const k=Math.round(p.x/14)+','+Math.round(p.y/8);if(!seen.has(k)){seen.add(k);todo.push([p.x,p.y])}
+   }
+  }
+  assert.deepEqual([...exits].sort(),expected(zone,alert),label+' depuis '+key);
+  const box=floor.reduce((a,[x,y],i)=>{const [X,Y]=floor[(i+1)%floor.length];return a+x*Y-X*y},0);
+  assert(seen.size*14*8>Math.abs(box/2)*.85,label+' : sol entièrement parcouru')
+ }
+ // Le personnage grandit en s'approchant
+ const ys=floor.map(p=>p[1]),far=Math.min(...ys),near=Math.max(...ys);assert(actorScale(zone,0,near)>actorScale(zone,0,far));
+}
+// Chaque passage mène à une salle qui existe, avec sortie et arrivée définies
+for(const zone of zones)for(const {to} of M.ROOMS[zone].exits){const p=plan(zone,to,{x:0,y:0});assert(p.exit.length&&p.spawn.length===2&&p.enter.length,zone+'>'+to)}
+// Raccord avec l'extérieur : tunnel, et porte de service qui ressort sur le trottoir
+assert(plan('mine','galerie',{x:0,y:0}).enter.length);
+for(const from of ['galerie','securite']){const [x,y]=plan(from,'mine',{x:0,y:0}).enter.at(-1),stay=mineStep(x,y,0,0);assert(Math.hypot(stay.x-x,stay.y-y)<1e-9,from+' : arrivée sur le trottoir')}
+console.log('OK salles de la mine : sols, passages, éboulement, arrivées et raccords');

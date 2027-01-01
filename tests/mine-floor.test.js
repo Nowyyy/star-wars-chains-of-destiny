@@ -11,7 +11,7 @@ assert(px(walk(at(1200,740),3,0))[0]<=1467,'rocher à droite');
 assert(px(walk(at(800,700),0,-.01))[1]>=635,'façade');
 assert(px(walk(at(1300,700),0,-.01))[1]<610,'entrée du tunnel');
 assert.equal(walk(at(285,700),0,-.01).to,'corridor');
-assert.equal(walk(at(800,700),0,-.01).to,null);assert.equal(walk(at(1300,700),0,-.01).to,null);
+assert.equal(walk(at(800,700),0,-.01).to,null);assert.equal(walk(at(1300,700),0,-.01).to,'galerie','tunnel vers la galerie');
 const [x,y]=plan('corridor','mine',at(0,0)).enter.at(-1),stay=mineStep(x,y,0,0);
 assert(Math.hypot(stay.x-x,stay.y-y)<1e-9,'arrivée sur le sol');
 console.log('OK route interdite, camion, rocher, façade et arche de la mine')

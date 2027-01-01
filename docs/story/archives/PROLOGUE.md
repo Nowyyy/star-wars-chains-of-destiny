@@ -12,7 +12,6 @@
 
 ## 2. Personnages
 
-- Caractère du protagoniste à arbitrer : amer et révolté dans la conception récente, optimiste et rêveur dans une description plus ancienne.
 - PNJ du village : dialogues ordinaires même hors quête. Tous doivent être interactifs.
 - Portraits de dialogue adaptés au personnage et à l'émotion. Variantes proposées : neutre, sourire, inquiétude, tristesse, colère. Clone avec casque.
 - Tenue des deux héros : vêtements de travail gris-brun/beige, usés, bottes, gants, sangles, protections anthracite, lunettes ambrées, dispositif dorsal à voyants orange. Matériaux mats. Pas de sabre ni de Force visible au départ.

@@ -1,6 +1,6 @@
 # Geboth — carte et données du monde
 
-✅ Six zones présentes dans le prototype ; aucun autre monde jouable détecté. 📋 Quatre zones intérieures de la mine et des variantes « attaque » sont validées, mais pas développées.
+✅ Dix zones présentes dans le prototype, dont les quatre salles de la mine ; aucun autre monde jouable détecté. 📋 Les variantes « attaque » des lieux extérieurs restent à faire.
 
 **Validé** : des clones sont présents un peu partout sur Geboth avant l'attaque. Dans le prototype, seul CT-4092 est placé, au quai.
 
@@ -11,17 +11,23 @@
 | port | Spatioport | Sortie nord-centre → corridor | town.webp (exploration), port.webp (combat) |
 | corridor | Allée des marchands | Gauche → port ; arche nord → mine ; marches en bas → residential | corridor.webp |
 | residential | Quartier résidentiel | Gauche / haut → corridor ; porte à droite → home | residential.webp |
-| mine | Entrée de la mine | Arche à gauche → corridor ; tunnel sans suite et route inaccessible | mine.webp |
+| mine | Entrée de la mine | Arche à gauche → corridor ; tunnel → galerie ; route inaccessible | mine.webp |
+| galerie | Galerie principale | Gauche → mine, fermée en alerte ; tunnel → extraction ; arche de droite → collecte | normale et alerte |
+| extraction | Salle d'extraction | Rails à gauche → galerie | normale |
+| collecte | Point de collecte | Tunnel → galerie ; porte → securite | alerte |
+| securite | Poste de sécurité | Porte double → collecte ; porte ouverte → mine, sans retour | alerte |
 | home | Maison - RDC | Monter devant les marches → upstairs ; porte à marches en bas → residential | home.webp |
 | upstairs | Maison - Étage | Palier gauche → home par les marches diagonales | upstairs.webp |
 
+Salles de la mine : images dans [dist/mine/](../../dist/mine/), sols, obstacles, passages et taille du personnage dans [mine-rooms.js](../../dist/mine-rooms.js). L'état d'alerte (`s.mineAlert`) change l'image et ferme la sortie de la galerie ; Menu → Système → Développement → Mine pour le tester. Une salle sans image pour l'état demandé garde celle qui existe. La porte de service ressort au pied du rocher, à droite du tunnel : aucune porte n'est peinte sur l'image de l'entrée.
+
 Les seuils, coordonnées et chemins de transition sont dans [exploration/zones.js](../../dist/exploration/zones.js) et [transitions.js](../../dist/transitions.js). Voir [Exploration](../gameplay/EXPLORATION.md).
 
-Le quai abrite Mara, Venn, CT-4092. Lanternes et balises font partie du décor peint. La piste d’atterrissage, au premier plan, est inaccessible : la place s’arrête au garde-corps. CT-4092 garde l’ouverture et interpelle le joueur à chaque approche ; le joueur recule ensuite de quelques pas. Les autres cartes sont des décors navigables ; la mine du nouveau scénario n'est pas encore développée au-delà de son entrée dans cette version.
+Le quai abrite Mara, Venn, CT-4092. Lanternes et balises font partie du décor peint. La piste d’atterrissage, au premier plan, est inaccessible : la place s’arrête au garde-corps. CT-4092 garde l’ouverture et interpelle le joueur à chaque approche ; le joueur recule ensuite de quelques pas. Les autres cartes sont des décors navigables.
 
-## Zones prévues pour le prologue
+## Rôle de la mine dans le prologue
 
-📋 Conception validée, rien dans le code ni dans les images.
+📋 Conception validée. Les salles existent ; travail, combats, soins et explosion restent à faire.
 
 | Lieu | Liaisons | Rôle |
 |---|---|---|
@@ -33,7 +39,7 @@ Le quai abrite Mara, Venn, CT-4092. Lanternes et balises font partie du décor p
 - Après l'explosion, un éboulement bloque la sortie normale de la galerie.
 - Parcours d'attaque : salle d'extraction, galerie principale, point de collecte, poste de sécurité, entrée de la mine ; puis allée des marchands, quartier résidentiel et spatioport.
 - Variantes « attaque » à prévoir : entrée de la mine, allée des marchands, quartier résidentiel, spatioport. Dans la mine : éclairage de secours.
-- Identifiants techniques, images et collisions à définir.
+- Images manquantes : extraction en alerte (explosion), collecte en éclairage normal (livraison du gaz avant l'attaque). Poste de sécurité en éclairage normal seulement si le joueur doit le voir avant.
 
 Ennemis de chaque lieu : [PROGRESSION](../gameplay/PROGRESSION.md). Déroulement : [PROLOGUE](../story/PROLOGUE.md).
 
