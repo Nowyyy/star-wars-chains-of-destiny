@@ -8,7 +8,7 @@
   leger:{width:320,levels:32,dither:.6,wobble:.4,crt:0},
   fort:{width:240,levels:32,dither:1.5,wobble:1,crt:0}
  };
- const CHOICES=[['Désactivé','desactive'],['Léger','leger'],['Fort','fort']],DEFAULT='leger';
+ const CHOICES=[['Désactivé','desactive'],['Faible','leger'],['Fort','fort']],DEFAULT='fort';
  // Curseurs du mode test : libellé, minimum, maximum, pas, valeur affichée.
  const SLIDERS={
   width:['Résolution',0,400,20,v=>v?v+' px':'Non'],levels:['Couleurs',0,64,8,v=>v?v+' niveaux':'Non'],

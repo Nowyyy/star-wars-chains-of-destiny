@@ -3,8 +3,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const source=fs.readFileSync('dist/retro.js','utf8');
 function load({calm=false,dpr=3}={}){const context={matchMedia:()=>({matches:calm}),devicePixelRatio:dpr,console:{warn(){}}};vm.createContext(context);vm.runInContext(source,context);return [context.Retro,context]}
 const [R]=load();
-// Préréglages : Léger par défaut, écran cathodique coupé partout, 15 bits
-assert.equal(R.choice,'leger');assert.deepEqual([...R.CHOICES.map(c=>c[1])],['desactive','leger','fort']);
+// Préréglages : Fort par défaut, écran cathodique coupé partout, 15 bits
+assert.equal(R.choice,'fort');assert.equal(R.ui,false);assert.deepEqual([...R.CHOICES.map(c=>c[1])],['desactive','leger','fort']);
 assert(Object.values(R.PRESETS.desactive).every(v=>v===0));assert(Object.values(R.PRESETS).every(p=>p.crt===0));
 for(const name of ['leger','fort']){assert.equal(R.PRESETS[name].levels,32);assert(R.PRESETS[name].width>=240&&R.PRESETS[name].width<=320)}
 for(const preset of Object.values(R.PRESETS))assert.deepEqual(Object.keys(preset).sort(),Object.keys(R.SLIDERS).sort(),'un curseur par effet');
@@ -14,14 +14,14 @@ for(const [side,dpr] of [[390,3],[430,3],[360,3],[412,2.625],[384,2.8125],[375,2
 }
 assert.equal(R.pixelSize(390,3,0),0);assert.equal(R.pixelSize(390,1,320),1,'petite fenêtre de PC : jamais moins de 200 pixels');
 // Choix inconnu refusé, curseurs bornés et indépendants
-assert.equal(R.choose('autre'),false);assert.equal(R.choice,'leger');
+assert.equal(R.choose('autre'),false);assert.equal(R.choice,'fort');
 R.choose('fort');R.set('dither',99);assert.equal(R.values.dither,3);assert.equal(R.values.width,240);R.set('width',0);assert.deepEqual([R.values.width,R.values.levels],[0,32]);R.set('pirate',1);assert(!('pirate' in R.values));
 R.choose('fort');assert.equal(R.values.dither,R.PRESETS.fort.dither,'préréglage intact');assert(R.snapStep()>0);
 // Animations réduites : pas de tremblement
 {const [calm]=load({calm:true});calm.choose('fort');assert.equal(calm.snapStep(),0)}
 // Sans WebGL : la scène s'affiche quand même, sur son canvas d'origine
 {const [retro,context]=load(),made=[];const el=()=>{const e={style:{},classList:{add(){},toggle(){}},setAttribute(){},after(o){made.push(o)},addEventListener(){},getContext:()=>null};return e};
- context.document={createElement:el};const canvas=el(),view=retro.screen(canvas);
+ context.document={createElement:el};retro.choose('leger');const canvas=el(),view=retro.screen(canvas);
  view.fit(390,844);assert.deepEqual([canvas.width,canvas.height],[293,633]);view.present();view.present();
  assert.equal(canvas.style.opacity,'');assert.equal(canvas.style.imageRendering,'pixelated');assert.equal(made.length,1);assert.equal(made[0].style.display,'none');
  retro.choose('desactive');view.fit(390,844);view.present();assert.deepEqual([canvas.width,canvas.height,canvas.style.imageRendering],[780,1688,''])}

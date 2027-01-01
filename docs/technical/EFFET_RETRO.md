@@ -1,12 +1,12 @@
 # Effet rétro
 
-✅ Rendu façon PS1 du décor, des personnages et des effets de combat. 🧪 Dosages Léger et Fort à valider par le joueur ; non mesuré sur un téléphone réel.
+✅ Rendu façon PS1 du décor, des personnages et des effets de combat. Dosage Fort et interface nette validés ; fluidité non mesurée sur un téléphone réel.
 
 ## Réglages
 
-Options › Effet rétro : Désactivé, Léger (par défaut), Fort. Choix conservé avec les autres options. Toutes les valeurs sont dans `PRESETS`, au début de [retro.js](../../dist/retro.js) :
+Options › Effet rétro : Désactivé, Faible, Fort (par défaut). Choix conservé avec les autres options. Toutes les valeurs sont dans `PRESETS`, au début de [retro.js](../../dist/retro.js) :
 
-| | Léger | Fort |
+| | Faible | Fort |
 |---|---|---|
 | Largeur visée | 320 | 240 |
 | Niveaux par couleur | 32 | 32 |
@@ -18,7 +18,7 @@ Essai : Système › Développement › Régler l'effet rétro. Un curseur par e
 
 ## Fonctionnement
 
-- **Basse résolution** : le canvas du jeu est réellement plus petit, puis agrandi sans lissage. Un gros pixel couvre toujours un nombre entier de pixels réels ; la largeur obtenue s'écarte donc un peu de la cible (293 et 234 sur un écran 390 × 3). Sur certains écrans de densité 2, Léger et Fort ont la même taille de pixels. Téléphone couché : la cible s'applique au petit côté.
+- **Basse résolution** : le canvas du jeu est réellement plus petit, puis agrandi sans lissage. Un gros pixel couvre toujours un nombre entier de pixels réels ; la largeur obtenue s'écarte donc un peu de la cible (293 et 234 sur un écran 390 × 3). Sur certains écrans de densité 2, Faible et Fort ont la même taille de pixels. Téléphone couché : la cible s'applique au petit côté.
 - **Couleurs et tramage** : calque WebGL posé sur le canvas, à la même résolution. Le motif est fixe à l'écran.
 - **Tremblement** : sommets arrondis sur une grille dans [actors.js](../../dist/actors.js), seulement en mouvement ; la tête reste stable. Coupé avec les animations réduites.
 - **Écran cathodique** : calque CSS, dans [retro.css](../../dist/retro.css).

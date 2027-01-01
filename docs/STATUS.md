@@ -12,7 +12,7 @@ Référence : nettoyage après la version documentaire 88 (commit de départ `b2
 | Simulateur ATB, actions, équipes, effets | ✅ moteur unique ; simulateur et API de rencontre, histoire à reconstruire | [Combat](gameplay/COMBAT.md) |
 | Création et tâches du matin | 🟡 socle conservé, désactivé au démarrage ; ancien prologue retiré | [Prologue](story/PROLOGUE.md) |
 | Menu principal | ✅ logo du studio animé, écran titre, chargement | [Menu principal](technical/MENU_PRINCIPAL.md) |
-| Effet rétro | 🧪 trois niveaux dans les options, dosage à valider | [Effet rétro](technical/EFFET_RETRO.md) |
+| Effet rétro | ✅ Fort par défaut, Faible ou Désactivé dans les options | [Effet rétro](technical/EFFET_RETRO.md) |
 | Menu et développement | ✅ options, variante, introduction et statistiques temporaires | [Commandes](technical/CONTROLS.md) |
 | Sauvegarde locale de l'histoire | 🟡 nouveau format, mode narratif uniquement | [Sauvegardes](technical/SAVE_SYSTEM.md) |
 | Inventaire d'exploration | 🟡 catégories, fiches d’objets, équipement et examen du billet | [Exploration](gameplay/EXPLORATION.md) |
