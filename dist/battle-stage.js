@@ -1,24 +1,21 @@
 // Orthographic stage. Keep the HUD and hit testing in screen space.
 const BattleStage=(()=>{
- const art=new Image();art.src='port.webp';
+ const art=new Image();art.src='port.webp?v=crepuscule2';
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const sat=x=>Math.min(1,Math.max(0,x));
  function ease(x){x=sat(x);return x*x*(3-2*x)}
  const mix=(a,b,t)=>a+(b-a)*t;
- let far,near;
- function layer(reverse){
-  const out=document.createElement('canvas');
-  out.width=800;out.height=1066;
-  const g=out.getContext('2d');
-  // A reduced-resolution pass keeps the depth effect on mobile without canvas filters.
-  const small=document.createElement('canvas');
-  small.width=reverse?150:118;small.height=Math.round(small.width*out.height/out.width);
-  small.getContext('2d').drawImage(art,0,0,small.width,small.height);
-  g.filter=reverse?'blur(7px)':'blur(8px) saturate(135%)';
-  g.drawImage(small,-10,-12,820,1090);g.filter='none';
-  const fade=g.createLinearGradient(0,0,0,out.height);
-  fade.addColorStop(reverse?.84:.266,reverse?'transparent':'black');
-  fade.addColorStop(reverse?.98:.435,reverse?'black':'transparent');
+ let skyline;
+ // Fill the stage without distorting the picture; crop around the landing pad.
+ function backdrop(g,w,h){
+  const scale=Math.max(w/art.naturalWidth,h/art.naturalHeight),W=art.naturalWidth*scale,H=art.naturalHeight*scale;
+  g.drawImage(art,(w-W)/2,(h-H)*.52,W,H)
+ }
+ // Distant part of the picture, fading out at the horizon, for the orbiting intro.
+ function horizonLayer(){
+  const out=document.createElement('canvas');out.width=800;out.height=1066;
+  const g=out.getContext('2d');g.drawImage(art,0,0,out.width,out.height);
+  const fade=g.createLinearGradient(0,0,0,out.height);fade.addColorStop(.33,'black');fade.addColorStop(.43,'transparent');
   g.globalCompositeOperation='destination-in';g.fillStyle=fade;g.fillRect(0,0,out.width,out.height);
   return out
  }
@@ -81,20 +78,20 @@ const BattleStage=(()=>{
   p.save();p.globalCompositeOperation='destination-in';p.fillStyle=mask;p.fillRect(0,0,800,768);p.restore();
   g.save();g.globalAlpha=blend;
   const drift=.06*Math.sin(angle);
-  g.drawImage(far,w*(drift-.07),0,1.14*w,h);
+  skyline??=horizonLayer();g.drawImage(skyline,w*(drift-.07),0,1.14*w,h);
   g.drawImage(plane,0,0,w,h);g.restore()
  }
  function drawStreet(g,w,h,cam){
   panorama??=(()=>{const out=document.createElement('canvas');out.width=2048;out.height=480;
    const p=out.getContext('2d');
    for(const flip of [1,-1]){p.setTransform(flip,0,0,1,1024,0);
-    p.drawImage(art,0,0,art.naturalWidth,art.naturalHeight*.43,0,0,1024,480)}
+    p.drawImage(art,0,0,art.naturalWidth,art.naturalHeight*.368,0,0,1024,480)}
    return out})();
   g.save();g.globalAlpha=cam.blend;
   const span=w*3.5,offset=((cam.angle/(2*Math.PI)+2.14)%1)*span;
-  for(const x of [offset-span,offset])g.drawImage(panorama,x,0,span,h*.49);
+  for(const x of [offset-span,offset])g.drawImage(panorama,x,0,span,h*.402);
   const horizon=.40;
-  g.fillStyle='#704c66';g.fillRect(0,h*horizon,w,h*(1-horizon));
+  g.fillStyle='#5b4349';g.fillRect(0,h*horizon,w,h*(1-horizon));
   // Map horizontal texture strips through the same perspective as the actors.
   const pen=plane.getContext('2d');pen.clearRect(0,0,800,768);
   const cs=Math.cos(cam.angle),sn=Math.sin(cam.angle);
@@ -111,7 +108,7 @@ const BattleStage=(()=>{
   }
   g.drawImage(plane,0,0,w,h);
   const haze=g.createLinearGradient(0,h*.36,0,h*.55);
-  haze.addColorStop(0,'#bf819c00');haze.addColorStop(.4,'#c286a4bb');haze.addColorStop(1,'#bf819c00');
+  haze.addColorStop(0,'#a5788900');haze.addColorStop(.4,'#a57889bb');haze.addColorStop(1,'#a5788900');
   g.fillStyle=haze;g.fillRect(0,h*.36,w,h*.2);g.restore()
  }
  function orbit(t,w,h,allies,take,slots){
@@ -258,32 +255,8 @@ const BattleStage=(()=>{
    g.translate(-.5*w,-.63*h)
   }
   if(art.naturalWidth){
-   far??=layer(false);near??=layer(true);
-   g.drawImage(art,0,0,w,h);
-   const shift=(cam.x+(cam.zoom-1)*w/2)*.12;
-   g.drawImage(far,-w*.025-shift,0,w*1.05,h);
-   g.drawImage(near,-w*.03+shift,0,w*1.06,h);
+   backdrop(g,w,h);
    if(cam.blend)drawOrbit(g,w,h,cam)
-  }
-  const sky=g.createLinearGradient(0,0,0,h);
-  sky.addColorStop(0,'#16133570');sky.addColorStop(.29,'#ffb56627');
-  sky.addColorStop(.51,'#3b185018');sky.addColorStop(.85,'#0e133b45');sky.addColorStop(1,'#03081b9c');
-  g.fillStyle=sky;g.fillRect(0,0,w,h);
-  const clock=reduced.matches?0:now;
-  light(g,w*.7,h*.226,w*.34,'255,111,39',.35+.035*Math.sin(clock/370));
-  light(g,w*.15,h*.32,w*.22,'91,139,255',.24);
-  light(g,w*.45,h*.64,w*.38,'255,140,68',.11);
-  // Soft atmospheric halos around the skyline and reflected light on the ground.
-  light(g,w*.70,h*.235,w*.26,'255,163,88',.16);
-  light(g,w*.18,h*.39,w*.10,'255,188,104',.12);
-  light(g,w*.84,h*.40,w*.09,'255,172,83',.12);
-  light(g,w*.70,h*.72,w*.23,'255,125,94',.045);
-  for(let n=0;n<38;n++){
-   const v=((n*.731+clock*(.000021+n%4*.000005))%1);
-   const x=w*((n*.618+.04*Math.sin(v*6+n)+1)%1),y=h*(.96-.82*v);
-   g.globalAlpha=Math.sin(v*Math.PI)*(.5+.32*Math.sin(n+clock/410));
-   g.fillStyle=n%5?'#ffcd72':'#fff4d8';
-   const r=w*(.001+n%3*.00062);g.fillRect(x,y,r,r*1.5)
   }
   g.restore();
   if(opening?.take===2||a?.take===2){
@@ -338,11 +311,6 @@ const BattleStage=(()=>{
    if(a.hit!==null&&!a.action?.startsWith('staff_'))light(g,u.x,u.chest,23*u.size,u.bot?'255,71,24':'41,203,255',.32*(1-ease(Math.abs(t-firstShot)/.15)))
   }
  }
- function end(g,w,h){
-  g.restore();g.save();
-  const vignette=g.createRadialGradient(w*.5,h*.53,0,w*.5,h*.53,Math.hypot(w,h)*.54);
-  vignette.addColorStop(0,'transparent');vignette.addColorStop(.48,'#08062005');vignette.addColorStop(1,'#04051bd9');
-  g.fillStyle=vignette;g.fillRect(0,0,w,h);g.restore()
- }
+ function end(g){g.restore()}
  return {begin,end,light,camera,opening}
 })();
