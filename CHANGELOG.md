@@ -1,5 +1,6 @@
 # Journal des modifications
 
+- Images sans brisures dans tout le jeu : modèles 3D avec anti-aliasing, décors réduits proprement, densité réelle des téléphones, sol de l'intro encerclée et vaisseau de la cinématique plus nets ; qualité ajustée automatiquement si le jeu ralentit.
 - Effet rétro façon PS1 dans les options : basse résolution, 32 niveaux par couleur, tramage, léger tremblement des modèles ; écran cathodique et interface incluse en mode test.
 - Combat : les valeurs de dégâts ne passent plus sous les étiquettes des adversaires.
 - Logo du studio : version plein écran, sans élément coupé.

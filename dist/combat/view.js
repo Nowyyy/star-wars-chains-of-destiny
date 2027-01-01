@@ -31,8 +31,9 @@ function drawBarrier(u,st,poses,a,q,now,amount){
  c.fillStyle='rgba(9,8,24,'+(.66*open)+')';
  c.beginPath();c.ellipse(0,0,(7+4*Math.abs(Math.cos(angle)))*s,3*s,0,0,Math.PI*2);c.fill();
  c.beginPath();c.rect(-15*s,-22*s,30*s,25*s);c.clip();
- const crate=prop3d('barricade',angle);
- c.drawImage(crate,60,86,88,64,-11*s,(3-17*open)*s,22*s,17*s);
+ setModelDetail(gameView.density*BattleStage.zoom*s);
+ const crate=prop3d('barricade',angle),[bx,by,bw,bh]=crate.crop,tall=17/64;
+ c.drawImage(crate,(bx-104)/4*s,(3-17*open+(by-86)*tall)*s,bw/4*s,bh*tall*s);
  if(deploying||barrier.end!=null){
   c.fillStyle=a?.broken?'#ff906e':'#8afaff';
   c.fillRect(-10*s,(2-16*open)*s,20*s,s*.65)
@@ -55,10 +56,10 @@ function drawBrackets(s){
 function drawUnit(u,view){
  const {st,a,q,now,w,intro,poses,targets}=view;
  const {x,y,bot,sign,size:s,model,fall,hit,duck}=poses[u.id];
- const selectable=targets.includes(u.id),span=model.width/4||52,left=(model.shift||0)-span/2;
- c.save();c.translate(x,y);
+ const selectable=targets.includes(u.id);
+ c.save();c.translate(x,y);if(BattleStage.zoom===1)gameView.align(c);
  c.save();c.globalAlpha=.16*(1-fall);c.scale(1,-.38);
- c.drawImage(model,left*s,-(41.25+model.top)*s,span*s,(49+model.top)*s);c.restore();
+ drawModel(c,model,s);c.restore();
  c.fillStyle='#100b20a8';c.beginPath();c.ellipse(0,0,13*s,3.8*s,0,0,7);c.fill();
  const chosen=selectable&&combatView.target===u.id;
  if(chosen||(!intro&&!st.result&&u.id===st.current&&u.hp))drawRing(s,now);
@@ -71,7 +72,7 @@ function drawUnit(u,view){
  c.globalAlpha=1-.2*fall;
  c.shadowColor=hit?'#ffb24c':bot?'#ffb668aa':'#ffa95199';
  c.shadowBlur=(hit?18:5)*gameView.glow;c.shadowOffsetX=sign*1.6*gameView.glow;c.shadowOffsetY=-1.5*gameView.glow;
- c.drawImage(model,left*s,-(41.25+model.top)*s,span*s,(49+model.top)*s);c.restore();
+ drawModel(c,model,s);c.restore();
  if(!behind)drawBarrier(u,st,poses,a,q,now,fall?0:cover);
  if(selectable)combatView.hitBoxes.push({id:u.id,x,y,s});
  if(chosen)drawBrackets(s);
@@ -90,7 +91,7 @@ function drawTestBattle(w,h,now){
  combatView.hitBoxes=[];
  BattleStage.begin(c,w,h,now,a,q,poses,opening);
  placeFoeTags(poses,w,h);
- c.save();c.imageSmoothingEnabled=gameView.low;
+ c.save();c.imageSmoothingEnabled=true;
  for(const u of [...st.units].sort((a,b)=>poses[a.id].y-poses[b.id].y))drawUnit(u,view);
  for(const pose of Object.values(poses))if(pose.death?.style==='blast')drawBlast(pose);
  if(a)drawEffects(view);

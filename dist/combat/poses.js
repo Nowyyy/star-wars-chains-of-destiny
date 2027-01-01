@@ -104,6 +104,8 @@ function poseUnit(u,view){
  const idle=calmMotion?.matches?{}:Motion.idleAt(beat,index*.37,body);
  const pose=move?move.pose:Motion.pose({body,weapon:weaponOf(u,bot),mirror:home.mirror,idle:death?{}:idle,duck,steps,...motion});
  const debris=death?.style==='blast'?Motion.debrisAt(Math.min(dying,1.6)):null;
+ // Un personnage en action suit le zoom de la caméra ; les autres gardent leur précision, et leurs images en cache.
+ setModelDetail(gameView.density*size*(busy||move?Math.max(1,BattleStage.zoom):1));
  const model=actor3d(bot?6:{aurek:8,mara:1,clone:4}[u.appearance]??(u.id==='medic'?8:back?1:typeof s!=='undefined'&&s.gender==='fille'?7:0),heading,0,true,
   {rig:rigFrame(pose,heading),debris,unarmed:u.weapon.id===null,blink:idle.blink,loop:!busy&&!move,moving:!!move||busy&&!(death&&fall>=1)&&!(duck===1&&u.covered&&!acting&&!taking),key:JSON.stringify([debris?{debris:Math.min(dying,1.6),mirror:home.mirror}:pose,u.weapon.id,idle.blink],(k,v)=>typeof v==='number'?Math.round(v*200)/200:v)});
  // Corps projeté : il quitte sa place, à l'opposé du coup.

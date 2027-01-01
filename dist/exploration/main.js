@@ -11,7 +11,7 @@ function frame(t){
   if(testBattle){tickTestBattle(t);if(testBattle)drawTestBattle(w,h,t)}
   else drawZone(w,h);
   if(transition&&transition.fade>0)box(0,0,w,fullH,'rgba(0,0,0,'+transition.fade+')')
-  gameView.present()
+  gameView.present(t)
  }
  stamp=t;requestAnimationFrame(frame)
 }

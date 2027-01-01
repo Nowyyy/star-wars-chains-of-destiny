@@ -25,7 +25,7 @@
 | [dist/accueil/](../../dist/accueil/) | Écran titre : menu principal et logo du studio ([détails](MENU_PRINCIPAL.md)) |
 | [dist/donnees/monde.json](../../dist/donnees/monde.json) | Noms et objectifs |
 | [dist/dialogues/](../../dist/dialogues/) | Catalogues de dialogues |
-| [tests/](../../tests/) | 29 scripts de vérification indépendants ; `helpers.js` charge le combat dans l’ordre d’`index.html` |
+| [tests/](../../tests/) | 30 scripts de vérification indépendants ; `helpers.js` charge le combat dans l’ordre d’`index.html` |
 | dist/*.webp et clone-portrait.png | [Ressources visuelles](../art/ART_DIRECTION.md) |
 
 ## Flux de jeu

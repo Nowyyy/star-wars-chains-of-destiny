@@ -10,7 +10,7 @@ const BattleStage=(()=>{
  // Fill the stage without distorting the picture; crop around the landing pad.
  function backdrop(g,w,h){
   const scale=Math.max(w/art.naturalWidth,h/art.naturalHeight),W=art.naturalWidth*scale,H=art.naturalHeight*scale;
-  g.drawImage(art,(w-W)/2,(h-H)*.52,W,H)
+  Mips.draw(g,art,(w-W)/2,(h-H)*.52,W,H)
  }
  // Distant part of the picture, fading out at the horizon, for the orbiting intro.
  function horizonLayer(){
@@ -79,7 +79,7 @@ const BattleStage=(()=>{
   p.save();p.globalCompositeOperation='destination-in';p.fillStyle=mask;p.fillRect(0,0,800,768);p.restore();
   g.save();g.globalAlpha=blend;
   const drift=.06*Math.sin(angle);
-  skyline??=horizonLayer();g.drawImage(skyline,w*(drift-.07),0,1.14*w,h);
+  skyline??=horizonLayer();Mips.draw(g,skyline,w*(drift-.07),0,1.14*w,h);
   g.drawImage(plane,0,0,w,h);g.restore()
  }
  function drawStreet(g,w,h,cam){
@@ -90,24 +90,29 @@ const BattleStage=(()=>{
    return out})();
   g.save();g.globalAlpha=cam.blend;
   const span=w*3.5,offset=((cam.angle/(2*Math.PI)+2.14)%1)*span;
-  for(const x of [offset-span,offset])g.drawImage(panorama,x,0,span,h*.402);
+  for(const x of [offset-span,offset])Mips.draw(g,panorama,x,0,span,h*.402);
   const horizon=.40;
   g.fillStyle='#5b4349';g.fillRect(0,h*horizon,w,h*(1-horizon));
-  // Map horizontal texture strips through the same perspective as the actors.
-  const pen=plane.getContext('2d');pen.clearRect(0,0,800,768);
-  const cs=Math.cos(cam.angle),sn=Math.sin(cam.angle);
-  for(let row=312;row<768;row+=3){
-   const ratio=((row+1.5)/768-horizon)/.28,z=(1-1/ratio)/.78;
-   const unit=800*.94*ratio;
-   const worldX=cam.cx-z*sn,worldY=cam.cy+z*cs/1.94;
-   pen.save();pen.beginPath();pen.rect(0,row,800,3);pen.clip();
-   // Texture plane in world units, with the local tangent across this scanline.
-   pen.transform(unit*cs/800,-unit*sn/800,unit*sn*1.94/768,unit*cs*1.94/768,
-    400-unit*(worldX*cs+worldY*1.94*sn),
-    row-unit*(-worldX*sn+worldY*1.94*cs));
-   pen.fillStyle=paving;pen.fillRect(-24000,-24000,48000,48000);pen.restore()
+  const px=Math.hypot(g.getTransform().a,g.getTransform().b)/(cam.zoom||1),ground=Floor.draw(groundTile,Math.round(w*px),Math.round(h*px),cam);
+  if(ground)g.drawImage(ground,0,0,w,h);
+  else{
+   // Chaque bande recouvre la suivante d'une ligne : aucune couture visible.
+   // Map horizontal texture strips through the same perspective as the actors.
+   const pen=plane.getContext('2d');pen.clearRect(0,0,800,768);
+   const cs=Math.cos(cam.angle),sn=Math.sin(cam.angle);
+   for(let row=312;row<768;row+=3){
+    const ratio=((row+1.5)/768-horizon)/.28,z=(1-1/ratio)/.78;
+    const unit=800*.94*ratio;
+    const worldX=cam.cx-z*sn,worldY=cam.cy+z*cs/1.94;
+    pen.save();pen.beginPath();pen.rect(0,row,800,4);pen.clip();
+    // Texture plane in world units, with the local tangent across this scanline.
+    pen.transform(unit*cs/800,-unit*sn/800,unit*sn*1.94/768,unit*cs*1.94/768,
+     400-unit*(worldX*cs+worldY*1.94*sn),
+     row-unit*(-worldX*sn+worldY*1.94*cs));
+    pen.fillStyle=paving;pen.fillRect(-24000,-24000,48000,48000);pen.restore()
+   }
+   g.drawImage(plane,0,0,w,h)
   }
-  g.drawImage(plane,0,0,w,h);
   const haze=g.createLinearGradient(0,h*.36,0,h*.55);
   haze.addColorStop(0,'#a5788900');haze.addColorStop(.4,'#a57889bb');haze.addColorStop(1,'#a5788900');
   g.fillStyle=haze;g.fillRect(0,h*.36,w,h*.2);g.restore()
@@ -246,7 +251,7 @@ const BattleStage=(()=>{
   return {x,y,yaw,zoom,project,take,t}
  }
  function begin(g,w,h,now,a,t,poses,opening){
-  const cam=opening||camera(w,h,a,t,poses);
+  const cam=opening||camera(w,h,a,t,poses);zoom=cam.zoom;
   g.save();g.translate(cam.x,cam.y);g.scale(cam.zoom,cam.zoom);
   g.save();
   if(opening){
@@ -313,5 +318,6 @@ const BattleStage=(()=>{
   }
  }
  function end(g){g.restore()}
- return {begin,end,light,camera,opening,load}
+ let zoom=1;
+ return {begin,end,light,camera,opening,load,get zoom(){return zoom}}
 })();

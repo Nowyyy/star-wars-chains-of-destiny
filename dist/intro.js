@@ -31,8 +31,10 @@ function showStoryIntro(onWake,onCancel,onReady,cancelLabel='Retour à la partie
   const ship=root.querySelector('.intro-approach canvas');
   const model=ship?fetch('venator.json?v=130').then(r=>r.json()).then(data=>{
    const ratio=root.clientWidth/Math.max(1,root.clientHeight);
-   ship.width=Math.min(360,Math.round(560*ratio));
-   ship.height=Math.min(560,Math.round(360/ratio));
+   // Deux fois plus précis quand la carte graphique trace le vaisseau.
+   const fine=globalThis.Mesh?.begin()?2:1;
+   ship.width=fine*Math.min(360,Math.round(560*ratio));
+   ship.height=fine*Math.min(560,Math.round(360/ratio));
    return shipRenderer(ship,data)
   }).catch(()=>{
    ship.parentElement.classList.add('fallback');

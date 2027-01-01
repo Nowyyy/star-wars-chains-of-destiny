@@ -22,9 +22,9 @@ R.choose('fort');assert.equal(R.values.dither,R.PRESETS.fort.dither,'préréglag
 // Sans WebGL : la scène s'affiche quand même, sur son canvas d'origine
 {const [retro,context]=load(),made=[];const el=()=>{const e={style:{},classList:{add(){},toggle(){}},setAttribute(){},after(o){made.push(o)},addEventListener(){},getContext:()=>null};return e};
  context.document={createElement:el};retro.choose('leger');const canvas=el(),view=retro.screen(canvas);
- view.fit(390,844);assert.deepEqual([canvas.width,canvas.height],[293,633]);view.present();view.present();
+ view.fit(390,844);assert.deepEqual([canvas.width,canvas.height],[293,633],'sans WebGL : directement en basse résolution');view.present();view.present();
  assert.equal(canvas.style.opacity,'');assert.equal(canvas.style.imageRendering,'pixelated');assert.equal(made.length,1);assert.equal(made[0].style.display,'none');
- retro.choose('desactive');view.fit(390,844);view.present();assert.deepEqual([canvas.width,canvas.height,canvas.style.imageRendering],[780,1688,''])}
+ retro.choose('desactive');view.fit(390,844);view.present();assert.deepEqual([canvas.width,canvas.height,canvas.style.imageRendering],[1170,2532,''])}
 // Tremblement : seulement en mouvement, et le même modèle sans effet
 {const Rig=require('../dist/combat/rig.js'),Motion=require('../dist/combat/motion.js');const [retro,context]=load();
  context.document={createElement(){const c={getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:im=>c.pixels=im.data})};return c}};
