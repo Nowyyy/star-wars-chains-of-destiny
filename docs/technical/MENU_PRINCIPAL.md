@@ -25,7 +25,7 @@ Continuer, Nouvelle partie et Charger (quand il sera actif) passent par le même
 
 ## Logo du studio
 
-[studio.svg](../../dist/accueil/studio.svg), No Way Studio : un sabre laser découpe le coin de la plaque, qui bascule. Le fichier contient sa propre animation. Réglages dans `STUDIO`, au début de [accueil.js](../../dist/accueil/accueil.js) : `lasts` (durée de l'animation) et `hold` (temps d'affichage ensuite).
+[studio.svg](../../dist/accueil/studio.svg), No Way Studio : un sabre laser découpe le coin de la plaque, qui bascule. Le fichier contient sa propre animation. Il est affiché sur tout l'écran (`object-fit: fill`), pour que le sabre entre et sorte par les vrais bords. Réglages dans `STUDIO`, au début de [accueil.js](../../dist/accueil/accueil.js) : `lasts` (durée de l'animation) et `hold` (temps d'affichage ensuite).
 
 L'animation démarre une fois l'image reçue. Si elle n'arrive pas en 9 secondes, le menu s'affiche sans elle. Animations réduites : plaque finale immobile pendant 3 secondes.
 

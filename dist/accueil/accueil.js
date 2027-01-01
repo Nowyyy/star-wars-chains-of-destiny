@@ -1,7 +1,7 @@
 'use strict';
 // Écran titre : logo du studio au lancement, puis menu principal animé.
 // Logo du studio, animé : « lasts » est la durée de son animation, « hold » le temps où il reste ensuite, en millisecondes.
-const STUDIO={logo:'accueil/studio.svg?v=1',name:'No Way Studio',lasts:5120,hold:3000};
+const STUDIO={logo:'accueil/studio.svg?v=2',name:'No Way Studio',lasts:5120,hold:3000};
 const TITLE_ART={width:852,height:1846,wall:972,horizon:520,lantern:[776,1066]};
 let titleScreen=null,titleAssets=null;
 function loadTitleAssets(){
@@ -31,8 +31,8 @@ function showTitle({studio=false}={}){
  root.setAttribute('aria-label','Menu principal');actions.setAttribute('aria-label','Menu principal');
  image.src='accueil/logo.webp?v=1';image.alt='Star Wars : Chains of Destiny';brand.append(image);view.append(stage,brand);root.append(view,actions);
  document.querySelector('main').append(root);
- const pen=stage.getContext('2d'),director=TitleScene.createDirector();
- let running=true,before=0,drawn=-1,turn=0,mood=null;
+ const pen=stage.getContext('2d'),director=TitleScene.createDirector(),retro=Retro.screen(stage);
+ let running=true,seen=-1,before=0,drawn=-1,turn=0,mood=null;
  const button=(label,run,cls='',note='')=>{
   const b=btn('',run,'oct '+cls);b.append(node('strong','',label));if(note)b.append(node('small','',note));return b
  };
@@ -57,13 +57,13 @@ function showTitle({studio=false}={}){
   requestAnimationFrame(paint);
   const w=view.clientWidth,h=view.clientHeight,dt=Math.min(.1,Math.max(0,(now-before)/1000));before=now;
   if(!w||!h||!assets.decor.naturalWidth)return;
-  const density=Math.min(2,devicePixelRatio||1),W=Math.round(w*density),H=Math.round(h*density),resized=stage.width!==W||stage.height!==H;
+  // Nouveau réglage rétro : à redessiner, même si l'écran est immobile.
+  const resized=retro.fit(w,h)||seen!==retro.version;seen=retro.version;
   if(still&&mood&&!resized)return;
-  if(resized){stage.width=W;stage.height=H}
   // Les amis bougent lentement : chacun est redessiné une fois sur deux, à tour de rôle.
   mood=director.update(still?0:dt);let fresh=-1;
   if(resized)fresh=2;else if(now-drawn>=30){drawn=now;fresh=turn^=1}
-  drawTitleScene(pen,W,H,mood,assets,now,fresh,still,(brand.offsetTop+brand.offsetHeight)*density)
+  drawTitleScene(pen,stage.width,stage.height,mood,assets,now,fresh,still,(brand.offsetTop+brand.offsetHeight)*retro.density);retro.present(now)
  }
  const screen=titleScreen={root,director,close,leave,home};
  home();actions.addEventListener('keydown',event=>{
@@ -93,9 +93,9 @@ function showStudio(root,still){
  splash.addEventListener('pointerdown',end);addEventListener('keydown',end,true)
 }
 function drawTitleScene(g,w,h,mood,{decor,ship},now,fresh,still,logoEnd){
- const {width,height,wall,lantern}=TITLE_ART,k=Math.max(w/width,h/height),ox=(w-width*k)/2,oy=Math.min(0,Math.max(h-height*k,h*(h/w>1.3?.475:.8)-wall*k));
+ const {width,height,wall,lantern}=TITLE_ART,k=Math.max(w/width,h/height),ox=Math.round((w-width*k)/4)*2,oy=Math.min(0,Math.max(h-height*k,h*(h/w>1.3?.475:.8)-wall*k));
  const at=(x,y)=>[ox+x*k,oy+y*k];
- g.globalAlpha=1;g.imageSmoothingEnabled=true;g.drawImage(decor,ox,oy,width*k,height*k);
+ g.globalAlpha=1;g.imageSmoothingEnabled=true;Mips.draw(g,decor,ox,oy,width*k,height*k);
  // Ciel assombri derrière le logo quand le cadrage y montre déjà la ville.
  if(oy<-12*k){const night=g.createLinearGradient(0,0,0,logoEnd*1.25);night.addColorStop(0,'rgba(20,16,62,.94)');night.addColorStop(.62,'rgba(38,22,84,.72)');night.addColorStop(1,'rgba(60,28,100,0)');g.fillStyle=night;g.fillRect(0,0,w,logoEnd*1.25)}
  if(!still){
@@ -107,14 +107,14 @@ function drawTitleScene(g,w,h,mood,{decor,ship},now,fresh,still,logoEnd){
  }
  if(mood.ship&&ship)drawTitleShip(g,w,[logoEnd,Math.max(logoEnd+40*k,at(0,TITLE_ART.horizon)[1])],k,mood.ship,ship,now);
  for(const [id,who,center,order] of [[0,'hero',TitleScene.SEATS.hero,0],[8,'aurek',TitleScene.SEATS.aurek,1]]){
-  const canvas=SeatedFriends[fresh===2||fresh===order?'draw':'last'](id,mood[who]),size=k*.97,[x,seat]=at(center*width,wall+26),y=seat+(SeatedFriends.GROUND-SeatedFriends.SEAT)*size;
+  const canvas=SeatedFriends[fresh===2||fresh===order?'draw':'last'](id,mood[who],k*.97),size=k*.97,[x,seat]=at(center*width,wall+26),y=seat+(SeatedFriends.GROUND-SeatedFriends.SEAT)*size;
   const contact=(cx,cy,rx,ry,power)=>{
    const shade=g.createRadialGradient(0,0,0,0,0,1);shade.addColorStop(0,'rgba(20,7,26,'+power+')');shade.addColorStop(.55,'rgba(20,7,26,'+power*.72+')');shade.addColorStop(1,'rgba(20,7,26,0)');
    g.save();g.translate(x+cx*k,seat+cy*k);g.scale(rx*k,ry*k);g.fillStyle=shade;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()
   };
   // Ombre étalée vers nous, puis ombres de contact sous le corps et sous la main d'appui.
   contact(0,12,122,24,.5);contact(id?6:-6,2,74,11,.85);contact(id?106:-106,1,34,7,.7);
-  g.drawImage(canvas,x-SeatedFriends.WIDTH/2*size,y-SeatedFriends.GROUND*size,SeatedFriends.WIDTH*size,SeatedFriends.HEIGHT*size)
+  const [bx,by,bw,bh]=canvas.crop;g.drawImage(canvas,x+(bx-SeatedFriends.WIDTH/2)*size,y+(by-SeatedFriends.GROUND)*size,bw*size,bh*size)
  }
 }
 // Le vaisseau traverse le ciel au loin, au-dessus de l'horizon, incliné comme sa trajectoire.
@@ -125,7 +125,7 @@ function drawTitleShip(g,w,[above,horizon],k,{x,right,height,climb},sprite,now){
  const [sx,sy]=sprite.stern,ex=(sx-150)*size,ey=(sy-55)*size,length=(150+8*Math.sin(now/80))*size,trail=g.createLinearGradient(ex-length,0,ex,0);
  trail.addColorStop(0,'rgba(90,150,255,0)');trail.addColorStop(1,'rgba(150,205,255,.7)');
  g.globalCompositeOperation='lighter';g.fillStyle=trail;g.beginPath();g.moveTo(ex,ey-7*size);g.lineTo(ex-length,ey);g.lineTo(ex,ey+7*size);g.fill();
- g.globalCompositeOperation='source-over';g.globalAlpha=.92;g.drawImage(sprite,-150*size,-55*size,300*size,110*size);g.restore()
+ g.globalCompositeOperation='source-over';g.globalAlpha=.92;Mips.draw(g,sprite,-150*size,-55*size,300*size,110*size);g.restore()
 }
 // Nouvelle partie : la cinématique, puis le réveil dans la chambre.
 function startNewGame(){

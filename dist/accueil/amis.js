@@ -7,10 +7,11 @@ const SeatedFriends=(()=>{
  const FACING={0:.26,8:-.23};
  /* p : yaw (regard vers la droite de l'écran), pitch (vers le haut), roll, breath, lean, sway, shrug, wind, gust,
     prop (redressé, en appui sur les mains), point et aim (bras levé vers un point), legs (balancement). */
- function draw(id,p){
+ function draw(id,p,scale=1){
   if(!screens.has(id)){const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const pen=canvas.getContext('2d');screens.set(id,{canvas,pen,img:pen.createImageData(W,H)});const s=screens.get(id);s.paint=new Uint32Array(s.img.data.buffer)}
+  const mesh=!!globalThis.Mesh?.begin();
   const {canvas,pen,img,paint}=screens.get(id),pixels=img.data,aurek=id===8;
-  paint.fill(0);depth.fill(-999);
+  if(!mesh){paint.fill(0);depth.fill(-999)}
   const angle=Math.PI-FACING[id],yaw=Math.sin(angle),front=Math.cos(angle),cp=Math.cos(.115),sp=Math.sin(.115);
   const scan=FACING[id]-p.yaw,spin=Math.sin(scan),cs=Math.cos(scan),tilt=Math.sin(-p.pitch),ctilt=Math.cos(p.pitch),cr=Math.cos(p.roll),sr=Math.sin(p.roll);
   const sway=Math.sin(p.sway),csway=Math.cos(p.sway);
@@ -37,6 +38,7 @@ const SeatedFriends=(()=>{
    // Lumière du couchant, de dos et de la gauche.
    const light=Math.max(0,-.52*X-.9*Y+.12*Z),rim=Math.max(0,-.55*X-.92*Y-.4*Z)**4,f=.64+light*.61;
    const r=(col>>16)*f+rim*175+7,g=((col>>8)&255)*(f-.11)+rim*91+2,bl=(col&255)*(.7+light*.26)+10+rim*38;
+   if(mesh){Mesh.tri(a,b,d,r,g,bl);return}
    const color=(-16777216|(Math.min(255,bl+.5)<<16)|(Math.min(255,g+.5)<<8)|Math.min(255,r+.5))>>>0;
    const ax=a[0],ay=a[1],bx=b[0],by=b[1],dx=d[0],dy=d[1],az=a[2],low=Math.min(ax,bx,dx),far=Math.max(ax,bx,dx);
    const top=Math.max(0,Math.ceil(Math.min(ay,by,dy))),bottom=Math.min(H-1,Math.max(ay,by,dy)),left=Math.max(0,Math.ceil(low)),right=Math.min(W-1,far);
@@ -161,14 +163,28 @@ const SeatedFriends=(()=>{
   const frame=aurek?steel:0xb47c70;
   for(let i=0;i<7;i++)B(-3+i,20-i,3.6,.61,.8,.41,i===3?gold:0x352a2a);
   for(const a of [-1,1]){e(a*2.15,21.4,4,2,1.4,.8,frame);e(a*2.15,21.4,4.65,1.45,.95,.45,aurek?0x9a6d2d:0xed8a23)}B(0,21.4,4.3,.45,.28,.32,frame);
+  if(mesh){canvas.crop=Mesh.end(canvas,scale);warmEdge(canvas,pen,scale);return canvas}
   // Liseré chaud sur les bords éclairés par le ciel.
   for(let q=8*W;q<W*H;q++){
    if(!paint[q])continue;const n=!paint[q-W-1]+!paint[q-2*W-2]+!paint[q-4*W-4]+!paint[q-7*W-7];
    if(n){const i=q*4,a=n*.22;pixels[i]+=(255-pixels[i])*a;pixels[i+1]+=(164-pixels[i+1])*a;pixels[i+2]+=(76-pixels[i+2])*a}
   }
-  pen.putImageData(img,0,0);return canvas
+  canvas.width=W;canvas.height=H;pen.putImageData(img,0,0);canvas.crop=[0,0,W,H];return canvas
+ }
+ // Même liseré, par décalages de la silhouette : ce qui dépasse en haut à gauche est réchauffé.
+ let rim=null,plain=null;
+ function warmEdge(canvas,pen,scale){
+  rim??=document.createElement('canvas');plain??=document.createElement('canvas');
+  for(const c of [rim,plain]){c.width=canvas.width;c.height=canvas.height}
+  plain.getContext('2d').drawImage(canvas,0,0);const g=rim.getContext('2d');
+  for(const step of [1,2,4,7]){
+   g.globalCompositeOperation='copy';g.drawImage(plain,0,0);g.globalCompositeOperation='destination-out';g.drawImage(plain,step*scale,step*scale);
+   g.globalCompositeOperation='source-in';g.fillStyle='rgba(255,164,76,.24)';g.fillRect(0,0,rim.width,rim.height);
+   pen.globalCompositeOperation='source-atop';pen.drawImage(rim,0,0)
+  }
+  pen.globalCompositeOperation='source-over'
  }
  // Dernière image dessinée, pour les images intermédiaires.
- const last=(id,p)=>screens.get(id)?.canvas||draw(id,p);
+ const last=(id,p,scale)=>screens.get(id)?.canvas||draw(id,p,scale);
  return {draw,last,WIDTH:W,HEIGHT:H,UNIT,GROUND,SEAT:GROUND-UNIT*(SEAT-8)}
 })();

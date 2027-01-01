@@ -4,29 +4,37 @@ const models=new Map(),WIDE=368,HEIGHT=196,HEADROOM=32,depth=new Float32Array(WI
 let heading=.45;
 // Cache recurring idle frames separately so short attack sequences cannot evict them.
 const idleModels=new Map();
+// Précision des modèles : 1 = 4 pixels par unité. Choisie selon la taille à l'écran, par paliers pour que le cache serve.
+const DETAILS=[.5,.75,1,1.5,2,2.5,3,4];let modelDetail=1,idlePixels=0;
+const IDLE_PIXELS=2e7;
+function setModelDetail(pixelsPerUnit){const want=pixelsPerUnit/4*(globalThis.Retro?.quality.detail??1)*.95;modelDetail=DETAILS.find(v=>v>=want)??4}
+// Dessine un modèle, pieds à l'origine ; « s » : pixels par unité.
+function drawModel(g,model,s=1){const [x,y,w,h]=model.box;g.drawImage(model,x*s,y*s,w*s,h*s)}
 function actor3d(id,angle,step,armed,pose=null){
  if(pose)step=0; // Combat never samples the walking cycle.
- const key=[id,angle,step,armed,pose?.key].join('/');
+ // Tremblement rétro : sommets arrondis sur une grille, seulement en mouvement. La tête reste stable.
+ const snap=pose?.moving&&globalThis.Retro?Retro.snapStep():0,hold=v=>snap>.2&&!head?Math.round(v/snap)*snap:v;let head=false;
+ const key=[id,angle,step,armed,snap,modelDetail,pose?.key].join('/');
  const cache=pose?.loop?idleModels:models;
  if(cache.has(key))return cache.get(key);
+ const mesh=!!globalThis.Mesh?.begin();
  function remember(){
-  pen.putImageData(img,0,0);
-  if(cache.size>=(pose?.loop?324:60))cache.delete(cache.keys().next().value);
+  if(mesh){const [x,y,w,h]=Mesh.end(out,modelDetail);out.box=[(x-originX)/4,(y-165-top)/4,w/4,h/4]}
+  else{pen.putImageData(img,0,0);out.box=[-originX/4,-41.25-top/4,W3/4,H3/4]}
+  if(cache===idleModels)idlePixels+=out.width*out.height;
+  while(cache.size>=(pose?.loop?324:60)||cache===idleModels&&idlePixels>IDLE_PIXELS&&cache.size){const [oldest,image]=cache.entries().next().value;cache.delete(oldest);if(cache===idleModels)idlePixels-=image.width*image.height}
   cache.set(key,out);return out
  }
  const W3=pose?.debris||pose?.rig?.wide?WIDE:208,top=pose?HEADROOM:0,H3=HEIGHT+top;
- const out=document.createElement('canvas');out.width=W3;out.height=H3;
- out.shift=pose?.rig?.shift||0;out.top=top/4;
- const pen=out.getContext('2d'),img=pen.createImageData(W3,H3),pixels=img.data;
- depth.fill(-999);
+ const out=document.createElement('canvas');let pen,img,pixels;
+ if(!mesh){out.width=W3;out.height=H3;pen=out.getContext('2d');img=pen.createImageData(W3,H3);pixels=img.data;depth.fill(-999)}
  const yaw=Math.sin(angle),front=Math.cos(angle),pitch=armed?.15:.34,cp=Math.cos(pitch),sp=Math.sin(pitch);
- let head=false;
  // En combat, toutes les pièces suivent le squelette. « limb » dessine en coordonnées directes, ou avec sa propre transformation.
  const rig=pose?.rig||(id===6?Rig.solve(Motion.pose({body:'droid',weapon:'carbine'})):null),originX=W3/2-4*(rig?.shift||0);let limb=null;
  function project(x,y,z){
   if(rig&&limb!==true)[x,y,z]=(limb||(head?rig.head:rig.torso))([x,y,z]);
   const d=z*front-x*yaw;
-  return [originX+4*(x*front+z*yaw),165+top-4*(y*cp-d*sp),y*sp+d*cp]
+  return [hold(originX+4*(x*front+z*yaw)),hold(165+top-4*(y*cp-d*sp)),y*sp+d*cp]
  }
  function muzzle(...xyz){
   const [x,y]=project(...xyz);
@@ -38,6 +46,7 @@ function actor3d(id,angle,step,armed,pose=null){
   const nx=y*w-z*v,ny=z*u-x*w,len=Math.hypot(nx,ny,det)*Math.sign(det);
   const light=Math.max(0,(-.54*nx-.74*ny+.41*det)/len),rim=Math.max(0,(nx*.92-ny*.25)/len)**3;
   const f=.55+light*.61,r=(col>>16)*f+rim*70,g=((col>>8)&255)*(f-.03)+rim*34,bl=(col&255)*(.68+light*.34)+12+rim*14;
+  if(mesh){Mesh.tri(a,b,d,r,g,bl);return}
   const right=Math.min(W3-1,Math.max(a[0],b[0],d[0])),bottom=Math.min(H3-1,Math.max(a[1],b[1],d[1])),left=Math.max(0,Math.ceil(Math.min(a[0],b[0],d[0])));
   for(let j=Math.max(0,Math.ceil(Math.min(a[1],b[1],d[1])));j<=bottom;j++)for(let i=left;i<=right;i++){
    let l=((i-a[0])*v-(j-a[1])*u)/det,m=((j-a[1])*x-(i-a[0])*y)/det;
@@ -460,15 +469,16 @@ function actor3d(id,angle,step,armed,pose=null){
  return remember()
 }
 function prop3d(type,angle=0){
- const key='prop/'+type+'/'+angle;if(models.has(key))return models.get(key);
- const out=document.createElement('canvas'),pw=208,ph=150;out.width=pw;out.height=ph;
- const pen=out.getContext('2d'),im=pen.createImageData(pw,ph),pix=im.data;
- depth.fill(-999);const yaw=Math.sin(angle),front=Math.cos(angle);
+ const key='prop/'+type+'/'+angle+'/'+modelDetail;if(models.has(key))return models.get(key);
+ const out=document.createElement('canvas'),pw=208,ph=150,mesh=!!globalThis.Mesh?.begin();let pen,im,pix;
+ if(!mesh){out.width=pw;out.height=ph;pen=out.getContext('2d');im=pen.createImageData(pw,ph);pix=im.data;depth.fill(-999)}
+ const yaw=Math.sin(angle),front=Math.cos(angle);
  const incline=type==='barricade'?.32:.56,vertical=type==='barricade'?.947:.83;
  const project=(x,y,z)=>{let d=z*front-x*yaw;return[104+4*(x*front+z*yaw),137-4*(y*vertical-d*incline),y*incline+d*vertical]};
  function tri(a,b,d,col){
   let x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],u=d[0]-a[0],v=d[1]-a[1],w=d[2]-a[2],det=x*v-y*u;if(Math.abs(det)<.001)return;
   let nx=y*w-z*v,ny=z*u-x*w,len=Math.hypot(nx,ny,det)*Math.sign(det),lit=Math.max(0,(-.54*nx-.74*ny+.41*det)/len),f=.54+lit*.64;
+  if(mesh){Mesh.tri(a,b,d,(col>>16)*f+17,((col>>8)&255)*f+19,(col&255)*f+24);return}
   for(let j=Math.max(0,Math.floor(Math.min(a[1],b[1],d[1])));j<=Math.min(ph-1,Math.ceil(Math.max(a[1],b[1],d[1])));j++)for(let i=Math.max(0,Math.floor(Math.min(a[0],b[0],d[0])));i<=Math.min(pw-1,Math.ceil(Math.max(a[0],b[0],d[0])));i++){
    let l=((i-a[0])*v-(j-a[1])*u)/det,m=((j-a[1])*x-(i-a[0])*y)/det;if(l<0||m<0||l+m>1)continue;
    let h=a[2]+l*z+m*w,k=j*pw+i;if(h<=depth[k])continue;depth[k]=h;k*=4;pix[k]=Math.min(255,(col>>16)*f+17);pix[k+1]=Math.min(255,((col>>8)&255)*f+19);pix[k+2]=Math.min(255,(col&255)*f+24);pix[k+3]=255
@@ -528,15 +538,17 @@ function prop3d(type,angle=0){
   block(-1,4,3.05,2,.75,.22,0x292d32,0x171e27,0x5d4939);
   block(-1,4.18,3.3,1.3,.18,.11,0xf0ad61,0xd38746,0x69402c)
  }
- pen.putImageData(im,0,0);if(models.size>120)models.delete(models.keys().next().value);models.set(key,out);return out
+ if(mesh)out.crop=Mesh.end(out,modelDetail);else{pen.putImageData(im,0,0);out.crop=[0,0,pw,ph]}
+ if(models.size>120)models.delete(models.keys().next().value);models.set(key,out);return out
 }
 function sprite(x,y,id,scale,flip=false,walk=false,customAngle=null){
  const angle=customAngle??(id===4?-.36:(flip?-1:1)*.55);
  let phase=walk?Math.sin(clock/115):0;
+ setModelDetail(gameView.unit(c)*scale);
  const model=actor3d(id,angle,phase,false);
  let breath=1+.009*Math.sin(clock/420+id);
- c.save();c.translate(x,y);c.scale(scale,scale);
+ c.save();c.translate(x,y);gameView.align(c);c.scale(scale,scale);
  c.fillStyle='#140d2299';c.beginPath();c.ellipse(0,0,9,3.1,0,0,7);c.fill();
  c.scale(1,breath);
- c.drawImage(model,-26,-41.25,52,49);c.restore()
+ drawModel(c,model);c.restore()
 }

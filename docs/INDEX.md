@@ -34,6 +34,7 @@ Commencer par [STATUS](STATUS.md) en reprise. Ouvrir seulement les documents uti
 | Animations de combat et d'exploration, page de test | [art/ANIMATIONS](art/ANIMATIONS.md) |
 | Sources des personnages du menu principal, non chargées par le jeu | [reserve/menu-principal](../reserve/menu-principal/README.md) |
 | Menu principal, logo du studio | [technical/MENU_PRINCIPAL](technical/MENU_PRINCIPAL.md) |
+| Effet rétro façon PS1 : réglages, rendu, essai | [technical/EFFET_RETRO](technical/EFFET_RETRO.md) |
 | Conventions techniques | [CONVENTIONS](CONVENTIONS.md) |
 
 ## Légende

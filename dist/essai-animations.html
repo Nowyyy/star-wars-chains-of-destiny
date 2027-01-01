@@ -35,7 +35,7 @@ const run=code=>game.eval(code),wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function load(){
  const html=await(await fetch('index.html',{cache:'no-store'})).text();
  frame.srcdoc=html.replace('<head>','<head><base href="'+new URL('.',location.href)+'"><script>('+hook+')()<\/script>');
- await new Promise(r=>frame.onload=r);game=frame.contentWindow;run('titleScreen?.close();restart()');
+ await new Promise(r=>frame.onload=r);game=frame.contentWindow;run('titleScreen?.close();Retro.choose("desactive");restart()');
  let last=performance.now();
  (function loop(t){if(!paused)game.tick(Math.min(50,t-last)*speed);last=t;show();requestAnimationFrame(loop)})(last)
 }
@@ -90,7 +90,7 @@ $('#make').onclick=async()=>{
  for(const t of times){
   while(now<t){const d=Math.min(STEP,t-now);game.tick(d);now+=d}
   const from=frame.contentDocument.querySelector('canvas'),stage=frame.contentDocument.querySelector('#stage'),h=Math.round(from.width*stage.clientHeight/stage.clientWidth),to=document.createElement('canvas'),figure=document.createElement('figure'),text=document.createElement('figcaption');
-  to.width=from.width;to.height=h;to.getContext('2d').drawImage(from,0,0,from.width,h,0,0,from.width,h);
+  to.width=from.width;to.height=h;for(const layer of frame.contentDocument.querySelectorAll('#stage>canvas'))if(layer.style.display!=='none')to.getContext('2d').drawImage(layer,0,0,layer.width,layer.width*h/from.width,0,0,from.width,h);
   text.textContent=(t/1000).toFixed(2).replace('.',',')+' s';figure.append(to,text);$('#sheet').append(figure)
  }
 };

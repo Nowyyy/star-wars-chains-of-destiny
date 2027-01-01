@@ -1,5 +1,12 @@
 // Étiquettes des adversaires, posées au-dessus de leur tête et cliquables pendant le ciblage.
 const foeTags=new Map();
+// Rectangles occupés à l'écran, relus par les valeurs affichées.
+let foeTagBoxes=[];
+// Hauteur libre pour un cadre centré en (x, y) : sous l'étiquette qu'il couvrirait.
+function clearOfTags(x,y,half,tall){
+ for(const b of [...foeTagBoxes].sort((a,b)=>a.top-b.top))if(Math.abs(x-b.x)<half+b.half+2&&y+tall>b.top-2&&y-tall<b.bottom+2)y=b.bottom+tall+5;
+ return y
+}
 function clearFoeTags(){for(const tag of foeTags.values())tag.remove();foeTags.clear()}
 function syncFoeTags(st){
  const stage=$('#stage');if(!stage)return;
@@ -15,10 +22,10 @@ function syncFoeTags(st){
  }
 }
 // Position à l'écran d'un point de la scène, caméra comprise.
-function onScreen(x,y){const m=c.getTransform(),density=canvas.width/canvas.clientWidth||1;return {x:(m.a*x+m.c*y+m.e)/density,y:(m.b*x+m.d*y+m.f)/density}}
+function onScreen(x,y){const m=c.getTransform(),{density}=gameView;return {x:(m.a*x+m.c*y+m.e)/density,y:(m.b*x+m.d*y+m.f)/density}}
 // Follow the models, then separate overlapping tags without leaving the scene.
 function placeFoeTags(poses,w,h){
- if(!foeTags.size)return;
+ foeTagBoxes=[];if(!foeTags.size)return;
  const width=Math.max(78,Math.min(104,w*.235)),height=44,boxes=[];
  for(const [id,tag] of foeTags){const pose=poses[id];if(!pose)continue;
   // En encerclement, le droïde de devant porte la sienne aux pieds pour ne cacher personne.
@@ -32,5 +39,6 @@ function placeFoeTags(poses,w,h){
   if(dx<dy){const side=a.x<=b.x?-1:1;a.x+=side*dx/2;b.x-=side*dx/2}else{a.y-=dy/2;b.y+=dy/2}
   keep(a);keep(b)
  }
+ foeTagBoxes=boxes.map(({x,y})=>({x,half:width/2,top:y,bottom:y+height}));
  for(const {tag,x,y} of boxes){tag.style.width=width+'px';tag.style.transform='translate('+Math.round(x-width/2)+'px,'+Math.round(y)+'px)'}
 }

@@ -31,8 +31,9 @@ function drawBarrier(u,st,poses,a,q,now,amount){
  c.fillStyle='rgba(9,8,24,'+(.66*open)+')';
  c.beginPath();c.ellipse(0,0,(7+4*Math.abs(Math.cos(angle)))*s,3*s,0,0,Math.PI*2);c.fill();
  c.beginPath();c.rect(-15*s,-22*s,30*s,25*s);c.clip();
- const crate=prop3d('barricade',angle);
- c.drawImage(crate,60,86,88,64,-11*s,(3-17*open)*s,22*s,17*s);
+ setModelDetail(gameView.density*BattleStage.zoom*s);
+ const crate=prop3d('barricade',angle),[bx,by,bw,bh]=crate.crop,tall=17/64;
+ c.drawImage(crate,(bx-104)/4*s,(3-17*open+(by-86)*tall)*s,bw/4*s,bh*tall*s);
  if(deploying||barrier.end!=null){
   c.fillStyle=a?.broken?'#ff906e':'#8afaff';
   c.fillRect(-10*s,(2-16*open)*s,20*s,s*.65)
@@ -42,23 +43,23 @@ function drawBarrier(u,st,poses,a,q,now,amount){
 // Glowing ring under the active fighter and the chosen target.
 function drawRing(s,now){
  const r=(14+Math.sin(now/220)*.6)*s;
- c.save();c.strokeStyle='#8ff4ff';c.shadowColor='#37d8ff';c.shadowBlur=12;
+ c.save();c.strokeStyle='#8ff4ff';c.shadowColor='#37d8ff';c.shadowBlur=12*gameView.glow;
  c.lineWidth=2.6;c.beginPath();c.ellipse(0,0,r,r*.31,0,0,7);c.stroke();
  c.lineWidth=1;c.globalAlpha=.6;c.beginPath();c.ellipse(0,0,r*.8,r*.24,0,0,7);c.stroke();c.restore()
 }
 function drawBrackets(s){
  const x=13*s,top=-37*s,bottom=-4*s,arm=4*s;
- c.save();c.strokeStyle='#8ff4ff';c.lineWidth=2.2;c.shadowColor='#37d8ff';c.shadowBlur=8;c.beginPath();
+ c.save();c.strokeStyle='#8ff4ff';c.lineWidth=2.2;c.shadowColor='#37d8ff';c.shadowBlur=8*gameView.glow;c.beginPath();
  for(const side of [-1,1])for(const [y,way] of [[top,1],[bottom,-1]]){c.moveTo(side*(x-arm),y);c.lineTo(side*x,y);c.lineTo(side*x,y+way*arm)}
  c.stroke();c.restore()
 }
 function drawUnit(u,view){
  const {st,a,q,now,w,intro,poses,targets}=view;
  const {x,y,bot,sign,size:s,model,fall,hit,duck}=poses[u.id];
- const selectable=targets.includes(u.id),span=model.width/4||52,left=(model.shift||0)-span/2;
- c.save();c.translate(x,y);
+ const selectable=targets.includes(u.id);
+ c.save();c.translate(x,y);if(BattleStage.zoom===1)gameView.align(c);
  c.save();c.globalAlpha=.16*(1-fall);c.scale(1,-.38);
- c.drawImage(model,left*s,-(41.25+model.top)*s,span*s,(49+model.top)*s);c.restore();
+ drawModel(c,model,s);c.restore();
  c.fillStyle='#100b20a8';c.beginPath();c.ellipse(0,0,13*s,3.8*s,0,0,7);c.fill();
  const chosen=selectable&&combatView.target===u.id;
  if(chosen||(!intro&&!st.result&&u.id===st.current&&u.hp))drawRing(s,now);
@@ -70,8 +71,8 @@ function drawUnit(u,view){
  c.save();
  c.globalAlpha=1-.2*fall;
  c.shadowColor=hit?'#ffb24c':bot?'#ffb668aa':'#ffa95199';
- c.shadowBlur=hit?18:5;c.shadowOffsetX=sign*1.6;c.shadowOffsetY=-1.5;
- c.drawImage(model,left*s,-(41.25+model.top)*s,span*s,(49+model.top)*s);c.restore();
+ c.shadowBlur=(hit?18:5)*gameView.glow;c.shadowOffsetX=sign*1.6*gameView.glow;c.shadowOffsetY=-1.5*gameView.glow;
+ drawModel(c,model,s);c.restore();
  if(!behind)drawBarrier(u,st,poses,a,q,now,fall?0:cover);
  if(selectable)combatView.hitBoxes.push({id:u.id,x,y,s});
  if(chosen)drawBrackets(s);
@@ -90,7 +91,7 @@ function drawTestBattle(w,h,now){
  combatView.hitBoxes=[];
  BattleStage.begin(c,w,h,now,a,q,poses,opening);
  placeFoeTags(poses,w,h);
- c.save();c.imageSmoothingEnabled=false;
+ c.save();c.imageSmoothingEnabled=true;
  for(const u of [...st.units].sort((a,b)=>poses[a.id].y-poses[b.id].y))drawUnit(u,view);
  for(const pose of Object.values(poses))if(pose.death?.style==='blast')drawBlast(pose);
  if(a)drawEffects(view);

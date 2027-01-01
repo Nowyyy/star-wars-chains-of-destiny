@@ -1,5 +1,9 @@
 # Journal des modifications
 
+- Images sans brisures dans tout le jeu : modèles 3D avec anti-aliasing, décors réduits proprement, densité réelle des téléphones, sol de l'intro encerclée et vaisseau de la cinématique plus nets ; qualité ajustée automatiquement si le jeu ralentit.
+- Effet rétro façon PS1 dans les options : basse résolution, 32 niveaux par couleur, tramage, léger tremblement des modèles ; écran cathodique et interface incluse en mode test.
+- Combat : les valeurs de dégâts ne passent plus sous les étiquettes des adversaires.
+- Logo du studio : version plein écran, sans élément coupé.
 - Combat : jambes presque droites en garde, au tir, au coup reçu et pendant les attaques au bâton, humains et droïdes ; genoux pliés seulement à couvert et à la mort.
 - Logo animé de No Way Studio au lancement.
 - Exploration : le corps ne se baisse plus par à-coups à la marche, ni au départ quand le décor recale le personnage ; le bassin suit une courbe régulière.

@@ -22,6 +22,8 @@ Un script ciblé peut être exécuté avec `node tests/dialogue-engine.test.js`,
 | [title-scene.test.js](../../tests/title-scene.test.js) | Menu principal : rythme des vaisseaux, ordre des regards, gestes lents et variés |
 | [gait.test.js](../../tests/gait.test.js) | Marche et attente : pieds fixes, arrêts, virages, gestes, mouvement réduit |
 | [loading.test.js](../../tests/loading.test.js) | Écran de chargement : file d'attente, reprise, décor manquant, fichiers de la liste |
+| [retro.test.js](../../tests/retro.test.js) | Effet rétro : préréglages, taille des pixels, sans WebGL, tremblement ; valeurs de combat hors des étiquettes |
+| [smooth.test.js](../../tests/smooth.test.js) | Images réduites, secours sans WebGL, qualité automatique, calage au pixel |
 | [port-floor.test.js](../../tests/port-floor.test.js) | Limites de la place, piste d’atterrissage interdite |
 | [progression.test.js](../../tests/progression.test.js) | EXP, niveaux, défaite, fuite et stockage isolé |
 | [combat-core.test.js](../../tests/combat-core.test.js) | Initiative, actions, impacts, dégâts, victoire/défaite, relance |

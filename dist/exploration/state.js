@@ -1,6 +1,6 @@
 'use strict';
 // État de la partie partagé par tous les scripts, et sauvegarde locale.
-const $=s=>document.querySelector(s), panel=$('#panel'),canvas=$('canvas'),c=canvas.getContext('2d');
+const $=s=>document.querySelector(s), panel=$('#panel'),canvas=$('canvas'),c=canvas.getContext('2d'),gameView=Retro.screen(canvas);
 // Temporary mechanics-only session; the future prologue starts separately.
 const FREE_EXPLORE=true;
 const fresh=()=>({x:39,y:78,credits:0,chapter:'prologue',loot:Loot.fresh(),morning:2,gender:'garcon'});

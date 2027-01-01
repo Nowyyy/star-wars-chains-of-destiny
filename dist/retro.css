@@ -1,0 +1,21 @@
+/* Effet rétro : calques au-dessus des canvas, page d'essai. Valeurs dans retro.js. */
+.retro-layer{position:absolute;inset:0 auto auto 0;pointer-events:none}
+#stage>canvas.retro-layer,.title-view>canvas.retro-layer{position:absolute;inset:0 auto auto 0;pointer-events:none}
+#stage>canvas.scene-ink{z-index:4}
+.retro-crt{display:block;width:100%;height:100%;opacity:var(--crt,0);background:repeating-linear-gradient(0deg,#0005 0 calc(var(--line)*1),transparent calc(var(--line)*1) calc(var(--line)*2)),radial-gradient(ellipse at 50% 50%,transparent 55%,#0009)}
+:is(.walk,.story) #stage>.retro-crt{height:100dvh}
+body>.retro-crt{position:fixed;inset:0;z-index:900}
+#retro-defs{position:absolute;width:0;height:0}
+.retro-ui :is(main,.game-menu){filter:url(#retro-filter)}
+/* Panneau d'essai */
+.retro-tool{position:fixed;top:calc(env(safe-area-inset-top) + 98px);left:10px;z-index:950;width:min(370px,calc(100vw - 20px));padding:7px 10px;border:1px solid #35cdf0;background:#081326ee;color:#edf9ff;font-size:14px}
+@media(max-height:500px){.retro-tool{top:8px;left:auto;right:10px}}
+.retro-tool.folded{width:auto}.retro-tool.folded>:not(.retro-head){display:none}
+.retro-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.retro-tool button{min-height:36px;padding:4px 10px;font-size:14px;background:#102a44}
+.retro-tool button[aria-pressed=true]{border-color:#8ff4ff;background:#1c4f78}
+.retro-tool .segments{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:6px 0 2px}
+.retro-tool label{display:grid;grid-template-columns:96px 1fr 72px;align-items:center;gap:0 8px;font-size:13px}
+.retro-tool output{order:3;text-align:right}.retro-tool input[type=range]{width:100%;min-width:0;height:28px;margin:0;accent-color:#35cdf0}
+.retro-tool .check{display:flex;align-items:center;gap:8px;min-height:32px}
+.retro-tool .check input{width:20px;height:20px}
