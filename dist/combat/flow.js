@@ -146,8 +146,8 @@ function testBattleAction(key,id,ai=false){
  combatView.enemyAt=null;combatView.anim={...action,take:nextTake('action/'+actor.id+'/'+action.targetId),start:performance.now(),duration,shots,impacts,impactAt,hitApplied:false};
  combatView.history.push(historyEntry(action,st));syncTestBattle();
 }
-const withArticle=name=>/^Droïde/.test(name)?'le '+lowerFirst(name):name;
-const possessive=name=>/^Droïde/.test(name)?'du '+lowerFirst(name):ofName(name);
+const withArticle=name=>/^(Droïde|Clone)/.test(name)?'le '+lowerFirst(name):name;
+const possessive=name=>/^(Droïde|Clone)/.test(name)?'du '+lowerFirst(name):ofName(name);
 // Chaque ligne suit un personnage du groupe : ce qu'il fait ou ce qu'il subit.
 function historyEntry(a,st){
  const actor=st.units.find(u=>u.id===a.actorId),target=st.units.find(u=>u.id===a.targetId),{label,self,attack}=CombatCore.actions[a.action];

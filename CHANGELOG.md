@@ -1,5 +1,6 @@
 # Journal des modifications
 
+- Combat : bouton Objets déplacé à côté de Fuite.
 - Coups critiques : chance liée à la Technique et à l’arme, × 1,5 après la Défense, un tirage par tir de rafale, affichage doré et secousse.
 - Combat et dialogues redessinés : fiches avec portraits, étiquettes sur les droïdes, choix de cible avec estimation et confirmation, historique des actions, écrans de victoire, défaite et fuite, carte de dialogue avec buste. Mara et le Clone rejoignent les essais à trois et quatre. « Pastilles » devient « charges ».
 - Inventaire : grille de quatre par quatre extensible, détail affiché seulement en touchant un objet. Journal : lieux classés par planète.
