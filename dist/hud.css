@@ -1,15 +1,16 @@
-/* Interface d'exploration et menu Pause, posés sur le décor en plein écran. */
+/* Interface d'exploration, posée sur le décor en plein écran. */
 @font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'IBM Plex Sans';font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format('woff2')}
-main,.pause-window{
+main,.game-menu,.team-confirm{
  --ui:600 16px/1.25 'IBM Plex Sans',system-ui,sans-serif;--ink:#021426;--line:#3b93bd;--glow:#6fe3ff;--amber:#ffc15c;
  --cut:12px;--octagon:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut))
 }
 /* Un contour suit les coins coupés : fond couleur de bord, remplissage en retrait. */
-:is(.walk,.story) header,:is(.walk,.story) #menu,#use,.name-tag span,.pause-card,.pause-card button{
+:is(.walk,.story) header,:is(.walk,.story) #menu,#use,.name-tag span{
  position:relative;isolation:isolate;border:0;border-radius:0;clip-path:var(--octagon);background:var(--edge)
 }
-:is(.walk,.story) header:before,:is(.walk,.story) #menu:after,#use:after,.name-tag span:after,.pause-card:before,.pause-card button:after{
+:is(.walk,.story) header:before,:is(.walk,.story) #menu:after,#use:after,.name-tag span:after{
  content:'';position:absolute;inset:var(--stroke,1px);z-index:-1;clip-path:inherit;background:var(--fill)
 }
 :is(.walk,.story) header{
@@ -38,8 +39,7 @@ body:not(.menu-seen) .walk header:after{content:'';position:absolute;right:10px;
 #pad i:before{content:'';position:absolute;inset:5px;border:1px solid #8fc4dc99;border-radius:50%}
 #use{--edge:#fff0c0;--fill:linear-gradient(#ffd98a,#f7b548);--stroke:2px;display:flex;align-items:center;justify-content:center;gap:13px;min-width:148px;min-height:66px;margin-left:auto;padding:0 20px;color:#2a1a05;font:var(--ui);font-size:20px;pointer-events:auto}
 #use[hidden]{display:none}
-#use svg{width:25px;height:25px}
-:is(#use,.pause-tiles) svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#use svg{width:25px;height:25px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #use:is(:hover,:focus-visible){--edge:white;--fill:linear-gradient(#ffe6ae,#ffc866)}
 .name-tag{position:absolute;left:0;top:0;z-index:2;pointer-events:none;will-change:transform}
 .name-tag[hidden],main:not(.walk) .name-tag{display:none}
@@ -58,35 +58,3 @@ body:not(.menu-seen) .walk header:after{content:'';position:absolute;right:10px;
  #pad{--size:118px}
 }
 @media(max-width:350px){#use{min-width:126px;padding:0 12px;font-size:18px}}
-
-/* Menu Pause : carte centrale et panneau adjacent sur grand écran. */
-dialog.game-overlay.pause-window{top:50dvh;left:50vw;width:min(360px,92vw);max-height:96dvh;padding:0;background:none;border:0;box-shadow:none;overflow:visible;color:#f3fbff}
-.pause-window::backdrop{background:#010a18ac;backdrop-filter:blur(2px)}
-.pause-layout{display:grid;align-items:start;gap:12px}
-.pause-card{--edge:var(--line);--fill:#031628f7;--cut:14px;min-width:0;max-height:94dvh;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:18px}
-.pause-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
-.pause-heading :is(small,h2,h3){display:block;margin:0;text-transform:uppercase;letter-spacing:.03em}
-.pause-heading small{color:#8fd6ee;font:600 15px/1.2 'Barlow Condensed',system-ui,sans-serif}
-.pause-heading :is(h2,h3){color:#f3fbff;font:600 29px/1.1 'Barlow Condensed',system-ui,sans-serif;text-shadow:none}
-.pause-heading h3{font-size:23px}
-.pause-card button{--edge:var(--line);--fill:linear-gradient(#0a2f50,#041f39);--cut:9px;min-height:50px;padding:8px 12px;color:#f3fbff;font:var(--ui);text-align:center;text-transform:none;letter-spacing:0;box-shadow:none}
-.pause-card .pause-heading button{display:grid;place-items:center;flex:none;min-width:48px;min-height:48px;padding:0;font-size:22px}
-.pause-card button:is(:hover,:focus-visible,[aria-expanded=true],.pause-apply):enabled{--edge:var(--glow);--fill:linear-gradient(#11598f,#063456)}
-.pause-card .pause-main{--edge:#fff0c0;--fill:linear-gradient(#ffd98a,#f7b548);--stroke:2px;color:#2a1a05}
-.pause-card .pause-main:is(:hover,:focus-visible):enabled{--edge:white;--fill:linear-gradient(#ffe6ae,#ffc866)}
-.pause-card button:disabled{--edge:#2b5570;--fill:#04182c;opacity:1;color:#a9bdcf;cursor:default}
-.pause-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
-.pause-tiles button{display:grid;justify-items:center;align-content:center;gap:6px;min-height:78px;padding:6px 2px;font-size:14px}
-.pause-tiles svg{width:26px;height:26px;color:var(--glow)}
-.pause-buttons,.pause-side:not([hidden]),.pause-side form{display:grid;gap:10px}
-.pause-side .pause-heading{margin:0 0 3px}
-.pause-buttons span{display:block;margin-top:2px;color:var(--amber);font-size:12px}
-.pause-side label{display:flex;align-items:center;justify-content:space-between;gap:6px;font:var(--ui);font-size:15px}
-.pause-side input{width:42%;min-height:44px;box-sizing:border-box;padding:5px 10px;border:1px solid var(--line);border-radius:0;background:#04182c;color:inherit;font:var(--ui)}
-.pause-side p{margin:0;color:#c9deed;font:var(--ui);font-weight:400;font-size:14px}
-.pause-side form{gap:7px}
-@media(min-width:741px){
- dialog.game-overlay.pause-window:has(.pause-side:not([hidden])){width:732px}
- .pause-layout:has(.pause-side:not([hidden])){grid-template-columns:1fr 1fr}
-}
-@media(max-width:740px){.pause-layout:has(.pause-side:not([hidden]))>.pause-card:first-child{display:none}}

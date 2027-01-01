@@ -11,6 +11,7 @@ function nextTake(key,count=3){
 }
 let simulationStorage=null;try{simulationStorage=globalThis.localStorage}catch{}
 const simulationProgress=CombatProgression.createStore(simulationStorage);
+const simulationAttributes=CharacterAttributes.createStore(simulationStorage,id=>simulationProgress.get(id).level);
 const simulationTeam=TeamManagement.createStore(simulationStorage);
 // Aurek ne peut plus être retiré depuis la fiche : rétablir les anciens choix enregistrés.
 if(!simulationTeam.get().includeAurek)simulationTeam.setIncluded(true);
@@ -40,12 +41,17 @@ function applyEncounter(cfg,encounter){
  cfg.items=Object.fromEntries(Object.entries(encounter.items).map(([id,item])=>[id,{...item}]));
  if(encounter.escapeChance!==undefined)cfg.escapeChance=encounter.escapeChance
 }
+// Level, attributes, then the development overrides of the hero.
+function trainedUnit(u){
+ const bonus=simulationAttributes.bonus(u.id);
+ return {...u,maxHp:u.maxHp+(simulationProgress.get(u.id).level-1)*5+bonus.maxHp,accuracyBonus:bonus.accuracy,
+  evasion:(u.evasion??0)+bonus.evasion,defense:(u.defense??0)+bonus.defense,...(u.id==='hero'?heroTestStats:{})}
+}
 // Simulator only: equipment, levels and the development overrides of the hero.
 function applySimulation(cfg,team){
  const originalUnits=cfg.units;
  const units=TeamManagement.apply(buildRoster(cfg,team),{...cfg,units:originalUnits},simulationTeam);
- cfg.units=units.map(u=>u.side!=='player'?u:
-  {...u,maxHp:u.maxHp+(simulationProgress.get(u.id).level-1)*5,...(u.id==='hero'?heroTestStats:{})})
+ cfg.units=units.map(u=>u.side!=='player'?u:trainedUnit(u))
 }
 function chooseIntro(cfg,ring,clock){
  const foes=cfg.units.filter(u=>u.side==='enemy').length;

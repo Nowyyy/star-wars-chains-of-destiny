@@ -14,7 +14,9 @@
 
 Au quai, cliquer un personnage ou utiliser Interagir à proximité. Les dialogues neutres des personnages alternent selon les visites, sans embranchement d'ancienne quête. L'interaction avec les PNJ est limitée au quai.
 
-L’inventaire reprend les dimensions du groupe. Seule la liste défile. Les filtres dépendent des objets possédés. La recherche ignore les accents. Les crédits et le billet périmé sont les seules données actuelles. Examiner ouvre le dialogue maison.billet. Aucun objet du simulateur n’est inclus.
+L’inventaire filtre par catégorie et montre la fiche de l’objet choisi. Il contient les médipacks du simulateur (quantité lue dans la configuration, utilisables en combat seulement), les objets d’équipement et le billet périmé, dont Examiner ouvre le dialogue maison.billet. Les grenades du simulateur n’y figurent pas.
+
+Le journal affiche [journal.json](../../dist/donnees/journal.json). Son contenu est un exemple tiré de la maquette : aucune étape n’est reliée au jeu. « Suivre » place l’étape en cours dans le bandeau jusqu’au rechargement.
 
 Le stock d'objets de combat ATB est indépendant (voir [Combat](COMBAT.md)). Aucun commerce, transfert, équipement actif ni gestion générale de quantité constatés.
 

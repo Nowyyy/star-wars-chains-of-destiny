@@ -101,7 +101,8 @@
    const spec=key==='grenade'?{accuracy:1,damage:config.items.grenade.damage}:a.attack?config.attacks[actor().side==='enemy'&&key==='shoot'?'enemy_shot':actor().side==='enemy'&&key==='burst'&&config.attacks.enemy_burst?'enemy_burst':a.attack]:null;
    // One roll per attack, including bursts. The animation needs its destination now.
    const override=key!=='grenade'&&actor().accuracy!=null;
-   const accuracy=spec?Math.max(0,(override?actor().accuracy/100:spec.accuracy)-(key==='grenade'?0:(target.evasion??0)/100)-(target.covered&&key!=='grenade'?config.coverAccuracyPenalty:0)):null;
+   const aim=key==='grenade'?spec?.accuracy:override?actor().accuracy/100:Math.min(1,(spec?.accuracy??0)+(actor().accuracyBonus||0)/100);
+   const accuracy=spec?Math.max(0,aim-(key==='grenade'?0:(target.evasion??0)/100)-(target.covered&&key!=='grenade'?config.coverAccuracyPenalty:0)):null;
    const hit=spec?random()<accuracy:null;
    pending={actorId:id,targetId:target.id,action:key,accuracy,hit,coverHit:hit===false&&target.covered,
     baseDamage:spec?(key==='grenade'?spec.damage:actor().attack??spec.damage):0,damage:null,committed:false};

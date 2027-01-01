@@ -54,7 +54,7 @@ function syncExplorationHeader(){
  const zones=planeteCourante()?.zones||{port:'Spatioport',corridor:'Allée des marchands',residential:'Quartier résidentiel',mine:'Entrée de la mine',home:'Maison - RDC',upstairs:'Maison - Étage'};
  const objective=panel.querySelector('h2')?.textContent?.trim();
  $('#tag').textContent=(planeteCourante()?.nom||'Geboth')+' — '+(zones[zone]||'Spatioport');
- $('header h1').textContent=FREE_EXPLORE?libelle('objectifs','exploration_libre','Exploration libre'):(objective||libelle('objectifs','exploration_libre','Exploration libre'));
+ $('header h1').textContent=trackedObjective()||(FREE_EXPLORE?libelle('objectifs','exploration_libre','Exploration libre'):(objective||libelle('objectifs','exploration_libre','Exploration libre')));
 }
 const headerObserver=new MutationObserver(syncExplorationHeader);
 headerObserver.observe(panel,{subtree:true,childList:true,characterData:true});

@@ -23,3 +23,5 @@ La clé `chains-of-destiny-simulation-team-v1` stocke séparément les équipeme
 🟡 L’essai d’introduction conserve en mémoire le personnage, la zone, la position, l’orientation et les visites. La sauvegarde est bloquée pendant l’essai ; retour possible avant ou après le réveil depuis le menu. Essais de combat et inventaire sont désactivés pendant cet essai.
 
 Risques et tests : [KNOWN_ISSUES](../KNOWN_ISSUES.md), [TESTING](TESTING.md).
+
+Deux autres clés locales : `chains-of-destiny-simulation-attributes-v1` (points d’attributs des essais ; une répartition supérieure aux points gagnés est ignorée) et `chains-of-destiny-options-v1` (taille et vitesse du texte).

@@ -23,6 +23,7 @@ Les décisions de conception sont issues des demandes explicites disponibles, pa
 
 ## ❓ À faire valider
 
+- Attributs : points par niveau (deux), remboursement, effet de la Force et niveau de sa révélation ; contenu réel des quêtes du journal.
 - Version cible précise du prologue : ordre des scènes, actions imposées et conséquences détaillées (N2).
 - Comment concilier l'essai d'introduction sans création de personnage avec le vrai démarrage narratif comprenant sa création.
 - Nom public du site et ancien sous-titre à harmoniser si souhaité.

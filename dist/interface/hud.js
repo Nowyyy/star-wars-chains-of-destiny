@@ -33,15 +33,6 @@ function init(type){
  if(type==='walk')revealHud();
  panel.innerHTML='';panel.scrollTop=0;$('#menu').disabled=locked;$('#flash').textContent=''
 }
-const icon=path=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
-const ICONS={
- talk:icon('M3 4h18v13H10l-5 4v-4H3zM8 10.500h.01M12 10.500h.01M16 10.500h.01'),
- hand:icon('M7 13V6a1.5 1.5 0 0 1 3 0v5-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-12 5l-5-6a1.6 1.6 0 0 1 2.4-2L7 15z'),
- door:icon('M6 21V3h12v18M3 21h18M14 12h.01'),
- bag:icon('M9 5V3h6v2M5 10a7 6 0 0 1 14 0v9q0 2-2 2H7q-2 0-2-2zM5 13h14M8 16h8'),
- group:icon('M9 11a4 4 0 1 0-.01 0M18 12a3 3 0 1 0-.01 0M2 21v-2a7 6 0 0 1 14 0v2zM17 14q6 0 5 7h-3'),
- journal:icon('M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M5 9h4m6 0h4M5 13h4m6 0h4')
-};
 // The knob follows the finger, or the keyboard when nobody touches the joystick.
 function syncStick(){
  if(padPointer!==null)return;

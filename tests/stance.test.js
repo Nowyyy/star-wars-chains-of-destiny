@@ -25,7 +25,7 @@ for(const id of [0,1,6]){
 console.log('OK pieds fixes pendant la visée, le recul et les impacts des trois modèles');
 context.document.querySelector=()=>null;
 context.window={addEventListener(){}};
-context.CombatProgression=require('../dist/progression');
+context.CombatProgression=require('../dist/progression');context.CharacterAttributes=require('../dist/attributes');
 context.TeamManagement=require('../dist/team-management');
 loadCombat(context);
 for(const id of [0,1,6]){

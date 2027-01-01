@@ -11,6 +11,8 @@
  function createStore(storage){
   let state=defaults(),extra={hero:{},medic:{}};
   try{const data=JSON.parse(storage?.getItem(KEY)||'null');if(data?.version===1&&valid(data.team)){state={hero:data.team.hero,medic:data.team.medic,includeAurek:data.team.includeAurek};for(const id of MEMBERS){const slots=data.extra?.[id];if(slots&&typeof slots==='object')for(const [slot,item] of Object.entries(slots))if(validId(slot)&&slot!=='weapon'&&validId(item))extra[id][slot]=item}}}catch{}
+  // Objets de départ du héros, aussi pour les sauvegardes antérieures à leur ajout.
+  for(const [slot,item] of [['outfit','tenue_mine'],['gear','lunettes_mineur']])if(!extra.hero[slot]&&extra.medic[slot]!==item)extra.hero[slot]=item;
   function get(){return {...state}}
   function persist(){try{storage?.setItem(KEY,JSON.stringify({version:1,team:state,extra}))}catch{}}
   function equipped(id,slot){if(!MEMBERS.includes(id)||!validId(slot))return null;return slot==='weapon'?state[id]:(extra[id][slot]||null)}
