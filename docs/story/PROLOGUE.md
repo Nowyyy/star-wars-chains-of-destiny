@@ -46,4 +46,4 @@ Choix du joueur : être découvert rapidement ou non ; manifestations possibles 
 
 ## Sources/dépendances
 
-[exploration/state.js](../../dist/exploration/state.js) : `fresh` ; [exploration/main.js](../../dist/exploration/main.js) : `characterSetup` ; [exploration/input.js](../../dist/exploration/input.js) : `use` ; [interface/pause-menu.js](../../dist/interface/pause-menu.js) : `menu`. [monde.json](../../dist/donnees/monde.json) : noms et objectifs. [DIALOGUES](DIALOGUES.md) : textes et séparation des règles. [SAVE_SYSTEM](../technical/SAVE_SYSTEM.md) : persistance.
+[exploration/state.js](../../dist/exploration/state.js) : `fresh` ; [exploration/main.js](../../dist/exploration/main.js) : `characterSetup` ; [exploration/input.js](../../dist/exploration/input.js) : `use` ; [interface/menu.js](../../dist/interface/menu.js) : `menu`. [monde.json](../../dist/donnees/monde.json) : noms et objectifs. [DIALOGUES](DIALOGUES.md) : textes et séparation des règles. [SAVE_SYSTEM](../technical/SAVE_SYSTEM.md) : persistance.
