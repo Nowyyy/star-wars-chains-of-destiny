@@ -62,7 +62,7 @@ function equipmentView(){
  }
  const gear=node('div','gear-rows');
  for(const slot of EquipmentCatalog.slots){
-  const item=catalogItem(simulationTeam.equipped(id,slot.id)),row=btn('',()=>openMenu('inventaire',{filter:SLOT_TABS[slot.id],item:item?.id}),'oct gear-row');
+  const item=catalogItem(simulationTeam.equipped(id,slot.id)),row=btn('',()=>openMenu('inventaire',{filter:SLOT_TABS[slot.id]}),'oct gear-row');
   const picture=node('span','gear-picture');
   if(item){const img=node('img');img.src=item.icon;img.alt='';picture.append(img)}else picture.innerHTML=ICONS.plus;
   const text=node('span');text.append(node('small','',slot.label),node('strong','',item?.label||'Vide'));

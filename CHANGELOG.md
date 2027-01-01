@@ -1,5 +1,6 @@
 # Journal des modifications
 
+- Inventaire : grille de quatre par quatre extensible, détail affiché seulement en touchant un objet. Journal : lieux classés par planète.
 - Menu de jeu refait en plein écran : Groupe, Inventaire, Journal et Système. Attributs et points de niveau appliqués aux combats d’essai, comparaison d’armes, tenue et lunettes de mineur, suivi d’objectif, taille du texte. Combat rapide dans Système → Développement.
 - Interface d’exploration refaite : décor en plein écran, bandeau flottant, joystick, bouton d’action contextuel et nom du personnage à portée. Inventaire, Groupe et Journal passent dans le Menu, redessiné. « Essai de combat » devient « Combat rapide », en tête du menu Développement.
 - Équipement : fenêtre « Déséquiper » quand l’objet choisi est porté par un autre personnage ; il lui est retiré, sans échange. Un personnage peut combattre sans arme.

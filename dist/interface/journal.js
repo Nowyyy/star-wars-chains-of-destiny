@@ -17,10 +17,9 @@ menuTabs.journal=async()=>{
   const list=node('div','menu-list');
   for(const quest of secondaires)list.append(menuRow('diamond',quest.titre,()=>shell.page('journal',quest.titre,[node('p','menu-note',quest.resume||'Aucun détail pour le moment.')],home),{cls:'quest-row'}));
   list.append(menuRow('check','Quêtes terminées',()=>infos('check','Quêtes terminées',terminees.map(quest=>quest.titre)),{value:String(terminees.length),cls:'quest-row done'}));
-  const zones=Object.entries(planeteCourante()?.zones||{}).map(([id,name])=>name+(id===zone?' · Tu es ici':''));
   const tiles=node('div','info-tiles');
-  for(const [name,label,entries] of [['pin','Lieux',zones],['group','Personnages',personnages],['flag','Factions',factions]]){
-   const tile=btn('',()=>infos(name,label,entries),'oct');tile.innerHTML=ICONS[name]+'<span>'+label+'</span>';tiles.append(tile)
+  for(const [name,label,entries] of [['pin','Lieux',null],['group','Personnages',personnages],['flag','Factions',factions]]){
+   const tile=btn('',()=>entries?infos(name,label,entries):places(),'oct');tile.innerHTML=ICONS[name]+'<span>'+label+'</span>';tiles.append(tile)
   }
   content.push(list,sectionTitle('Infos'),tiles);
   if(exemple)content.push(node('p','menu-note','Quêtes d’exemple : leur progression n’est pas encore reliée au jeu.'));
@@ -29,6 +28,16 @@ menuTabs.journal=async()=>{
  function infos(name,label,entries){
   const list=node('ul','oct info-list');for(const entry of entries)list.append(node('li','',entry));
   shell.page(name,label,[entries.length?list:node('p','menu-note','Rien à afficher pour le moment.')],home)
+ }
+ // Lieux de donnees/monde.json, regroupés par planète.
+ function places(){
+  const content=[];
+  for(const [id,planet] of Object.entries(donneesMonde?.planetes||{})){
+   const list=node('ul','oct info-list'),here=id===donneesMonde.planete_active;
+   for(const [key,name] of Object.entries(planet.zones||{})){const line=node('li','',name);if(here&&key===zone)line.append(node('em','','Tu es ici'));list.append(line)}
+   content.push(sectionTitle(planet.nom),list)
+  }
+  shell.page('pin','Lieux',content.length?content:[node('p','menu-note','Rien à afficher pour le moment.')],home)
  }
  home()
 };
