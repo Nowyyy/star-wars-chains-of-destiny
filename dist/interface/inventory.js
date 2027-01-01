@@ -1,63 +1,88 @@
 'use strict';
-// Inventaire d’exploration.
-const bag=document.createElement('dialog');
-bag.id='bag';bag.className='game-overlay';bag.setAttribute('aria-label','Inventaire');document.body.append(bag);
+// Onglet Inventaire : objets possédés, comparaison et équipement.
+const BAG_FILTERS=[['soins','Soins','cross'],['armes','Armes','sword'],['tenues','Tenues','shirt'],['equipements','Équipements','box'],['quete','Quête','flag']];
+const KIND_LABELS={soins:'Soin',armes:'Arme',tenues:'Tenue',equipements:'Équipement',quete:'Quête'};
 function inventory(){
- if(bag.open){bag.close();return}
- if(paused||testBattle||combatView.loading)return;
- stop();paused=true;
- const items=[{
-  name:'Billet périmé',quantity:1,category:'Quête',icon:'icons/billet.svg',
-  description:'Le seul souvenir que ton père a gardé du spatioport.',
-  action:'Examiner',run:()=>{bag.close();paused=false;playDialogue('maison.billet',{actor:0})}
- }];
- bag.innerHTML=`<section class="stack squad bag-view">
-  <div class="bag-heading"><h2 class="squad-title">Inventaire</h2><strong></strong></div>
-  <input class="team-search" type="search" aria-label="Rechercher un objet" placeholder="Rechercher un objet">
-  <div class="bag-filters" role="group" aria-label="Catégories"></div>
-  <div class="gear-list" tabindex="0" aria-label="Objets possédés"></div>
-  <section class="bag-detail" aria-live="polite"></section>
-  <button autofocus class="squad-return">←  Retour</button>
- </section>`;
- bag.querySelector('strong').textContent=(s.credits||0)+' CR';
- const search=bag.querySelector('input'),filters=bag.querySelector('.bag-filters');
- const list=bag.querySelector('.gear-list'),detail=bag.querySelector('.bag-detail');
- const owned=items.filter(item=>item.quantity>0);
- let category=null;
- function icon(item){
-  const img=document.createElement('img');img.src=item.icon||'icons/objet.svg';img.alt='';return img
- }
- function select(item,row){
-  for(const button of list.children)button.setAttribute('aria-pressed',String(button===row));
-  detail.replaceChildren();
-  if(!item)return;
-  const title=document.createElement('strong'),description=document.createElement('p');
-  title.textContent=item.name;description.textContent=item.description;
-  detail.append(icon(item),title,description);
-  if(item.action&&typeof item.run==='function')detail.append(btn(item.action,item.run,'bag-action'))
- }
- function refresh(){
-  list.replaceChildren();list.scrollTop=0;
-  const query=normalizeItem(search.value);
-  const matches=owned.filter(item=>(!category||item.category===category)&&normalizeItem(item.name).includes(query));
-  for(const item of matches){
-   const row=btn('',()=>select(item,row),'bag-row');
-   const name=document.createElement('strong'),count=document.createElement('span');
-   name.textContent=item.name;count.textContent='×'+item.quantity;
-   row.append(icon(item),name,count);list.append(row)
-  }
-  select(matches[0],list.firstChild);
-  if(!matches.length)list.textContent=owned.length?'Aucun objet ne correspond à la recherche.':'Ton inventaire est vide.'
- }
- for(const value of [null,...new Set(owned.map(item=>item.category).filter(Boolean))]){
-  const filter=btn(value||'Tous',()=>{
-   category=value;
-   for(const button of filters.children)button.setAttribute('aria-pressed',String(button===filter));
-   refresh()
-  });
-  filter.setAttribute('aria-pressed',String(value===category));filters.append(filter)
- }
- search.oninput=refresh;bag.querySelector('.squad-return').onclick=()=>bag.close();
- refresh();showGameDialog(bag)
+ if(gameMenu?.tab==='inventaire')gameMenu.close();else openMenu('inventaire')
 }
-bag.onclose=()=>{paused=false;if(scene==='walk')revealHud()};
+function ownedItems(){
+ const medpack=menuConfig.items.medpack;
+ return [
+  {id:'medpack',kind:'soins',label:medpack.label,quantity:medpack.quantity,icon:'icons/medipack.webp',description:'Rend '+medpack.healing+' PV à un allié blessé.',note:'Utilisable pendant les combats d’essai.'},
+  ...EquipmentCatalog.items.map(item=>({...item,kind:SLOT_TABS[item.slot],quantity:1})),
+  {id:'billet',kind:'quete',label:'Billet périmé',quantity:1,icon:'icons/carte.webp',description:'Le seul souvenir que ton père a gardé du spatioport.',
+   action:['Examiner',()=>{gameMenu.close();playDialogue('maison.billet',{actor:0})}]}
+ ]
+}
+const ofName=name=>(/^[aeiouyhàâéèêëîïôœùûü]/i.test(name)?'d’':'de ')+name;
+const lowerFirst=text=>text[0].toLowerCase()+text.slice(1);
+menuTabs.inventaire=async({filter=null,item=null}={})=>{
+ const shell=gameMenu;
+ try{await loadMenuConfig()}catch(error){if(gameMenu===shell)shell.page('box','Inventaire',[node('p','menu-note','Inventaire indisponible : '+error.message)]);return}
+ if(gameMenu!==shell||shell.tab!=='inventaire')return;
+ let selected=item;
+ const filters=node('div','bag-filters'),grid=node('div','bag-grid'),detail=node('section','oct bag-detail');
+ filters.setAttribute('role','group');filters.setAttribute('aria-label','Catégories');detail.setAttribute('aria-live','polite');
+ for(const [id,label,name] of BAG_FILTERS){
+  const button=btn('',()=>{filter=filter===id?null:id;selected=null;render()},'oct');button.innerHTML=ICONS[name]+'<span>'+label+'</span>';button.dataset.filter=id;filters.append(button)
+ }
+ const credits=node('p','credits',(s.credits||0)+' CR');credits.setAttribute('aria-label','Crédits : '+(s.credits||0));
+ shell.page('box','Inventaire',[filters,grid,detail,credits]);
+ function render(){
+  for(const button of filters.children)button.setAttribute('aria-pressed',String(button.dataset.filter===filter));
+  const items=ownedItems().filter(entry=>entry.quantity>0&&(!filter||entry.kind===filter)),current=items.find(entry=>entry.id===selected)||items[0]||null;
+  selected=current?.id??null;grid.replaceChildren();
+  for(const entry of items){
+   const cell=btn('',()=>{selected=entry.id;render();grid.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})},'oct bag-cell'),img=node('img');
+   img.src=entry.icon;img.alt='';cell.append(img,node('span','','× '+entry.quantity));
+   cell.setAttribute('aria-label',entry.label+', quantité '+entry.quantity);cell.setAttribute('aria-pressed',String(entry===current));grid.append(cell)
+  }
+  const slots=Math.max(filter?4:8,Math.ceil(items.length/4)*4);
+  for(let i=items.length;i<slots;i++){const empty=node('div','oct bag-cell empty');empty.innerHTML=ICONS.diamond;grid.append(empty)}
+  detail.hidden=!current;if(current)detail.replaceChildren(...itemDetail(current,render))
+ }
+ render()
+};
+function itemDetail(entry,refresh){
+ const top=node('div','item-top'),img=node('img'),name=node('div'),body=node('div','item-body');
+ img.src=entry.icon;img.alt='';name.append(node('small','',KIND_LABELS[entry.kind]),node('strong','',entry.label));top.append(img,name);
+ body.append(node('p','',entry.description));
+ if(entry.note)body.append(node('p','muted',entry.note));
+ if(entry.action)body.append(btn(...entry.action,'oct gold-button'));
+ if(!entry.slot)return [top,body];
+ const id=menuMember,hero=id==='hero',holder=simulationTeam.owner(entry.id),worn=holder?.id===id;
+ const previous=catalogItem(simulationTeam.equipped(id,entry.slot));
+ if(worn)body.append(node('p','worn',hero?'Équipé sur toi.':'Équipé sur '+memberName(id)+'.'));
+ else{
+  if(holder)body.append(node('p','muted','Porté par '+(holder.id==='hero'&&!s.playerName?'toi':memberName(holder.id))+'.'));
+  if(previous&&entry.slot==='weapon')body.append(node('p','muted',hero?'Remplace ton '+lowerFirst(previous.label)+'.':'Remplace le '+lowerFirst(previous.label)+' '+ofName(memberName(id))+'.'));
+ }
+ if(entry.slot==='weapon'){
+  const before=weaponValues(id,previous),after=weaponValues(id,entry),table=node('div','compare');
+  for(const [symbol,label,key,unit] of [['sword','Attaque','attack',''],['target','Précision','accuracy',' %']]){
+   const row=node('div'),old=before[key],value=after[key],change=worn?0:value-(old??0);
+   row.innerHTML=ICONS[symbol]+'<span>'+label+'</span>';
+   if(!worn)row.append(node('b','',old==null?'—':old+unit),node('i','','→'));
+   row.append(node('strong',change>0?'up':change<0?'down':'',value+unit+(change>0?' ↑':change<0?' ↓':'')));table.append(row)
+  }
+  body.append(table)
+ }
+ if(!worn)body.append(btn(hero?'Équiper':'Équiper sur '+memberName(id),()=>{
+  const equip=()=>{simulationTeam.equipSlot(id,entry.slot,entry.id);refresh()};
+  if(holder)confirmUnequip(id,entry,holder,previous,equip);else equip()
+ },'oct gold-button'));
+ return [top,body]
+}
+// Prévient que l'objet va être retiré à son porteur avant de l'équiper sur « id ».
+function confirmUnequip(id,item,holder,previous,equip){
+ const dialog=node('dialog','team-confirm'),title=node('h2','','Déséquiper'),frame=node('div','unequip-item'),picture=node('div','oct unequip-picture'),img=node('img'),info=node('div'),wearer=node('span','','Équipé par ');
+ dialog.setAttribute('aria-labelledby','team-confirm-title');title.id='team-confirm-title';img.src=item.icon;img.alt='';picture.append(img);
+ wearer.append(node('b','',memberName(holder.id)));info.append(node('strong','',item.label),wearer);frame.append(picture,info);
+ const named=who=>who==='hero'&&!s.playerName?'toi':memberName(who),agree=(item.feminine||item.plural?'e':'')+(item.plural?'s':'');
+ const message=item.short+(item.plural?' seront':' sera')+' déséquipé'+agree+' '+ofName(named(holder.id))+' et équipé'+agree+' sur '+named(id)+'.';
+ const actions=node('div','choice-buttons'),cancel=btn('Annuler',()=>dialog.close(),'oct');
+ actions.append(cancel,btn('Déséquiper',()=>{dialog.close();equip()},'oct bright'));
+ dialog.append(title,frame,node('p','',message));
+ if(previous)dialog.append(node('p','muted',previous.short+(previous.plural?' retourneront':' retournera')+' dans l’inventaire.'));
+ dialog.append(actions);showGameDialog(dialog);cancel.focus()
+}

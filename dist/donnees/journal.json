@@ -1,0 +1,18 @@
+{
+  "exemple": true,
+  "principale": {
+    "titre": "Quitter Geboth",
+    "resume": "Rejoins Aurek avant le départ du convoi.",
+    "etapes": [
+      { "texte": "Traverser l’allée des marchands", "fait": true },
+      { "texte": "Rejoindre le spatioport", "fait": true },
+      { "texte": "Parler à Aurek Korr", "fait": false }
+    ]
+  },
+  "secondaires": [
+    { "titre": "Une livraison en retard", "resume": "" }
+  ],
+  "terminees": [],
+  "personnages": ["Aurek Korr", "Mara", "Venn", "CT-4092"],
+  "factions": []
+}

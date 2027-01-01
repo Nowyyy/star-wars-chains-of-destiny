@@ -1,0 +1,60 @@
+/* Interface d'exploration, posée sur le décor en plein écran. */
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format('woff2')}
+main,.game-menu,.team-confirm{
+ --ui:600 16px/1.25 'IBM Plex Sans',system-ui,sans-serif;--ink:#021426;--line:#3b93bd;--glow:#6fe3ff;--amber:#ffc15c;
+ --cut:12px;--octagon:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut))
+}
+/* Un contour suit les coins coupés : fond couleur de bord, remplissage en retrait. */
+:is(.walk,.story) header,:is(.walk,.story) #menu,#use,.name-tag span{
+ position:relative;isolation:isolate;border:0;border-radius:0;clip-path:var(--octagon);background:var(--edge)
+}
+:is(.walk,.story) header:before,:is(.walk,.story) #menu:after,#use:after,.name-tag span:after{
+ content:'';position:absolute;inset:var(--stroke,1px);z-index:-1;clip-path:inherit;background:var(--fill)
+}
+:is(.walk,.story) header{
+ --edge:var(--line);--fill:#031628f2;position:absolute;inset:max(12px,env(safe-area-inset-top)) 12px auto;gap:12px;
+ min-height:76px;padding:12px 14px 12px 16px;box-sizing:border-box;box-shadow:none
+}
+:is(.walk,.story) header>div{flex:1;min-width:0}
+:is(.walk,.story) #tag{display:block;border:0;padding:0;color:#f3fbff;font:600 clamp(18px,4.9vw,22px)/1.15 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase}
+:is(.walk,.story) header h1{position:relative;max-width:none;margin-top:6px;padding:0 0 0 24px;color:#f3fbff;font:var(--ui);letter-spacing:0;text-shadow:none}
+:is(.walk,.story) header h1:before{content:'';position:absolute;left:3px;top:5px;width:9px;height:9px;border:1.5px solid var(--amber);transform:rotate(45deg)}
+:is(.walk,.story) #menu{--edge:var(--glow);--fill:linear-gradient(#0b3e66,#04233f);--cut:9px;flex:none;min-width:92px;min-height:50px;padding:0 13px;color:#f3fbff;font:var(--ui);text-transform:none;letter-spacing:0}
+:is(.walk,.story) #menu:before{content:'';display:inline-block;width:16px;height:2px;margin-right:10px;vertical-align:middle;background:var(--glow);box-shadow:0 -6px var(--glow),0 6px var(--glow)}
+:is(.walk,.story) #menu:is(:hover,:focus-visible):enabled{--edge:white;--fill:linear-gradient(#11598f,#063456)}
+/* Pastille : le menu contient désormais l'inventaire, le groupe et le journal. */
+body:not(.menu-seen) .walk header:after{content:'';position:absolute;right:10px;top:50%;width:11px;height:11px;margin-top:-29px;border:1.5px solid #fff3d6;border-radius:50%;background:#ffb13d}
+
+/* Le panneau garde sa place, donc la caméra aussi ; il devient transparent. */
+.walk #panel:has(#pad){
+ display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px max(14px,env(safe-area-inset-bottom));
+ background:none;border:0;box-shadow:none;overflow:visible;pointer-events:none;opacity:1
+}
+.walk #panel:has(#pad):before{display:none}
+#pad{--size:clamp(124px,34vw,146px);position:relative;flex:none;width:var(--size);height:var(--size);border:2px solid #8fb9d9cc;border-radius:50%;background:#0c1f38b8;box-sizing:border-box;cursor:pointer;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}
+#pad:before{content:'';position:absolute;inset:10px;border:1px solid #6db4d8a8;border-radius:50%}
+#pad i{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;box-sizing:border-box;border:2px solid #7fe0f0;border-radius:50%;background:#2c5f83d9;transform:translate(calc(var(--x,0)*58%),calc(var(--y,0)*58%))}
+#pad i:before{content:'';position:absolute;inset:5px;border:1px solid #8fc4dc99;border-radius:50%}
+#use{--edge:#fff0c0;--fill:linear-gradient(#ffd98a,#f7b548);--stroke:2px;display:flex;align-items:center;justify-content:center;gap:13px;min-width:148px;min-height:66px;margin-left:auto;padding:0 20px;color:#2a1a05;font:var(--ui);font-size:20px;pointer-events:auto}
+#use[hidden]{display:none}
+#use svg{width:25px;height:25px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#use:is(:hover,:focus-visible){--edge:white;--fill:linear-gradient(#ffe6ae,#ffc866)}
+.name-tag{position:absolute;left:0;top:0;z-index:2;pointer-events:none;will-change:transform}
+.name-tag[hidden],main:not(.walk) .name-tag{display:none}
+.name-tag span{--edge:#ffd995;--fill:#04152a;--cut:7px;display:block;margin-bottom:17px;padding:7px 20px;color:#f6fbff;font:var(--ui);white-space:nowrap}
+.name-tag:before{content:'';position:absolute;left:calc(50% + var(--tip,0px));bottom:3px;margin-left:-9px;border:solid transparent;border-width:10px 9px 0;border-top-color:#ffd070;filter:drop-shadow(0 0 1px #04152a)}
+.walk #flash{left:50%;bottom:10px;z-index:3;width:max-content;max-width:88%;box-sizing:border-box;transform:translateX(-50%);padding:9px 16px;border:1px solid var(--line);border-radius:0;background:#031628f2;color:#f3fbff;font:var(--ui);font-size:14px;text-align:center}
+.walk header{pointer-events:auto;opacity:1}
+.walk.hud-idle header,.walk.hud-idle #panel:has(#pad){animation:hud-rest 12.45s linear forwards}
+@keyframes hud-rest{0%{opacity:1}3.61446%{opacity:.65}100%{opacity:0}}
+.walk #stage>canvas{position:absolute;inset:0 auto auto 0;height:100dvh}
+@media(max-height:500px){
+ .walk #stage{width:100%}
+ .walk #panel:has(#pad){position:absolute;inset:auto 0 0;width:100%;height:150px}
+ :is(.walk,.story) header{min-height:62px;padding-block:7px}
+ .walk header{right:auto;width:min(420px,60%)}
+ #pad{--size:118px}
+}
+@media(max-width:350px){#use{min-width:126px;padding:0 12px;font-size:18px}}

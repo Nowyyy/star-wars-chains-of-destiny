@@ -1,26 +1,31 @@
 'use strict';
 // Clavier, souris et touche d’interaction.
 function setTask(cle,repli){$('#panel h2').textContent=libelle('objectifs',cle,repli)}
-function useInHouse(){
- if(zone==='home'&&s.morning===0){
-  if(corridorX>440||corridorY>817){flash('Approche-toi de la cuisine à gauche.');return}
+// What the action button offers at the current position, or null.
+function availableAction(){
+ if(transition||scene!=='walk')return null;
+ if(zone==='port'){
+  const distance=n=>Math.hypot(n.x-s.x,n.y-s.y);
+  const person=locals.filter(n=>distance(n)<7).sort((a,b)=>distance(a)-distance(b))[0];
+  return person?{label:'Parler',icon:'talk',person,run:()=>talk(person)}:null
+ }
+ if(zone==='residential'&&ZoneTransitions.streetEntrance(corridorX,corridorY)==='home')return {label:'Entrer',icon:'door',run:()=>changeZone('home')};
+ if(zone==='home'&&s.morning===0&&corridorX<=440&&corridorY<=817)return {label:'Manger',icon:'hand',run(){
   s.morning=1;save();setTask('tenue','Monte chercher ta tenue de mineur.');flash('Tu prends ton repas.')
- }else if(zone==='upstairs'&&s.morning===1){
-  if(corridorX<475||corridorX>865||corridorY>=845){flash('Approche-toi de ta tenue près du lit.');return}
+ }};
+ if(zone==='upstairs'&&s.morning===1&&corridorX>=475&&corridorX<=865&&corridorY<845)return {label:'S’habiller',icon:'hand',run(){
   s.morning=2;save();setTask('sortir','Ta tenue est prête. Tu peux sortir.');flash('Tenue de mineur enfilée.')
- }else flash('Rien à utiliser ici.')
+ }};
+ return null
 }
 function use(){
  if(transition||paused||scene!=='walk')return;
- if(inHouse())useInHouse();
- else if(zone==='corridor')flash('Avance jusqu’à l’arche.');
- else if(zone==='residential'){if(ZoneTransitions.streetEntrance(corridorX,corridorY)==='home')changeZone('home')}
- else if(zone!=='port')flash('Rien à utiliser ici.');
- else{
-  const distance=n=>Math.hypot(n.x-s.x,n.y-s.y);
-  const near=locals.filter(n=>distance(n)<7).sort((a,b)=>distance(a)-distance(b))[0];
-  if(near)talk(near);else flash('Touche un personnage pour lui parler.')
- }
+ const action=availableAction();
+ if(action){action.run();return}
+ flash(zone==='port'?'Approche-toi d’un personnage pour lui parler.':
+  zone==='corridor'?'Avance jusqu’à l’arche.':
+  zone==='home'&&s.morning===0?'Approche-toi de la cuisine à gauche.':
+  zone==='upstairs'&&s.morning===1?'Approche-toi de ta tenue près du lit.':'Rien à utiliser ici.')
 }
 const controls={arrowup:'u',arrowdown:'d',arrowleft:'l',arrowright:'r',z:'u',w:'u',q:'l',a:'l',s:'d',d:'r'};
 function dialogueKey(e){

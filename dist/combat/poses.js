@@ -94,6 +94,7 @@ function poseUnit(u,view){
   pose.grip=quant(aim*(elevation*2.2+[0,.46,-.74][take]));
   pose.breath=quant(aim*[0,-.55,-1.16][take])
  }
+ if(u.weapon.id===null)pose.unarmed=true;
  if(u.weapon.id==='baton_metal'){
   pose.staff=true;
   if(acting&&melee)applyStaffSwing(pose,a,q);

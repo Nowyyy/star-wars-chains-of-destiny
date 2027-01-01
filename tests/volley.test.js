@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),vm=require('node:vm');
 const {loadCombat}=require('./helpers');
-const ctx={document:{querySelector:()=>null},window:{addEventListener(){}},performance:{now:()=>0},TeamManagement:require('../dist/team-management'),CombatProgression:require('../dist/progression'),CombatCore:require('../dist/combat-core')};
+const ctx={document:{querySelector:()=>null},window:{addEventListener(){}},performance:{now:()=>0},TeamManagement:require('../dist/team-management'),CombatProgression:require('../dist/progression'),CharacterAttributes:require('../dist/attributes'),CombatCore:require('../dist/combat-core')};
 vm.createContext(ctx);
 loadCombat(ctx);
 const cfg=require('../dist/combat-config.json');cfg.momentum.initial=2;

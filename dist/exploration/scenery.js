@@ -75,29 +75,36 @@ function alleyDust(length,height){
  }
  c.globalAlpha=1
 }
+// The controls float over the scene: continue the ground under them, fading to dark.
+function groundBelow(art,width,height){
+ c.save();c.translate(0,height*2);c.scale(1,-1);c.drawImage(art,0,0,width,height);c.restore();
+ const shade=c.createLinearGradient(0,height,0,height*1.35);
+ shade.addColorStop(0,'#0d0b1700');shade.addColorStop(.1,'#0d0b17a8');shade.addColorStop(.35,'#0d0b17ee');shade.addColorStop(1,'#0d0b17');
+ box(0,height-1,width,height,shade)
+}
 // Alley, street and mine: horizontal scrolling over a backdrop 563 units high.
 function drawStreet(w,h){
  const alley=zone==='corridor',height=563,length=alley?ZoneTransitions.alleyWidth:zone==='mine'?ZoneTransitions.mineWidth:ZoneTransitions.streetWidth;
  const footY=height*corridorY,worldX=corridorX*ZoneTransitions.zoneScale(zone)[0]+(zone==='residential'?length*.05:0);
- const scale=Math.max(w/560,h/height),viewW=w/scale,viewH=h/scale;
+ const scale=Math.max(w/(w>h?length:560),h/height),viewW=w/scale,viewH=h/scale;
  const camX=Math.max(0,Math.min(length-viewW,worldX-viewW/2));
  const camY=zone==='mine'?0:Math.max(0,Math.min(height-viewH,footY-viewH*(alley?.76:.8)));
  c.save();c.scale(scale,scale);c.translate(-camX,-camY);
  box(0,0,length,height,'#332637');
- const art=zoneArt[zone];if(art.naturalWidth)c.drawImage(art,0,0,length,height);
+ const art=zoneArt[zone];if(art.naturalWidth){c.drawImage(art,0,0,length,height);groundBelow(art,length,height)}
  if(alley&&camY<51)alleySmoke(c,clock);
  explorationGlow(zone);
  if(alley)alleyDust(length,height);
  drawPlayer(worldX,footY);c.restore()
 }
 function drawRoom(w,h){
- const art=zoneArt[zone],x=corridorX,y=corridorY,scale=Math.max(w/960,h/1024);
+ const art=zoneArt[zone],x=corridorX,y=corridorY,scale=w>h?Math.max(w/1536,h/800):Math.max(w/960,h/1024);
  // Keep the floor anchored vertically. Let the actor travel across the frame.
  const viewW=w/scale,viewH=h/scale;
  const camX=Math.max(0,Math.min(1536-viewW,x-viewW*(.5+.34*(x/1536-.5))));
  const camY=Math.max(0,Math.min(1024-viewH,Math.min(960-viewH,y-Math.min(310,viewH*.65))));
  box(0,0,w,canvas.clientHeight,'#000');c.save();c.scale(scale,scale);c.translate(-camX,-camY);
- if(art.naturalWidth)c.drawImage(art,0,0);
+ if(art.naturalWidth)c.drawImage(art,0,0)
  explorationGlow(zone);drawPlayer(x,y);c.restore()
 }
 // Aurek walks out of the player, stands beside the speaker, then walks back.
@@ -109,7 +116,7 @@ function companionActor(){
 }
 // Camera shared by the port drawing and by clicks on its ground; never leaves the backdrop.
 function portCamera(w,h){
- const {x:left,width}=ZoneTransitions.portFrame,scale=Math.max(w/517,h/965,Math.min(w/650,h/615,1)),half=w/scale/2;
+ const {x:left,width}=ZoneTransitions.portFrame,scale=w>h?Math.max(w/width,h/560):Math.max(w/517,h/965,Math.min(w/650,h/615,1)),half=w/scale/2;
  return {scale,x:Math.max(left+half,Math.min(left+width-half,s.x*10)),y:Math.max(s.y,56)*10}
 }
 // Railings between the plaza and the landing pad, in backdrop pixels.

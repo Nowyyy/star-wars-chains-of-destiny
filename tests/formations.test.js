@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),vm=require('node:vm');
 const {loadCombat}=require('./helpers');
-const ctx={TeamManagement:require('../dist/team-management'),CombatProgression:require('../dist/progression'),document:{querySelector:()=>null},window:{addEventListener(){}}};
+const ctx={TeamManagement:require('../dist/team-management'),CombatProgression:require('../dist/progression'),CharacterAttributes:require('../dist/attributes'),document:{querySelector:()=>null},window:{addEventListener(){}}};
 vm.createContext(ctx);
 loadCombat(ctx);
 const cfg=require('../dist/combat-config.json');

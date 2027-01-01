@@ -12,7 +12,7 @@ async function main(){
  const panel=element('section'),tag=element(),head=element(),turn=element(),quick=element(),menu=element(),main=element('main'),handler={};
  const nodes={'#panel':panel,'#tag':tag,'header h1':head,'#turn':turn,'#quick':quick,'#menu':menu};
  const before=element('p');panel.append(before);tag.textContent='GEBOTH';head.textContent='Exploration';
- const context={CombatCore,CombatProgression,TeamManagement,console,Math,performance:{now:()=>now},scene:'walk',zone:'port',heading:0,paused:false,locked:false,transition:null,matchMedia:()=>({matches:true}),
+ const context={CombatCore,CombatProgression,CharacterAttributes:require('../dist/attributes.js'),TeamManagement,console,Math,performance:{now:()=>now},scene:'walk',zone:'port',heading:0,paused:false,locked:false,transition:null,matchMedia:()=>({matches:true}),
   window:{addEventListener:(name,fn)=>{handler[name]=fn}},document:{createElement:element,querySelector:s=>s==='main'?main:nodes[s]},
   $:s=>nodes[s],panel,fetch:async()=>({ok:true,json:async()=>JSON.parse(JSON.stringify(config))}),
   btn:(label,fn)=>{const b=element('button');b.textContent=label;b.onclick=fn;return b},stop:()=>{},title:(a,b)=>{tag.textContent=a;head.textContent=b},
