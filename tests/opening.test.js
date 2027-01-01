@@ -41,6 +41,19 @@ for(const key of ['intro/2','intro/4','intro/6','action/hero/second','action/sec
  assert.equal(new Set(sequence.slice(0,3)).size,3);
  assert.deepEqual(sequence.slice(0,3),sequence.slice(3))
 }
+// Lancement : ordre au hasard, toutes les variantes avant une répétition, jamais deux fois de suite la même
+{
+ const intro=(ring,units)=>ctx.chooseIntro({atb:{},introMs:4200,orbitMs:6800,units:Array.from({length:units},(_,i)=>({side:i?'enemy':'player'}))},ring,0),orders=new Set();
+ for(const [ring,units,all] of [[true,6,[0,1,2,3,4,5,6,7]],[false,2,[0,1,2,4,5,6]],[false,4,[0,1,2,3,4,5,6]]]){
+  let last=null;orders.clear();
+  for(let round=0;round<40;round++){
+   const seen=all.map(()=>intro(ring,units).take);assert.deepEqual([...seen].sort(),all,'toutes les variantes');orders.add(seen.join());
+   for(const take of seen){assert.notEqual(take,last);last=take}
+  }
+  assert(orders.size>20,'ordre au hasard');
+ }
+ let last=null;for(let i=0;i<300;i++){const {take,duration}=intro(false,i%3?4:2);assert.notEqual(take,last);assert.equal(duration,take>=3?5200:4200);last=take}
+}
 assert.deepEqual(Object.values(ctx.CombatCore.actions).map(a=>a.label),['Bacta','Gros bacta','Grenade','Soin','Protection','Coup de bâton','Coup puissant','Tir','Couverture','Tir à couvert','Quitter la couverture','Rafale','Tentative de fuite'])
 console.log('OK alternance des variantes et libellés des six actions');
 // Each team shot must include both members. During the orbit all six stay in frame.

@@ -9,6 +9,17 @@ function nextTake(key,count=3){
  takes.set(key,index);
  return index
 }
+// Mises en scène du lancement, tirées au hasard comme un paquet de cartes : toutes passent avant qu'une seule revienne.
+const INTROS={cercle:[0,1,2,3,4,5,6,7],duel:[0,1,2,4,5,6],groupe:[0,1,2,3,4,5,6]},introDecks=new Map();
+let lastIntro='';
+function drawIntro(kind){
+ // Jamais deux fois de suite la même, même d'un duel à un combat de groupe.
+ const family=kind==='cercle'?'cercle':'face',unseen=()=>introDecks.get(kind)?.filter(take=>family+take!==lastIntro)||[];
+ if(!unseen().length)introDecks.set(kind,[...INTROS[kind]]);
+ const deck=introDecks.get(kind),pool=unseen();
+ const take=pool[Math.floor(Math.random()*pool.length)];
+ deck.splice(deck.indexOf(take),1);lastIntro=family+take;return take
+}
 let simulationStorage=null;try{simulationStorage=globalThis.localStorage}catch{}
 const simulationProgress=CombatProgression.createStore(simulationStorage);
 const simulationAttributes=CharacterAttributes.createStore(simulationStorage,id=>simulationProgress.get(id).level);
@@ -60,12 +71,7 @@ function applySimulation(cfg,team){
  cfg.units=units.map(u=>u.side!=='player'?u:trainedUnit(u))
 }
 function chooseIntro(cfg,ring,clock){
- const foes=cfg.units.filter(u=>u.side==='enemy').length;
- const key='intro/'+(cfg.units.length-foes)+'/'+foes+'/'+ring;
- // Alternate new and original shots without repeating until the cycle ends.
- const cuts=ring?[5,3,6,4,7,0,1,2]:cfg.units.length===2?[6,0,4,1,5,2]:[4,0,6,1,5,3,2];
- if(!takes.has(key))takes.set(key,cuts.length-1);
- const take=cuts[nextTake(key,cuts.length)];
+ const take=drawIntro(ring?'cercle':cfg.units.length===2?'duel':'groupe');
  const duration=cfg.atb&&(ring?cfg.orbitMs??6800:take>=3?5200:cfg.introMs);
  return duration>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches?{start:clock,duration,take}:null
 }
