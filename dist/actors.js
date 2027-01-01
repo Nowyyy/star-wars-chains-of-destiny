@@ -1,6 +1,6 @@
 // Orthographic character renderer. Local axes: right, up, forward. Fighters are drawn on the skeleton of combat/rig.js.
 // Image large pour un corps projeté, son arme ou des débris.
-const models=new Map(),WIDE=368,H3=196,depth=new Float32Array(WIDE*H3);
+const models=new Map(),WIDE=368,HEIGHT=196,HEADROOM=32,depth=new Float32Array(WIDE*(HEIGHT+HEADROOM));
 let heading=.45;
 // Cache recurring idle frames separately so short attack sequences cannot evict them.
 const idleModels=new Map();
@@ -14,9 +14,9 @@ function actor3d(id,angle,step,armed,pose=null){
   if(cache.size>=(pose?.loop?324:60))cache.delete(cache.keys().next().value);
   cache.set(key,out);return out
  }
- const W3=pose?.debris||pose?.rig?.wide?WIDE:208;
+ const W3=pose?.debris||pose?.rig?.wide?WIDE:208,top=pose?HEADROOM:0,H3=HEIGHT+top;
  const out=document.createElement('canvas');out.width=W3;out.height=H3;
- out.shift=pose?.rig?.shift||0;
+ out.shift=pose?.rig?.shift||0;out.top=top/4;
  const pen=out.getContext('2d'),img=pen.createImageData(W3,H3),pixels=img.data;
  depth.fill(-999);
  const yaw=Math.sin(angle),front=Math.cos(angle),pitch=armed?.15:.34,cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -26,11 +26,11 @@ function actor3d(id,angle,step,armed,pose=null){
  function project(x,y,z){
   if(rig&&limb!==true)[x,y,z]=(limb||(head?rig.head:rig.torso))([x,y,z]);
   const d=z*front-x*yaw;
-  return [originX+4*(x*front+z*yaw),165-4*(y*cp-d*sp),y*sp+d*cp]
+  return [originX+4*(x*front+z*yaw),165+top-4*(y*cp-d*sp),y*sp+d*cp]
  }
  function muzzle(...xyz){
   const [x,y]=project(...xyz);
-  out.muzzle=[(x-originX)/4,(y-165)/4]
+  out.muzzle=[(x-originX)/4,(y-165-top)/4]
  }
  function triangle(a,b,d,col){
   let x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],u=d[0]-a[0],v=d[1]-a[1],w=d[2]-a[2],det=x*v-y*u;
@@ -353,9 +353,9 @@ function actor3d(id,angle,step,armed,pose=null){
   }
  }else{
   head=true;
-  for(let a of [-1,1])e(a*4.85,26+Y,0,1.1,1.52,1,skin);
+  for(let a of [-1,1])e(a*(aurek||id===0?5.15:4.85),26+Y,0,1.1,1.52,1,skin);
   for(let i=0;i<7;i++)B(-3+i,20+Y-i,3.6,.61,.8,.41,i===3?gold:0x352a2a);
-  e(0,26.8+Y,0,aurek?5.55:5.1,aurek?5.3:5.87,4.9,skin);
+  e(0,26.8+Y,0,aurek?5.16:5.1,aurek?5.3:5.87,4.9,skin);
   e(0,25.9+Y,4.75,aurek?1.05:.71,aurek?.65:.83,.66,skin);
   B(0,24.25+Y,4.45,1.04,.17,.26,0x673439);
   for(let a of [-1,1]){
@@ -365,14 +365,57 @@ function actor3d(id,angle,step,armed,pose=null){
   if(boss){
    e(0,23+Y,2,4.67,2.66,3,steel);e(0,24.55+Y,4.85,2.67,.82,1,0xc0ad98)
   }else{
-   if(aurek){
-    // Distinct undercut: close-cropped right side, taller swept-up hair on top.
-    e(0,31.1+Y,-.4,5.05,2.5,4.85,hair);
-    e(-2.2,28.5+Y,-2.1,3.25,3.4,3.5,hair);
-    for(let k=-2;k<=2;k++)e(k*1.6-.6,33+Y+Math.cos(k)*.7,1.8,1.65,2.1,2.1,hair,0,-.4,-.23);
-    e(4.85,29+Y,-.6,.48,1.6,2.65,0x684d3c);
-    B(5.15,30.05+Y,.35,.12,.13,2.05,0xc09572);
-   }else if(id===0||female){
+   if(aurek||id===0){
+    // Mèches courbes, effilées vers la pointe : de A à D, guidées par B et C.
+    function wave(color,A,B,C,D,w){
+     let prev;
+     for(let k=0;k<=8;k++){
+      const t=k/8,q=1-t,P=A.map((a,j)=>a*q*q*q+3*B[j]*t*q*q+3*C[j]*t*t*q+D[j]*t*t*t)
+      const [dx,dy]=A.map((a,j)=>(B[j]-a)*q*q+2*(C[j]-B[j])*t*q+(D[j]-C[j])*t*t)
+      const l=Math.hypot(dx,dy)||1,r=w*(.6+.55*Math.sin(t*Math.PI*1.35))*(1-t*t)
+      let ring=[]
+      for(let j=0;j<8;j++){
+       const u=j*Math.PI/4,b=r*Math.cos(u)/l
+       ring.push(project(P[0]-dy*b,P[1]+Y+dx*b,P[2]+r*.82*Math.sin(u)))
+      }
+      if(prev)for(let j=0;j<8;j++){let h=(j+1)%8;triangle(prev[j],prev[h],ring[j],color);triangle(prev[h],ring[h],ring[j],color)}
+      prev=ring
+     }
+    }
+    const dark=0x491f20,mid=0x713326,lit=0x984331
+    if(aurek){
+      e(0,27.7+Y,-.85,5.62,4.85,4.77,0x884735)
+      e(0,28.2+Y,-2.8,4.63,5.08,3.06,dark)
+      e(.1,31.25+Y,-.2,5.73,3.18,5.24,mid)
+      wave(mid,[1,28,-4],[4,32,-4],[-3,32,-5],[-3.4,35.6,-2],2.08)
+      wave(lit,[3,31,-1],[3,35,-1],[-1.3,34.4,1],[-2.35,37.86,2],2.25)
+      wave(mid,[0,32,1],[-2,36,1],[-4,33,3],[-5,35,3],1.68)
+      wave(mid,[1,31,-2],[2,34,-2],[5,32,0],[5.3,35,1],1.62)
+      wave(dark,[-1,27,-4],[-1,32,-6],[5,29,-4],[7.1,33.2,-1],1.5)
+      wave(mid,[0,29,-3],[-2,33,-5],[-5,29,-4],[-7.15,32.9,-1],1.4)
+      wave(lit,[-2,31,3],[-.7,34,4],[4,30,5],[2,28,5.6],1.64)
+      wave(mid,[3,31,1],[5,30,2],[5.5,30,2],[6.45,31.3,2],1.2)
+      wave(dark,[-2,26,-4],[0,29,-6],[2,28,-6],[4,30,-4],1.21)
+    }else{
+      e(0,29.3+Y,-.56,6.03,4.95,5.65,mid)
+      e(0,27+Y,-2.32,5.39,4.52,3.76,dark)
+      for(let a of [-1,1]){
+       wave(mid,[a*1.5,31,-3],[a*5,33,-4],[a*5.3,28,-3],[a*7.84,30.4,-1],1.76)
+       wave(dark,[a*3,29,-3],[a*6,28,-3],[a*4.4,26,-3],[a*6.37,25.9,-2],1.41)
+       wave(mid,[a*1.5,29,-4],[a*4,28,-6],[a*3,25,-5],[a*5,23.5,-3],1.43)
+       wave(dark,[a,26,-3.9],[a*2.7,25,-5],[a*1.7,23,-4],[a*3.2,22,-3],1.3)
+       wave(mid,[a*3,32,2],[a*5,32,3],[a*4,29,4],[a*5.7,28,3],1.5)
+      }
+      wave(mid,[-1.3,31,-3],[.3,34,-3],[2,33,-2],[3.6,35.7,0],1.91)
+      wave(lit,[1.8,31,-2],[2.5,34,-1],[-1,36,0],[-3.4,35,1],1.46)
+      wave(mid,[1,30,-4],[-1,35,-4],[-5,31,-1],[-6.1,33,-.2],1.8)
+      wave(lit,[1,30,-5],[4,33,-3],[4,31,-1],[6.5,32.9,0],1.32)
+      wave(0x632825,[2,31,-4],[1,28,-7],[-2,30,-6],[-4,27,-5],1.56)
+      wave(0x572020,[2.8,28,-4],[1,26,-7],[-1,27,-6],[-2.2,24.5,-5],1.35)
+      wave(dark,[.7,26,-4],[-.9,25,-6],[.6,23,-4],[.2,21.5,-3.1],1.19)
+      wave(mid,[1,32,3],[1,31,5],[-3,32,5],[-4,28,4],1.64)
+    }
+   }else if(female){
     // Curved, tapering locks in head space, from crown to tip.
     const chestnut=0x663827,shade=0x482621,copper=0x844931;
     function lock(color,...sections){
@@ -392,23 +435,11 @@ function actor3d(id,angle,step,armed,pose=null){
      }
     }
     e(0,30+Y,-.6,5.75,4.35,5.52,chestnut);
-    if(female){
      // Rounded bob with an exposed ear and a longer front panel.
      lock(shade,[0,33,-1,3,3],[0,29,-1.7,6,4.65],[0,24,-2,5.9,4.25],[0,22,-1.9,4.9,3.35],[0,21.8,-2,0,0]);
      lock(chestnut,[-1.9,34,.5,.1,.1],[1,33,1.3,4,3],[3.6,30,2,2.65,2.6],[5,26,1,1.55,3],[4.6,22.2,2.2,.05,.05]);
      lock(copper,[-1.6,34.35,.2,.1,.1],[.6,33.2,2.5,2.7,2],[2.65,31,3.9,2.25,1.25],[4.5,28.8,3.3,1,.85],[5.3,25.1,3,.05,.05]);
      lock(chestnut,[-1.6,34.25,.4,.1,.1],[-3.4,32,1,2.2,3.4],[-4.7,29,.7,1.65,3],[-5.65,27.3,-1,.86,2],[-5.1,23.2,-2,.05,.05]);
-    }else{
-     e(0,28+Y,-2.5,5.35,3.95,3.48,shade);
-     for(const side of [-1,1]){
-      lock(chestnut,[side*3,33,0,.2,.2],[side*4.65,30,.4,1.45,3.6],[side*4.8,28,2,1,1.8],[side*4.45,26,2.6,0,0]);
-      lock(shade,[side*3,32,-2,1,1],[side*4,29,-3,1.9,2.1],[side*5.95,26.4,-3.1,0,0]);
-     }
-     for(let i=-1;i<=1;i++){
-      const x=i*2.85,h=i===0?1:0;
-      lock(i===0?copper:chestnut,[x+1.6,34.1+h,-1,0,0],[x-.2,33+h,.9,2.35,2.7],[x-.85,31.8,3.35,2.1,1.85],[x-.15,30.1,4.35,1.48,1.1],[x+1,28.55+h*.6,4.85,0,0]);
-     }
-    }
    }else{
     e(0,30+Y,-1,5.66,4.1,5.55,hair);e(0,27.4+Y,-2.16,5.38,4.4,3.94,hair);
     for(let k=-2;k<=2;k++)e(k*1.94,31+Y+Math.cos(k),2.65,1.75,2.7,2.25,hair,0,.18,-.51);

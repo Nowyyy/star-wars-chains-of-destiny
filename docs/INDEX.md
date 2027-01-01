@@ -32,6 +32,7 @@ Commencer par [STATUS](STATUS.md) en reprise. Ouvrir seulement les documents uti
 | Tests, vérifications et lancement | [technical/TESTING](technical/TESTING.md) |
 | Graphismes, modèles, animations, interface, audio | [art/ART_DIRECTION](art/ART_DIRECTION.md) |
 | Animations de combat et page de test | [art/ANIMATIONS](art/ANIMATIONS.md) |
+| Éléments en réserve, non chargés par le jeu : menu principal | [reserve/menu-principal](../reserve/menu-principal/README.md) |
 | Conventions techniques | [CONVENTIONS](CONVENTIONS.md) |
 
 ## Légende

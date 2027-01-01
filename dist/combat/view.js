@@ -58,7 +58,7 @@ function drawUnit(u,view){
  const selectable=targets.includes(u.id),span=model.width/4||52,left=(model.shift||0)-span/2;
  c.save();c.translate(x,y);
  c.save();c.globalAlpha=.16*(1-fall);c.scale(1,-.38);
- c.drawImage(model,left*s,-41.25*s,span*s,49*s);c.restore();
+ c.drawImage(model,left*s,-(41.25+model.top)*s,span*s,(49+model.top)*s);c.restore();
  c.fillStyle='#100b20a8';c.beginPath();c.ellipse(0,0,13*s,3.8*s,0,0,7);c.fill();
  const chosen=selectable&&combatView.target===u.id;
  if(chosen||(!intro&&!st.result&&u.id===st.current&&u.hp))drawRing(s,now);
@@ -71,7 +71,7 @@ function drawUnit(u,view){
  c.globalAlpha=1-.2*fall;
  c.shadowColor=hit?'#ffb24c':bot?'#ffb668aa':'#ffa95199';
  c.shadowBlur=hit?18:5;c.shadowOffsetX=sign*1.6;c.shadowOffsetY=-1.5;
- c.drawImage(model,left*s,-41.25*s,span*s,49*s);c.restore();
+ c.drawImage(model,left*s,-(41.25+model.top)*s,span*s,(49+model.top)*s);c.restore();
  if(!behind)drawBarrier(u,st,poses,a,q,now,fall?0:cover);
  if(selectable)combatView.hitBoxes.push({id:u.id,x,y,s});
  if(chosen)drawBrackets(s);
