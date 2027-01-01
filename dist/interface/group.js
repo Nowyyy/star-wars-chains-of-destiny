@@ -80,20 +80,20 @@ function skillsView(draft,render){
   more.dataset.attribute=a.id;more.disabled=left<1;
   row.append(node('strong','',a.label),node('b','',a.base+spent[a.id]+added),node('span','',effect),more);table.append(row)
  }
- // La Force reste masquée tant que l'histoire ne l'a pas révélée.
- const force=id==='hero'&&s.force,line=node('div','oct force'+(force?' awake':''));
+ // Rien ne doit laisser deviner cette ligne avant que l'histoire ne renseigne s.force.
+ const force=id==='hero'&&s.force,line=node('div','oct force');
  if(force){
   const meter=node('span','force-meter');meter.setAttribute('role','img');meter.setAttribute('aria-label','Progression '+force.progress+' %');
   for(let i=0;i<10;i++)meter.append(node('i',i<force.progress/10?'on':''));
   const more=iconButton('plus','Développer la Force',null);more.disabled=true;more.title='À venir';
   line.append(node('strong','','Force'),node('b','',force.level),meter,node('em','',force.progress+' %'),more)
- }else{line.append(node('strong','','???'),node('b'),node('span','','Verrouillé'));line.insertAdjacentHTML('beforeend',ICONS.lock)}
+ }
  const actions=node('div','choice-buttons'),cancel=btn('Annuler',()=>{for(const key in draft)delete draft[key];render(true)},'oct'),confirm=btn('Valider',()=>{
   simulationAttributes.spend(id,draft);for(const key in draft)delete draft[key];render(true)
  },'oct gold-button');
  cancel.disabled=confirm.disabled=!used;actions.append(cancel,confirm);
  const points=node('span','points',left+(left>1?' points disponibles':' point disponible'));
- return [sectionTitle('Attributs',points),table,line,actions,sectionTitle('Compétences'),skillList(id)]
+ return [sectionTitle('Attributs',points),table,...(force?[line]:[]),actions,sectionTitle('Compétences'),skillList(id)]
 }
 function skillList(id){
  const unit=memberUnit(id),weapon=catalogItem(simulationTeam.equipped(id,'weapon'))?.weapon;

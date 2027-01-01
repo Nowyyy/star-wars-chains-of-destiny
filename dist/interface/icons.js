@@ -18,6 +18,6 @@ const ICONS=Object.fromEntries(Object.entries({
  save:'M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-7h10v7',history:'M3.5 12a8.5 8.5 0 1 0 2.5-6L3 9M3 3v6h6M12 7v5.5l4 2',
  sound:'M3 9v6h4l5 4.5v-15L7 9zM16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13',text:'M4 7V4h16v3M12 4v16M8.5 20h7',
  pad:'M7 6h10a4 4 0 0 1 4 3l1 7a2.5 2.5 0 0 1-4.5 2L15 15H9l-2.5 3A2.5 2.5 0 0 1 2 16l1-7a4 4 0 0 1 4-3M8 8.5v4M6 10.5h4M15.5 11.5h.01M18 9.5h.01',
- leave:'M10 3H3v18h7M8 12h13M16 7l5 5-5 5',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2.5',
+ leave:'M10 3H3v18h7M8 12h13M16 7l5 5-5 5',
  tool:'M21.5 6.5a5.5 5.5 0 0 1-7.5 6.5L7 20a2 2 0 0 1-3-3l7-7a5.5 5.5 0 0 1 6.5-7.5L14 6l4 4z'
 }).map(([name,path])=>[name,icon(path)]));

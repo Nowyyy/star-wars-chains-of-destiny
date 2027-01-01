@@ -10,7 +10,7 @@ Dans l’inventaire, la fiche d’un objet compare attaque et précision (premi�
 
 🧪 Réservés aux combats d’essai. Chaque niveau gagné donne deux points ; une fois validés, ils ne se reprennent pas. Valeurs de départ : Vigueur 3, Tir 3, Agilité 2, Technique 2. Par point : Vigueur +10 PV max, Tir +2 % de précision, Agilité +1 % d’esquive, Technique +2 de défense. Les gains par point viennent de la maquette ; les deux points par niveau et l’absence de remboursement sont des choix techniques à valider. Le bonus historique de 5 PV par niveau est conservé. Règles dans [attributes.js](../../dist/attributes.js).
 
-La ligne « ??? » masque la Force. Menu Développement → Force en affiche l’aperçu (niveau 1, 60 %) ; aucun effet ni déclencheur n’existe.
+La Force est totalement invisible pour le joueur : aucune ligne, aucun indice, y compris dans le menu Développement. L’écran prévu s’affichera quand l’histoire renseignera `s.force` (`level`, `progress`) ; aucun déclencheur n’existe.
 
 Les compétences listées sont les vraies actions du personnage selon son arme ; les toucher montre dégâts, précision et coût.
 

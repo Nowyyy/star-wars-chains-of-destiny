@@ -48,7 +48,6 @@ menuTabs.systeme=()=>{
   if(!introSession)rows.push(menuRow('target','Combat rapide',()=>{close();startTestFight()},{cls:'bright'}));
   rows.push(
    menuRow('group','Personnage',()=>{s.gender=s.gender==='fille'?'garcon':'fille';if(!closed)save();development()},{value:s.gender==='fille'?'Fille':'Garçon'}),
-   menuRow('diamond','Force',()=>{s.force=s.force?null:{level:1,progress:60};development()},{value:s.force?'Révélée':'Verrouillée'}),
    menuRow('history','Revoir l’intro',()=>{close();if(introSession)returnFromIntro();startIntroPreview()}),
    menuRow('sword','Modifier les stats',()=>stats()));
   shell.page('tool','Développement',[list(...rows)],home)
