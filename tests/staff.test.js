@@ -29,7 +29,7 @@ for(const mirror of [false,true]){
  assert(len(g.hands.L,g.hands.R)>8&&len(g.hands.L,g.hands.R)<10.5,'mains à une largeur d’épaules');
  assert(g.tip[1]>24&&g.tip[1]<29,'bout avant au visage');assert(g.butt[1]>8&&g.butt[1]<12.5,'bout arrière à la hanche');
  assert(Math.abs(g.feet.L.z-g.feet.R.z)>6,'un pied devant l’autre');
- for(const k of ['L','R'])assert(len(g.hips[k],g.ankles[k])<(S.THIGH+S.SHIN)*.96,'genoux pliés')
+ for(const k of ['L','R']){const reach=len(g.hips[k],g.ankles[k])/(S.THIGH+S.SHIN);assert(reach>.96&&reach<.995,'jambes tendues, genoux souples : '+reach)}
 }
 // Durées demandées
 near(S.TIME.wound-S.TIME.arrive,.25,'préparation');near(S.TIME.impact-S.TIME.wound,.12,'frappe');near(S.TIME.end-S.TIME.impact,.2,'fin du geste');
@@ -51,7 +51,11 @@ for(const action of ['staff_strike','staff_heavy'])for(const [dx,dy] of [[230,30
    for(const k of ['L','R'])if(before.feet[k][2]&&feet[k][2])assert(Math.hypot(feet[k][0]-before.feet[k][0],feet[k][1]-before.feet[k][1])<1e-6,name+' : pied qui glisse à '+t);
    joints.forEach((p,j)=>assert(Math.hypot(p[0]-before.joints[j][0],p[1]-before.joints[j][1])<5,name+' : saut à '+t))
   }
-  before={feet,joints}
+  // Jambe d'appui jamais accroupie, et bassin sans à-coup hors du saut
+  const low=(s.hips.L[1]+s.hips.R[1])/2;
+  for(const k of ['L','R'])if(s.feet[k].planted)assert(len(s.hips[k],s.ankles[k])>(S.THIGH+S.SHIN)*.76,name+' : genou trop plié à '+t);
+  if(before&&action==='staff_strike')assert(Math.abs(low-before.low)<.16,name+' : bassin qui saute à '+t);
+  before={feet,joints,low}
  }
  // À l'impact, le bout du bâton est sur le buste de la cible
  const f=S.frame(path,S.TIME.impact),tip=S.screen(S.solve(f.pose).tip,f.angle);

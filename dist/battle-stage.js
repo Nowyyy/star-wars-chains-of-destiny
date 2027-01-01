@@ -1,6 +1,7 @@
 // Orthographic stage. Keep the HUD and hit testing in screen space.
 const BattleStage=(()=>{
- const art=new Image();art.src='port.webp?v=crepuscule2';
+ // Chargé par accueil/ressources.js, avant la partie.
+ const art=new Image(),load=fetchImage=>fetchImage(art,'port.webp?v=crepuscule2');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const sat=x=>Math.min(1,Math.max(0,x));
  function ease(x){x=sat(x);return x*x*(3-2*x)}
@@ -312,5 +313,5 @@ const BattleStage=(()=>{
   }
  }
  function end(g){g.restore()}
- return {begin,end,light,camera,opening}
+ return {begin,end,light,camera,opening,load}
 })();

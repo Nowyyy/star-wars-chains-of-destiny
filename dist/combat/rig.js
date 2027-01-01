@@ -14,7 +14,7 @@
   human:{upper:5.3,fore:5.3,thigh:5,shin:5,ankle:1.9,hip:[2.4,10.4,0],shoulder:[5.1,18.9,0],waist:11,twist:8,neck:22,
    stance:{L:{x:2.7,z:4.4,yaw:.05},R:{x:-3.1,z:-3.7,yaw:-.85}}},
   // Hors combat : jambes presque tendues au repos.
-  walker:{upper:5.1,fore:5.1,thigh:4.75,shin:4.75,ankle:1.9,hip:[2.3,10.4,0],shoulder:[5.1,18.9,0],waist:11,twist:8,neck:22,
+  walker:{upper:4.7,fore:4.7,thigh:4.43,shin:4.43,ankle:1.9,reach:.997,hip:[2.3,10.4,0],shoulder:[5.1,18.9,0],waist:11,twist:8,neck:22,
    stance:{L:{x:2.35,z:.9,yaw:.14},R:{x:-2.35,z:-.5,yaw:-.16}}},
   droid:{upper:6.2,fore:6.4,thigh:5.9,shin:5.9,ankle:1.7,hip:[2.65,12,0],shoulder:[4.2,20.6,1],waist:12,twist:6,neck:23,
    stance:{L:{x:2.8,z:3.1,yaw:.05},R:{x:-2.9,z:-2.8,yaw:-.4}}}
@@ -32,6 +32,22 @@
   return add(add(a,dir,along),norm(add(pole,dir,-dot(pole,dir))),high)
  }
  const standing=(body='human')=>Object.fromEntries(Object.entries(BODIES[body].stance).map(([k,f])=>[k,{x:f.x,y:0,z:f.z,yaw:f.yaw,pitch:0}]));
+ // Hauteur du bassin qui tend les jambes : la plus éloignée du corps est presque droite, genou à peine souple.
+ function tall(p){
+  const B=BODIES[p.body||'human'],feet=p.feet||standing(p.body),leg=(B.thigh+B.shin)*.98;
+  return Math.min(...[['L',1],['R',-1]].map(([k,side])=>{
+   const f=feet[k],[hx,,hz]=turn([side*B.hip[0],0,0],p.hipYaw),[ax,,az]=turn([0,0,-.5],f.yaw),x=f.x+ax-hx-p.hip[0],z=f.z+az-hz-p.hip[2];
+   return f.y+B.ankle+Math.sqrt(Math.max(.4*leg*leg,leg*leg-x*x-z*z))-B.hip[1]
+  }))
+ }
+ // Un pied trop loin se décolle, talon levé : il ne tire jamais le corps vers le bas.
+ function peel(p,feet){
+  const B=BODIES[p.body||'human'],leg=(B.thigh+B.shin)*.985;
+  for(const [k,side] of [['L',1],['R',-1]]){
+   const f=feet[k],[hx,,hz]=turn([side*B.hip[0],0,0],p.hipYaw),[ax,,az]=turn([0,0,-.5],f.yaw),x=f.x+ax-hx-p.hip[0],z=f.z+az-hz-p.hip[2],up=B.hip[1]+p.hip[1]-B.ankle-Math.sqrt(Math.max(0,leg*leg-x*x-z*z))-f.y;
+   if(up>.01){f.y+=up;f.pitch=(f.pitch||0)-Math.sign(z)*Math.min(.6,up*.35);f.planted=false}
+  }
+ }
  // Os, mains et arme pour une pose donnée. « mirror » : gaucher, pour garder le buste visible vers la gauche.
  function solve(pose){const rig=build(pose);return pose.mirror?reflect(rig):rig}
  const flip=([x,y,z])=>[-x,y,z];
@@ -50,8 +66,8 @@
    const [X,,Z]=turn([x,0,z],mix(p.hipYaw,p.chestYaw,k)),f=p.lean*k,Y=y-B.waist;
    return [X+hip[0],B.waist+Y*Math.cos(f)-Z*Math.sin(f)+hip[1]+breath*k,Z*Math.cos(f)+Y*Math.sin(f)+hip[2]]
   }
-  // Un appui éloigné fait descendre et suivre le bassin : la jambe garde sa longueur et reste un peu pliée.
-  const ankleOf=f=>add([f.x,f.y+B.ankle,f.z],turn([0,0,-.5],f.yaw)),leg=(B.thigh+B.shin)*.975,hipOf=side=>torso([side*B.hip[0],B.hip[1],0],0);
+  // Un appui éloigné fait descendre et suivre le bassin : la jambe garde sa longueur.
+  const ankleOf=f=>add([f.x,f.y+B.ankle,f.z],turn([0,0,-.5],f.yaw)),leg=(B.thigh+B.shin)*(B.reach||.99),hipOf=side=>torso([side*B.hip[0],B.hip[1],0],0);
   for(let i=0;i<16;i++)for(const [k,side] of [['R',-1],['L',1]]){
    const gap=sub(ankleOf(feet[k]),hipOf(side)),d=Math.hypot(...gap);if(d>leg)hip=add(hip,gap,(1-leg/d)*.7)
   }
@@ -67,7 +83,7 @@
   let dir=norm(axis(norm(p.dir))),main=torso(p.main,1);const ref=axis(W.ref);
   if(p.aim?.w)dir=norm(blend(dir,norm(p.aim.dir),p.aim.w));
   if(p.recoil)main=add(main,dir,-p.recoil);
-  const normal=norm(add(ref,dir,-dot(ref,dir))),{grips}=W,arm=(B.upper+B.fore)*.985;
+  const normal=norm(add(ref,dir,-dot(ref,dir))),{grips}=W,arm=(B.upper+B.fore)*(B.reach||.985);
   const grip=k=>add(add(main,dir,grips[k].at),normal,grips[k].off);
   // Les deux mains restent à portée : c'est l'arme entière qui se rapproche, jamais une main qui glisse.
   for(let i=0;i<14;i++)for(const k of ['R','L']){
@@ -96,5 +112,5 @@
   const d=z*Math.cos(angle)-x*Math.sin(angle);
   return [x*Math.cos(angle)+z*Math.sin(angle),d*Math.sin(pitch)-y*Math.cos(pitch)]
  }
- root.Rig={PITCH,BODIES,WEAPONS,standing,solve,screen,clamp,mix,smooth,blend,turn,turnTo};if(typeof module!=='undefined')module.exports=root.Rig;
+ root.Rig={PITCH,BODIES,WEAPONS,standing,solve,tall,peel,screen,clamp,mix,smooth,blend,turn,turnTo};if(typeof module!=='undefined')module.exports=root.Rig;
 })(typeof globalThis!=='undefined'?globalThis:this);

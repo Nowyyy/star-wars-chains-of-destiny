@@ -1,7 +1,7 @@
 'use strict';
 // Écran titre : logo du studio au lancement, puis menu principal animé.
-// Logo du studio : déposer l'image dans accueil/ et l'indiquer ici ; sans image, le nom s'affiche.
-const STUDIO={logo:null,name:'Nom du studio',note:'présente'};
+// Logo du studio, animé : « lasts » est la durée de son animation, « hold » le temps où il reste ensuite, en millisecondes.
+const STUDIO={logo:'accueil/studio.svg?v=1',name:'No Way Studio',lasts:5120,hold:3000};
 const TITLE_ART={width:852,height:1846,wall:972,horizon:520,lantern:[776,1066]};
 let titleScreen=null,titleAssets=null;
 function loadTitleAssets(){
@@ -38,9 +38,9 @@ function showTitle({studio=false}={}){
  };
  const canContinue=FREE_EXPLORE||hasSave();
  function home(){
-  const go=button('Continuer',()=>leave(()=>{if(FREE_EXPLORE||!restore())restart();else explore()}),'gold-button'),load=button('Charger une partie',null,'title-button','À venir');
+  const go=button('Continuer',()=>leave(()=>{if(FREE_EXPLORE||!restore())restart();else explore()}),'gold-button'),load=button('Charger une partie',()=>leave(()=>{if(restore())explore();else showTitle()}),'title-button','À venir');
   go.disabled=!canContinue;load.disabled=true;
-  actions.replaceChildren(go,button('Nouvelle partie',()=>leave(startNewGame,true),'title-button'),load,button('Options',()=>openMenu('systeme'),'title-button'),button('Quitter',quit,'title-button'))
+  actions.replaceChildren(go,button('Nouvelle partie',()=>leave(startNewGame,{intro:true}),'title-button'),load,button('Options',()=>openMenu('systeme'),'title-button'),button('Quitter',quit,'title-button'))
  }
  // Une page web ne peut se fermer que si elle a été ouverte par un script : sinon, on le dit.
  function quit(){
@@ -49,13 +49,8 @@ function showTitle({studio=false}={}){
   const back=button('Revenir au menu',()=>{home();actions.lastChild.focus({preventScroll:true})},'title-button');
   actions.replaceChildren(text,back);back.focus({preventScroll:true})
  }
- // Quitte l'écran titre : fondu vers le jeu, ou passage au noir avant la cinématique.
- function leave(next,black=false){
-  if(!running)return;running=false;root.inert=true;
-  if(!black)next();
-  const fade=root.animate(black?[{filter:'brightness(1)'},{filter:'brightness(0)'}]:[{opacity:1},{opacity:0}],{duration:still?1:black?700:450,easing:'ease-in-out',fill:'forwards'});
-  fade.onfinish=()=>{root.remove();if(titleScreen===screen)titleScreen=null;if(black)next()}
- }
+ // Toute entrée dans le jeu passe par l'écran de chargement, qui ferme celui-ci une fois couvert.
+ function leave(next,options){if(running&&!root.inert){root.inert=true;showLoading(next,options)}}
  function close(){running=false;root.remove();if(titleScreen===screen)titleScreen=null}
  function paint(now){
   if(!running)return;
@@ -79,18 +74,22 @@ function showTitle({studio=false}={}){
  if(studio)showStudio(root,still);
  return screen
 }
-// Logo du studio : apparition, pause, fondu. Un toucher ou une touche le passe.
+// Logo du studio : son animation démarre une fois l'image reçue. Un toucher ou une touche le passe.
 function showStudio(root,still){
- const splash=node('div','studio');root.classList.add('opening');
- if(STUDIO.logo){const logo=node('img');logo.src=STUDIO.logo;logo.alt=STUDIO.name;splash.append(logo)}else splash.append(node('strong','',STUDIO.name));
- if(STUDIO.note)splash.append(node('small','',STUDIO.note));
- root.append(splash);
- let over=false;
+ const splash=node('div','studio'),logo=node('img');root.classList.add('opening');
+ logo.alt=STUDIO.name;splash.append(logo);root.append(splash);
+ let over=false,timer=0;
  const end=()=>{
   if(over)return;over=true;clearTimeout(timer);removeEventListener('keydown',end,true);root.classList.remove('opening');
-  const fade=splash.animate([{opacity:getComputedStyle(splash).opacity},{opacity:0}],{duration:still?1:900,easing:'ease-in-out',fill:'forwards'});fade.onfinish=()=>splash.remove()
+  const fade=splash.animate([{opacity:1},{opacity:0}],{duration:still?1:900,easing:'ease-in-out',fill:'forwards'});fade.onfinish=()=>splash.remove()
  };
- const timer=setTimeout(end,still?2200:2900);
+ logo.onload=()=>{clearTimeout(timer);splash.classList.add('ready');if(!over)timer=setTimeout(end,still?STUDIO.hold:STUDIO.lasts+STUDIO.hold)};
+ logo.onerror=end;
+ // Connexion trop lente : le menu n'attend pas le logo indéfiniment.
+ timer=setTimeout(end,9000);
+ // Animations réduites : l'image finale prévue par le fichier, que les navigateurs n'appliquent pas à une image.
+ if(still)fetch(STUDIO.logo).then(r=>r.text()).then(svg=>{logo.src=URL.createObjectURL(new Blob([svg.replace('@media (prefers-reduced-motion:reduce)','@media all')],{type:'image/svg+xml'}))}).catch(end);
+ else logo.src=STUDIO.logo;
  splash.addEventListener('pointerdown',end);addEventListener('keydown',end,true)
 }
 function drawTitleScene(g,w,h,mood,{decor,ship},now,fresh,still,logoEnd){

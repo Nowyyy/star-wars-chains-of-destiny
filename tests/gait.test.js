@@ -21,7 +21,7 @@ function verify(log,name,scale=3.3,top=165){
    near(len(b.rig.hips[k],b.rig.knees[k]),B.thigh,.01,name+' cuisse');near(len(b.rig.knees[k],b.rig.ankles[k]),B.shin,.01,name+' tibia '+b.t.toFixed(2));
    near(len(b.rig.shoulders[k],b.rig.elbows[k]),B.upper,.01,name+' bras');near(len(b.rig.elbows[k],b.rig.hands[k]),B.fore,.01,name+' avant-bras');
    // Pied posé : fixe dans le décor, à la levée du talon près
-   if(a.feet[k].down&&b.feet[k].down){assert(Math.abs(b.feet[k].X-a.feet[k].X)<1e-6,name+' : pied qui glisse à '+b.t.toFixed(2));assert(Math.abs(b.feet[k].Y-a.feet[k].Y)<.4*scale,name+' : pied qui glisse en hauteur à '+b.t.toFixed(2))}
+   if(a.feet[k].down&&b.feet[k].down){assert(Math.abs(b.feet[k].X-a.feet[k].X)<1e-6,name+' : pied qui glisse à '+b.t.toFixed(2));assert(Math.abs(b.feet[k].Y-a.feet[k].Y)<(top>165?1.5:.7)*scale,name+' : pied qui glisse en hauteur à '+b.t.toFixed(2))}
    if(a.feet[k].down&&!b.feet[k].down)steps++
   }
   b.points.forEach((p,j)=>assert(len([p[0]-b.x,p[1]-b.y],[a.points[j][0]-a.x,a.points[j][1]-a.y])<(top*(b.t-a.t)+.1)*scale,name+' : saut du point '+j+' à '+b.t.toFixed(2)))
@@ -39,6 +39,38 @@ for(const [name,[vx,vy]] of Object.entries(walks))for(const fps of [60,30,120]){
  {const bob=log.filter(l=>l.t>1&&l.t<2.3).map(l=>l.points.at(-1)[1]-l.y),range=(Math.max(...bob)-Math.min(...bob))/3.3;assert(range>.3&&range<3.2,name+' : rebond de la tête '+range.toFixed(2))}
  // Bras opposés aux jambes
  if(fps===60){const mid=log.filter(l=>l.t>1&&l.t<2.3);const match=mid.reduce((sum,l)=>sum+(l.rig.hands.L[2]-l.rig.hands.R[2])*(l.rig.ankles.L[2]-l.rig.ankles.R[2]),0);if(name==='droite'||name==='gauche')assert(match<0,name+' : bras opposés aux jambes');assert(mid.some(l=>!l.feet.L.down)&&mid.some(l=>!l.feet.R.down))}
+}
+// Membres tendus : angle du genou et du coude en degrés, 180 = droit
+{
+ const angle=(a,b,c)=>{const u=a.map((v,i)=>v-b[i]),w=c.map((v,i)=>v-b[i]);return Math.acos(Math.max(-1,Math.min(1,u.reduce((s,v,i)=>s+v*w[i],0)/Math.hypot(...u)/Math.hypot(...w))))*180/Math.PI};
+ const knee=(l,k)=>angle(l.rig.hips[k],l.rig.knees[k],l.rig.ankles[k]),elbow=(l,k)=>angle(l.rig.shoulders[k],l.rig.elbows[k],l.rig.hands[k]),mean=a=>a.reduce((s,v)=>s+v,0)/a.length,both=['L','R'];
+ const rest=play({seconds:3,route:()=>({heading:.45})}).slice(30);
+ assert(Math.min(...rest.flatMap(l=>both.map(k=>knee(l,k))))>158,'genoux droits à l’arrêt');assert(Math.min(...rest.flatMap(l=>both.map(k=>elbow(l,k))))>150,'bras souples mais tendus à l’arrêt');
+ for(const [name,[vx,vy]] of Object.entries(walks)){
+  const log=play({route:()=>({vx,vy,heading:Math.atan2(vx,vy)})}).filter(l=>l.t>1),firm=log.flatMap(l=>both.filter(k=>l.feet[k].down).map(k=>knee(l,k))),free=log.flatMap(l=>both.filter(k=>!l.feet[k].down).map(k=>knee(l,k)));
+  assert(mean(firm)>(vx&&vy?140:145),name+' : jambe d’appui tendue '+mean(firm).toFixed(0));assert(Math.min(...free)<135,name+' : genou plié au passage');assert(mean(log.flatMap(l=>both.map(k=>elbow(l,k))))>145,name+' : bras tendus')
+ }
+}
+// Le corps ne se baisse jamais d'un coup : le bassin suit sa courbe, sans être tiré par une jambe trop courte
+for(const pace of [60,70,140])for(let turn=0;turn<360;turn+=15)for(const fps of [60,120]){
+ const heading=turn*Math.PI/180,vx=Math.sin(heading)*pace,vy=Math.cos(heading)*pace,name='allure '+pace+' à '+turn+'° ';
+ const log=play({fps,seconds:2.6,route:t=>t>.3&&t<2?{vx,vy,heading}:{heading:t<=.3?.45:heading}}),low=l=>(l.rig.hips.L[1]+l.rig.hips.R[1])/2;
+ for(let i=1;i<log.length;i++){
+  const l=log[i],pulled=B.hip[1]+l.pose.hip[1]-low(l),steady=l.t>.7&&l.t<2;
+  assert(pulled<(steady?.02:.45),name+'bassin tiré vers le bas de '+pulled.toFixed(2)+' à '+l.t.toFixed(2));
+  assert(Math.abs(low(l)-low(log[i-1]))<(steady?15:30)/fps,name+'bassin qui saute de '+(low(l)-low(log[i-1])).toFixed(2)+' à '+l.t.toFixed(2))
+ }
+}
+// Départ progressif comme en jeu, avec ou sans recalage du personnage par le décor : il reste debout, pieds sous lui
+for(const jump of [0,43])for(let turn=0;turn<360;turn+=15)for(const fps of [30,60]){
+ const heading=turn*Math.PI/180,log=play({fps,seconds:2.5,route:t=>{
+  if(t<=.3||t>=2)return {heading:t<=.3?.45:heading};
+  const v=Math.min(140,(t-.3)*780),first=t-1/fps<=.3;return {vx:Math.sin(heading)*v,vy:Math.cos(heading)*v-(first?jump*fps:0),heading}
+ }}),name='départ à '+turn+'°, recalage '+jump+' : ';
+ for(const l of log){
+  assert((l.rig.hips.L[1]+l.rig.hips.R[1])/2>9.5,name+'corps affaissé à '+l.t.toFixed(2));
+  for(const k of ['L','R'])assert(l.pose.feet[k].y<4.2&&Math.abs(l.pose.feet[k].z)<7,name+'pied '+k+' mal placé à '+l.t.toFixed(2)+' : '+l.pose.feet[k].y.toFixed(1)+' / '+l.pose.feet[k].z.toFixed(1))
+ }
 }
 // Maison : grande échelle, allure lente ; demi-tours et virages rapides
 verify(play({scale:7.9,route:t=>({vx:t%1<.9?220:0,vy:-29,heading:1.95})}),'maison',7.9);

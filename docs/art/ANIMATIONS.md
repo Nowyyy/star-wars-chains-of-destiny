@@ -15,7 +15,8 @@ Les personnages sont des volumes 3D recalculés à chaque image par [actors.js](
 
 - Bras, avant-bras, cuisses et tibias ont une longueur fixe ; coudes et genoux se plient en conséquence.
 - L'arme est attachée à la main principale, l'autre main tient un point fixe de l'arme. Si un bras manque de portée, toute l'arme se rapproche : aucune main ne glisse.
-- Chaque pied reste à un point fixe du sol entre deux pas ; le bassin descend si l'appui est loin.
+- Chaque pied reste à un point fixe du sol entre deux pas ; un pied trop loin du corps se décolle, talon levé.
+- Debout, les jambes sont presque droites : la hauteur du bassin est calculée depuis les pieds (`tall` dans rig.js), pas réglée dans les poses. Pendant une attaque au bâton elle est lissée d'avance (`ride` dans staff.js), pour un corps sans à-coup. Seuls l'abri et la mort plient les genoux.
 - Quand le corps pivote, les pieds restent en place puis se replacent l'un après l'autre.
 - Le mouvement part des hanches, puis le buste, puis les bras.
 - Vers la gauche, la garde est en miroir, pour que le buste reste visible. Ce sens est choisi une fois par combat.
@@ -24,7 +25,7 @@ Les personnages sont des volumes 3D recalculés à chaque image par [actors.js](
 
 Le héros, l'héroïne et Aurek utilisent le même squelette en exploration, avec [exploration/gait.js](../../dist/exploration/gait.js). Mara, Venn et le clone de garde gardent leur pose fixe.
 
-- **Marche** : chaque pied posé reste à un point fixe du décor. La longueur du pas suit la vitesse réelle, donc l'allure est plus calme dans la maison qu'au quai. Bras opposés aux jambes, bassin et buste en sens contraires, demi-tour vif mais progressif.
+- **Marche** : chaque pied posé reste à un point fixe du décor. La longueur du pas suit la vitesse réelle, donc l'allure est plus calme dans la maison qu'au quai. Le bassin suit une oscillation régulière, à portée des jambes : un pied trop loin se décolle, il ne tire jamais le corps vers le bas. Jambe d'appui tendue, genou plié seulement au passage, bras presque droits qui balancent depuis l'épaule à l'opposé des jambes, demi-tour vif mais progressif.
 - **Arrêt** : le pied en l'air se pose, puis chacun reprend sa place d'un petit pas.
 - **Attente** : respiration, poids d'une jambe sur l'autre, clignement, et un geste toutes les 5 à 10 secondes, jamais deux fois le même de suite : regarder autour de soi, réajuster les bretelles du sac, se gratter la nuque, se reposer sur une jambe. Immobile si le système demande de réduire les animations ; la marche reste.
 
