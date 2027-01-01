@@ -42,8 +42,8 @@ async function load(){
 // qui agit, sur qui, avec quelle action ; « ko » : la cible tombe, « under » : elle est déjà à couvert
 const MOVES={
  garde:['Attente'],shoot:['Tir','hero','foe','shoot'],burst:['Rafale','hero','foe','burst'],cover:['Se mettre à couvert','hero','hero','cover'],cover_shot:['Tir à couvert','hero','foe','cover_shot'],leave:['Quitter l’abri','hero','hero','leave_cover'],
- touche:['Touché','foe','hero','shoot'],ko:['K.-O. du héros','foe','hero','shoot',{ko:true}],ko_baton:['K.-O. d’Aurek','foe','medic','shoot',{ko:true}],
- droide:['Droïde : tir','foe','hero','shoot',{miss:true}],droide_rafale:['Droïde : rafale','foe','hero','burst'],droide_touche:['Droïde : touché','hero','foe','shoot'],droide_ko:['Droïde : K.-O.','hero','foe','burst',{ko:true}],
+ touche:['Touché','foe','hero','shoot'],ko:['Mort : chute en avant','foe','hero','shoot',{ko:true,variant:0}],ko_cote:['Mort : chute sur le côté','foe','hero','shoot',{ko:true,variant:1}],ko_critique:['Mort : coup critique','foe','hero','shoot',{ko:true,crit:true}],ko_baton:['Mort d’Aurek','foe','medic','shoot',{ko:true,variant:0}],ko_baton_critique:['Mort d’Aurek : coup critique','foe','medic','shoot',{ko:true,crit:true}],ko_clone:['Mort du Clone (4 alliés)','foe','clone','shoot',{ko:true,variant:1}],
+ droide:['Droïde : tir','foe','hero','shoot',{miss:true}],droide_rafale:['Droïde : rafale','foe','hero','burst'],droide_touche:['Droïde : touché','hero','foe','shoot'],droide_ko:['Droïde : chute en arrière','hero','foe','shoot',{ko:true,variant:0}],droide_ko_avant:['Droïde : chute en avant','hero','foe','shoot',{ko:true,variant:1}],droide_explose:['Droïde : coup critique, explosion','hero','foe','shoot',{ko:true,crit:true}],
  staff_strike:['Coup de bâton','medic','foe','staff_strike'],staff_heavy:['Coup puissant','medic','foe','staff_heavy'],clone:['Tir du Clone (4 alliés)','clone','foe','shoot'],mara:['Tir de Mara (4 alliés)','mara','foe','shoot'],
  grenade:['Grenade','hero','foe','grenade'],soin:['Soin d’Aurek','medic','hero','heal']
 };
@@ -51,7 +51,7 @@ for(const [id,[label]] of Object.entries(MOVES))$('#action').append(new Option(l
 const move=()=>MOVES[$('#action').value],opts=()=>({...move()[4],...($('#miss').checked?{miss:true}:{})});
 async function setup(){
  run('if(combatView.returnState)leaveTestFight();simulationTeam.equip("hero","fusil_test");simulationTeam.equip("medic","baton_metal")');
- const allies=Math.max(+$('#team').value,['clone','mara'].includes(move()[1])?4:2);
+ const allies=Math.max(+$('#team').value,[move()[1],move()[2]].some(id=>['clone','mara'].includes(id))?4:2);
  run('startTestFight(false,{players:'+allies+',enemies:'+$('#layout').value+',layout:"auto"})');
  for(let i=0;i<100&&!run('!!testBattle');i++)await wait(30);
  run('finishIntro();combatView.config.atb.cycleMs=1e9');
@@ -67,10 +67,10 @@ async function play(){
   if(covered){run('fake["'+A+'"]={covered:true}');for(let i=0;i<12;i++)game.tick(50)}
   if(action==='leave_cover')run('fake["'+A+'"]={covered:false}');
   else run('{const key="'+action+'",hit='+!o.miss+',times=key.startsWith("staff_")?Staff.times():null,shots=key==="burst"?[.43,.51,.59]:times?times.shots:[.57],impacts=times?times.impacts:shots.map(t=>t+.12),impactAt=times?impacts[0]:key==="cover"?.48:CombatCore.actions[key].attack?impacts.at(-1):.62;'+
-   'testBattle.impact=()=>{'+(o.ko?'fake["'+B+'"]={hp:0};':action==='cover'?'fake["'+A+'"]={covered:true};':'')+'return {hit:CombatCore.actions[key].attack?hit:null,damage:hit?24:0,healing:28,criticals:0}};testBattle.complete=()=>{};'+
-   'combatView.anim={actorId:"'+A+'",targetId:"'+B+'",action:key,take:0,start:performance.now(),duration:times?times.duration:combatView.config.animationMs[key],shots,impacts,impactAt,healing:28,hit:CombatCore.actions[key].attack?hit:null,hitApplied:false};'+
+   'testBattle.impact=()=>{'+(o.ko?'fake["'+B+'"]={hp:0};':action==='cover'?'fake["'+A+'"]={covered:true};':'')+'return {hit:CombatCore.actions[key].attack?hit:null,damage:hit?24:0,healing:28,criticals:'+(o.crit?1:0)+'}};testBattle.complete=()=>{};'+
+   'combatView.anim={variant:'+(o.variant??0)+',criticals:'+(o.crit?1:0)+',actorId:"'+A+'",targetId:"'+B+'",action:key,take:0,start:performance.now(),duration:times?times.duration:combatView.config.animationMs[key],shots,impacts,impactAt,healing:28,hit:CombatCore.actions[key].attack?hit:null,hitApplied:false};'+
    'combatView.history.push({icon:"target",name:"Essai",text:CombatCore.actions[key].label,result:"…",tone:""});syncTestBattle()}');
-  length=action==='leave_cover'?900:run('combatView.anim.duration')+600
+  length=action==='leave_cover'?900:run('combatView.anim.duration')+(o.ko?1200:600)
  }
  began=game.virtual;$('#scrub').max=Math.round(length);game.tick(0)
 }

@@ -1,5 +1,6 @@
 // Orthographic character renderer. Local axes: right, up, forward. Fighters are drawn on the skeleton of combat/rig.js.
-const models=new Map(),W3=208,H3=196,depth=new Float32Array(W3*H3);
+// Image large pour un corps projeté, son arme ou des débris.
+const models=new Map(),WIDE=368,H3=196,depth=new Float32Array(WIDE*H3);
 let heading=.45;
 // Cache recurring idle frames separately so short attack sequences cannot evict them.
 const idleModels=new Map();
@@ -13,6 +14,7 @@ function actor3d(id,angle,step,armed,pose=null){
   if(cache.size>=(pose?.loop?324:60))cache.delete(cache.keys().next().value);
   cache.set(key,out);return out
  }
+ const W3=pose?.debris||pose?.rig?.wide?WIDE:208;
  const out=document.createElement('canvas');out.width=W3;out.height=H3;
  out.shift=pose?.rig?.shift||0;
  const pen=out.getContext('2d'),img=pen.createImageData(W3,H3),pixels=img.data;
@@ -20,7 +22,7 @@ function actor3d(id,angle,step,armed,pose=null){
  const yaw=Math.sin(angle),front=Math.cos(angle),pitch=armed?.15:.34,cp=Math.cos(pitch),sp=Math.sin(pitch);
  let head=false;
  // En combat, toutes les pièces suivent le squelette. « limb » dessine en coordonnées directes, ou avec sa propre transformation.
- const rig=pose?.rig||(id===6?Rig.solve(Motion.pose({body:'droid',weapon:'carbine'})):null),originX=104-4*(rig?.shift||0);let limb=null;
+ const rig=pose?.rig||(id===6?Rig.solve(Motion.pose({body:'droid',weapon:'carbine'})):null),originX=W3/2-4*(rig?.shift||0);let limb=null;
  function project(x,y,z){
   if(rig&&limb!==true)[x,y,z]=(limb||(head?rig.head:rig.torso))([x,y,z]);
   const d=z*front-x*yaw;
@@ -85,7 +87,7 @@ function actor3d(id,angle,step,armed,pose=null){
  const inWeapon=()=>{const {main,side,normal,dir}=rig;return ([x,y,z])=>main.map((v,i)=>v+side[i]*x+normal[i]*y+dir[i]*z)};
  // Main refermée sur l'arme ou, si elle est libre, simple poing.
  function fist(k,r,color){
-  const {at:d,side}=rig.grips[k],free=rig.loose>.15&&d;
+  const {at:d,side}=rig.grips[k],free=rig.loose[k]>.15;
   ball(rig.hands[k].map((v,i)=>v+(free?0:rig.normal[i]*side*.35)),free?r+.25:r,color);
   if(!free&&rig.weapon==='staff')rod(...[-.95,.95].map(q=>rig.main.map((v,i)=>v+rig.dir[i]*(d+q))),r-.07,color)
  }
@@ -101,13 +103,31 @@ function actor3d(id,angle,step,armed,pose=null){
    }
   }
   const H=12,S=21,lean=1;
-  for(const k of ['R','L']){
+  const carbine=()=>{
+   B(0,0,1,.82,.88,4.76,gun);B(0,-1.2,0,.57,1.07,.59,black);B(0,1,2,.49,.45,2.36,steel);link(0,0,5,0,11,.47,gun);
+   for(let j of [5,6,9,10])link(0,0,j,0,j+.56,.69,j===9?steel:black);e(0,0,11,.34,.34,.2,0xff6532)
+  };
+  // Explosé : la tête, les membres, l'arme et une poignée de petites pièces.
+  const placed=({at,spin,tilt})=>{const c=Math.cos(spin),s=Math.sin(spin),C=Math.cos(tilt),T=Math.sin(tilt);return ([x,y,z])=>{const Y=y*C-z*T,Z=z*C+y*T;return [at[0]+x*c+Z*s,at[1]+Y,at[2]+Z*c-x*s]}};
+  const scattered=pose?.debris;
+  if(scattered){
+   for(const part of scattered){
+    const q=part.size,color=[bone,sand,bronze,joint][part.tone];limb=placed(part);
+    if(part.kind==='torso'){e(0,0,0,4.16,4.35,2.7,sand);for(const a of [-1,1])e(a*1.35,.6,.75,1.92,3.28,1.84,bone);B(0,.5,-2.8,2.48,3,1,bronze)}
+    else if(part.kind==='limb'){rod([0,0,-2.7],[0,0,2.7],1.1,part.tone%2?sand:bone);ball([0,0,2.9],1.3,joint)}
+    else if(part.kind==='foot'){B(0,-.4,0,1.45,.42,2.55,joint);e(0,.2,0,1.48,1,2.65,sand)}
+    else if(part.kind==='gun')carbine();
+    else if(part.kind==='bit'){if(part.tone===1)rod([0,0,-q*1.5],[0,0,q*1.5],q*.5,color);else B(0,0,0,q*1.15,q*.5,q*.85,color)}
+   }
+   limb=null;out.muzzle=[0,-10]
+  }else for(const k of ['R','L']){
    const hip=rig.hips[k],knee=rig.knees[k],ankle=rig.ankles[k],f=rig.feet[k],near=(p,q,u)=>p.map((v,i)=>v+(q[i]-v)*u);
    limb=inFoot(f);B(0,.46,.6,1.45,.42,2.55,joint);e(0,1,.5,1.48,1.1,2.65,sand);B(0,1.4,-.4,.82,.6,1,bronze);
    limb=true;rod(ankle,knee,.87,joint);rod(near(ankle,knee,.2),near(ankle,knee,.88),1.21,sand);ball(ankle,1,joint);
    rod(knee,hip,.98,bronze);rod(near(knee,hip,.1),near(knee,hip,.84),1.28,bone);ball(knee,1.45,joint);ball(hip,1.5,joint);
    limb=([x,y,z])=>{const co=Math.cos(f.yaw),si=Math.sin(f.yaw);return [knee[0]+x*co+z*si,knee[1]+y,knee[2]+z*co-x*si]};axle(-.55,0,0,1.15);axle(.55,0,0,1.15);limb=null
   }
+  if(!scattered){
   B(0,H,0,2.65,1.35,1.68,sand);
   link(0,H,0,S-2,lean,1.13,joint);
   for(let a of [-1,1])link(a*.91,H,0,S-1,lean,.49,sand);
@@ -122,10 +142,12 @@ function actor3d(id,angle,step,armed,pose=null){
    B(a*2.25,S-.6,lean+2.35,.27,.39,.11,bronze);
    link(a*1.55,H+.65,0,S-4,lean-.5,.29,bronze)
   }
+  }
   const N=S+7.3,L=lean-1;
-  link(0,S,lean,N,L,.79,bronze);
-  for(const a of [-1,1])link(a*.59,S,lean+.9,N,L+.4,.34,bone);
+  if(!scattered){link(0,S,lean,N,L,.79,bronze);for(const a of [-1,1])link(a*.59,S,lean+.9,N,L+.4,.34,bone)}
   head=true;
+  // La tête garde son dessin, déplacée avec sa pièce.
+  if(scattered){const move=placed(scattered.find(part=>part.kind==='head'));limb=([x,y,z])=>move([x,y-N,z-L])}
   // Rounded crown, sloping faceplate and narrow ceramic nose cap.
   let last;
   for(const [z,y,r,h,col] of [
@@ -145,7 +167,8 @@ function actor3d(id,angle,step,armed,pose=null){
    solid(a*3.13,N+.06,L+2.06,.07,.085,.94,sand,2,.32);
    e(a*1.36,N-1.56,L-2.67,.67,2.86,.89,sand,0,.11);
   }
-  head=false;
+  head=false;limb=null;
+  if(scattered)return remember();
   for(const k of ['R','L']){
    const shoulder=rig.shoulders[k],elbow=rig.elbows[k],hand=rig.hands[k];
    limb=true;ball(shoulder,1.65,joint);rod(shoulder,elbow,.86,bronze);rod(shoulder,shoulder.map((v,i)=>v*.35+elbow[i]*.65),1.12,sand);ball(elbow,1.1,joint);
@@ -153,11 +176,7 @@ function actor3d(id,angle,step,armed,pose=null){
    for(const j of [-1,1]){const shift=p=>[p[0],p[1]+j*.44,p[2]];rod(shift(elbow),shift(hand),.38,j>0?bone:bronze)}
    fist(k,.95,joint)
   }
-  limb=inWeapon();
-  B(0,0,1,.82,.88,4.76,gun);B(0,-1.2,0,.57,1.07,.59,black);B(0,1,2,.49,.45,2.36,steel);
-  link(0,0,5,0,11,.47,gun);
-  for(let j of [5,6,9,10])link(0,0,j,0,j+.56,.69,j===9?steel:black);
-  e(0,0,11,.34,.34,.2,0xff6532);limb=true;muzzle(...rig.tip);limb=null;
+  limb=inWeapon();carbine();limb=true;muzzle(...rig.tip);limb=null;
   return remember();
  }
  if(guard){

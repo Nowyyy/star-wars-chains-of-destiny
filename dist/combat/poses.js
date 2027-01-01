@@ -25,7 +25,8 @@ function staffFrame(u,a,q,view,rest){
 // Le modèle peut dépasser son image, bâton tendu ou corps au sol : elle se décale avec lui.
 function rigFrame(pose,angle){
  const rig=Rig.solve(pose),xs=[rig.tip,rig.butt,rig.head([0,27,-5])].map(p=>Rig.screen(p,angle)[0]),far=Math.max(0,Math.max(...xs)-22)+Math.min(0,Math.min(...xs)+22);
- rig.shift=Math.round(Math.max(-12,Math.min(12,far)));return rig
+ rig.wide=Math.max(...xs)>23&&Math.min(...xs)<-16||Math.max(...xs.map(Math.abs))>33;
+ rig.shift=rig.wide?0:Math.round(Math.max(-12,Math.min(12,far)));return rig
 }
 const calmMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 const IDLE_FRAMES=40;
@@ -52,14 +53,14 @@ function actionMotion(u,view,angle){
   const rush=Math.max(1,Motion.REACTION/Math.max(.1,total-at));
   out.hit=Motion.hitAt((t-at)*rush,body);
   for(const k of a.impacts.slice(0,-1))out.hit.lean=Math.max(out.hit.lean,Motion.flinchAt(t-k*total));
-  if(reacting&&!u.hp)out.fall=Motion.fallAt((t-at)*Math.max(1,Motion.FALL/Math.max(.1,total-at)))
  }
  return out
 }
 function weaponOf(u,bot){return u.weapon.id==='baton_metal'?'staff':bot?'carbine':'gun'}
 function poseUnit(u,view){
  const {st,a,q,now,w,scale,offensive,melee,opening,poses}=view;
- const slot=poses[u.id],home=combatView.slots[u.id],{x,y,bot,sign,back}=slot,body=bot?'droid':'human';
+ const slot=poses[u.id],home=combatView.slots[u.id],{bot,sign,back}=slot,body=bot?'droid':'human';
+ let {x,y}=slot;
  const acting=a?.actorId===u.id,taking=a?.targetId===u.id&&a.hitApplied;
  const hit=a?.targetId===u.id?hitResponse(a,q):0;
  const previousCover=combatView.barriers.get(u.id);
@@ -83,19 +84,30 @@ function poseUnit(u,view){
  home.mirror??=Math.sin(gaze)<0;
  const move=acting&&melee?staffFrame(u,a,q,view,ground):null,motion=move?{}:actionMotion(u,view,ground);
  const heading=move?move.angle:viewHeading(ground,slot,opening,w);
- if(!u.hp)motion.fall??={knees:1,tip:1};
- const fall=motion.fall?clamp01(motion.fall.tip):0;
+ // Mort : style fixé par le coup fatal, puis joué jusqu'au bout même si l'action est finie.
+ if(u.hp)home.death=null;
+ else if(!home.death){
+  const style=Motion.deathStyle(body,taking&&a.criticals>0),from=taking?poses[a.actorId]:null,side=Math.abs(Math.sin(ground));
+  // Le corps projeté ne sort pas de l'écran.
+  const room=(Math.sin(ground)>0?x:w-x)/size-21;
+  home.death={style,variant:a?.variant??Math.floor(Math.random()*2),start:taking?a.start+a.impactAt*a.duration:-1e6,angle:from?ground:null,distance:Math.max(2,Math.min(13,side>.25?room/side:13))}
+ }
+ const {death}=home,dying=death?(now-death.start)/1000:0,fall=death?clamp01(dying/Motion.DEATHS[death.style]):0;
+ if(death){motion.hit=undefined;motion.death={...death,t:dying}}
  home.steps??={};
  let steps=null;
  if(move)home.steps={last:move.angle,L:{at:ground},R:{at:ground}};
  else if(u.hp)steps=Motion.stepFeet(home.steps,ground,now,home.mirror?k=>k==='L'?'R':'L':undefined);
- const busy=!!(motion.raise||motion.free||motion.fall||duck||taking||hit);
+ const busy=!!(motion.raise||motion.free||duck||taking||hit||death&&fall<1);
  // Attente en images mises en cache, décalée d'un personnage à l'autre.
  const period=bot?4.2:3.4,index=st.units.indexOf(u),beat=Math.floor(now/1000/period*IDLE_FRAMES)/IDLE_FRAMES*period;
  const idle=calmMotion?.matches?{}:Motion.idleAt(beat,index*.37,body);
- const pose=move?move.pose:Motion.pose({body,weapon:weaponOf(u,bot),mirror:home.mirror,idle,duck,steps,...motion});
+ const pose=move?move.pose:Motion.pose({body,weapon:weaponOf(u,bot),mirror:home.mirror,idle:death?{}:idle,duck,steps,...motion});
+ const debris=death?.style==='blast'?Motion.debrisAt(Math.min(dying,1.6)):null;
  const model=actor3d(bot?6:{aurek:8,mara:1,clone:4}[u.appearance]??(u.id==='medic'?8:back?1:typeof s!=='undefined'&&s.gender==='fille'?7:0),heading,0,true,
-  {rig:rigFrame(pose,heading),unarmed:u.weapon.id===null,blink:idle.blink,loop:!busy&&!move,key:JSON.stringify([pose,u.weapon.id,idle.blink],(k,v)=>typeof v==='number'?Math.round(v*200)/200:v)});
+  {rig:rigFrame(pose,heading),debris,unarmed:u.weapon.id===null,blink:idle.blink,loop:!busy&&!move,key:JSON.stringify([debris?{debris:Math.min(dying,1.6),mirror:home.mirror}:pose,u.weapon.id,idle.blink],(k,v)=>typeof v==='number'?Math.round(v*200)/200:v)});
+ // Corps projeté : il quitte sa place, à l'opposé du coup.
+ if(death?.style==='thrown'){const d=Motion.slideAt(dying,death.distance)*size;x-=Math.sin(heading)*d;y-=Math.cos(heading)*Math.sin(Rig.PITCH)*d}
  const point=([X,Y])=>[x+X*size,y+Y*size];
  let muzzle=point(model.muzzle);
  if(acting&&a.action==='grenade'){
@@ -104,7 +116,7 @@ function poseUnit(u,view){
   if(q<.18)a.origin=hand;muzzle=a.origin??=hand
  }
  poses[u.id]={...slot,model,x,y,bot,sign,size,pose,fall,hit,duck,back,
-   chest:y-(bot?19:18-duck*7)*size,top:y-height*size,muzzle};
+   chest:slot.y-(bot?19:18-duck*7)*size,top:slot.y-height*size,muzzle,death:death&&{...death,t:dying}};
 }
 function poseUnits(view){
  const {st,a,q,w,h,melee,opening,poses}=view;

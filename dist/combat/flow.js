@@ -178,6 +178,8 @@ function shakeScreen(){
 function applyImpact(a){
  const impact=testBattle.impact(),{hit,damage,healing,absorbed,broken,criticals}=impact;
  Object.assign(a,{hitApplied:true,hit,damage,healing,absorbed,broken,criticals});
+ const target=testBattle.snapshot().units.find(u=>u.id===a.targetId);
+ if(hit&&!target.hp)a.holdUntil=a.start+a.impactAt*a.duration+1000*Motion.DEATHS[Motion.deathStyle(target.side==='enemy'?'droid':'human',a.criticals>0)];
  const entry=combatView.history.at(-1);if(entry)[entry.result,entry.tone]=impactResult(a,impact);
  syncTestBattle();
  if(a.criticals&&a.damage)shakeScreen()
@@ -202,5 +204,6 @@ function tickTestBattle(now){
  const a=combatView.anim;if(!a)return;
  const p=clamp01((now-a.start)/a.duration);
  if(!a.hitApplied&&p>=a.impactAt)applyImpact(a);
- if(p>=1)finishAction(a)
+ // Une mort se joue en entier avant la suite ; les jauges sont déjà à l'arrêt.
+ if(p>=1&&now>=(a.holdUntil||0))finishAction(a)
 }

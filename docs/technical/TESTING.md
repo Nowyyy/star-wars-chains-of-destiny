@@ -31,7 +31,7 @@ Un script ciblé peut être exécuté avec `node tests/dialogue-engine.test.js`,
 | [momentum.test.js](../../tests/momentum.test.js) | Pastilles, coûts, dégâts, rafale ennemie |
 | [formations.test.js](../../tests/formations.test.js) | 600 formations, 4 formats, orientation |
 | [opening.test.js](../../tests/opening.test.js) | Variantes d'introduction, projection, regard |
-| [stance.test.js](../../tests/stance.test.js) | Postures de combat : os et prises, pieds fixes, aucun saut, visée, touché, abri, chute, droïde et barricade |
+| [stance.test.js](../../tests/stance.test.js) | Postures de combat : os et prises, pieds fixes, aucun saut, visée, touché, abri, morts, droïde et barricade |
 | [volley.test.js](../../tests/volley.test.js) | Trois projectiles, impact unique, ratés |
 | [dialogue-engine.test.js](../../tests/dialogue-engine.test.js) | JSON, variantes, pagination, callbacks |
 | [transitions.test.js](../../tests/transitions.test.js) | Chemins, positions, orientation, escaliers |

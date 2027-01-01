@@ -127,6 +127,23 @@ function drawImpacts({a,q},{s,hitX,hitY}){
   c.restore()
  })
 }
+// Souffle, étincelles et fumée quand un droïde explose.
+function drawBlast({x,chest,size:s,death}){
+ const t=death.t;if(t<0||t>.9)return;
+ const f=clamp01(t/.3),y=chest;
+ c.save();c.globalCompositeOperation='lighter';BattleStage.light(c,x,y,(12+22*f)*s,'255,170,72',1-f);c.restore();
+ c.save();c.globalAlpha=1-f;c.strokeStyle='#ffe2a6';c.lineWidth=(3.4-2.6*f)*s;c.beginPath();c.arc(x,y,(5+20*f)*s,0,Math.PI*2);c.stroke();c.restore();
+ for(let n=0;n<16;n++){
+  const u=clamp01(t/(.3+(n%5)*.06)),angle=n*2.4,r=(4+(14+n%7*2)*Math.sqrt(u))*s,X=x+Math.cos(angle)*r,Y=y+Math.sin(angle)*r*.8+14*s*u*u;
+  if(u<1){c.globalAlpha=1-u;beam(X,Y,X-Math.cos(angle)*2.4*s,Y-Math.sin(angle)*2*s,n%3?'#ffd27a':'#fff7dc',s*.5)}
+ }
+ for(let n=0;n<9;n++){
+  const u=clamp01((t-.04)/.85),angle=n*.7+.4,r=(3+11*Math.sqrt(u))*s;
+  c.globalAlpha=.34*Math.sin(Math.PI*Math.min(1,u*1.05));c.fillStyle=n%2?'#5b5157':'#7c6f6c';
+  c.beginPath();c.arc(x+Math.cos(angle)*r,y-6*s*u+Math.sin(angle)*r*.6,(2.5+4*u)*s,0,Math.PI*2);c.fill()
+ }
+ c.globalAlpha=1
+}
 function drawOutcome({a,q,offensive,melee,w},{from,to,s}){
  const f=clamp01((q-a.impactAt)/(1-a.impactAt)),support=!offensive;
  c.globalAlpha=1-easeBattle((f-.72)/.28);

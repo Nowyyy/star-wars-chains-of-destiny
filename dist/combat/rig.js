@@ -33,7 +33,7 @@
  function solve(pose){const rig=build(pose);return pose.mirror?reflect(rig):rig}
  const flip=([x,y,z])=>[-x,y,z];
  function reflect(rig){
-  const out={...rig,torso:p=>flip(rig.torso(flip(p))),head:p=>flip(rig.head(flip(p))),grips:{L:rig.grips.R,R:rig.grips.L}};
+  const out={...rig,torso:p=>flip(rig.torso(flip(p))),head:p=>flip(rig.head(flip(p))),grips:{L:rig.grips.R,R:rig.grips.L},loose:{L:rig.loose.R,R:rig.loose.L}};
   for(const k of ['shoulders','elbows','hands','hips','knees','ankles'])out[k]={L:flip(rig[k].R),R:flip(rig[k].L)};
   for(const k of ['dir','normal','main','tip','butt'])out[k]=flip(rig[k]);
   out.side=cross(out.normal,out.dir);
@@ -41,7 +41,7 @@
   return out
  }
  function build(p){
-  const B=BODIES[p.body||'human'],W=WEAPONS[p.weapon||'staff'],feet=p.feet||standing(p.body),breath=p.breath||0,loose=p.loose?.w||0;
+  const B=BODIES[p.body||'human'],W=WEAPONS[p.weapon||'staff'],feet=p.feet||standing(p.body),breath=p.breath||0,loose={L:p.loose?.L?.w||0,R:p.loose?.R?.w||0};
   let hip=[...p.hip];
   function torso([x,y,z],k=smooth((y-B.waist)/B.twist)){
    const [X,,Z]=turn([x,0,z],mix(p.hipYaw,p.chestYaw,k)),f=p.lean*k,Y=y-B.waist;
@@ -56,30 +56,37 @@
   const neck=torso([0,B.neck,0]);
   function head([x,y,z]){
    const Y=y-B.neck,c=Math.cos(p.nod),s=Math.sin(p.nod);
-   return add(neck,turn([x,Y*c-z*s,z*c+Y*s],p.headYaw))
+   const [X,H,Z]=turn([x,Y*c-z*s,z*c+Y*s],p.headYaw),C=Math.cos(p.headLean||0),S=Math.sin(p.headLean||0);
+   return add(neck,[X,H*C-Z*S,Z*C+H*S])
   }
   const [sx,sy,sz]=B.shoulder,shoulders={R:torso([-sx,sy,sz],1),L:torso([sx,sy,sz],1)};
-  // L'arme suit le buste ; « aim » la pointe dans une direction fixe, « drop » la pose au sol.
-  let dir=norm(axis(norm(p.dir))),main=torso(p.main,1),ref=axis(W.ref);
+  // L'arme suit le buste ; « aim » la pointe dans une direction fixe.
+  let dir=norm(axis(norm(p.dir))),main=torso(p.main,1);const ref=axis(W.ref);
   if(p.aim?.w)dir=norm(blend(dir,norm(p.aim.dir),p.aim.w));
-  if(p.drop?.w){main=blend(main,p.drop.main,p.drop.w);dir=norm(blend(dir,norm(p.drop.dir),p.drop.w));ref=blend(ref,[0,1,0],p.drop.w)}
   if(p.recoil)main=add(main,dir,-p.recoil);
   const normal=norm(add(ref,dir,-dot(ref,dir))),{grips}=W,arm=(B.upper+B.fore)*.985;
   const grip=k=>add(add(main,dir,grips[k].at),normal,grips[k].off);
   // Les deux mains restent à portée : c'est l'arme entière qui se rapproche, jamais une main qui glisse.
   for(let i=0;i<14;i++)for(const k of ['R','L']){
-   const gap=sub(shoulders[k],grip(k)),d=Math.hypot(...gap),far=(d-arm)*(k==='L'?1-loose:1);if(far>0)main=add(main,gap,far/d)
+   const gap=sub(shoulders[k],grip(k)),d=Math.hypot(...gap),far=(d-arm)*(1-loose[k]);if(far>0)main=add(main,gap,far/d)
   }
   const hands={R:grip('R'),L:grip('L')},elbows={},hips={},knees={},ankles={};
-  // Main libre : elle quitte l'arme pour un point donné, sans dépasser sa portée.
-  if(loose){const to=blend(hands.L,p.loose.point,loose),gap=sub(to,shoulders.L),d=Math.hypot(...gap);hands.L=d>arm?add(shoulders.L,gap,arm/d):to}
-  for(const [k,side] of [['R',-1],['L',1]]){
-   elbows[k]=joint(shoulders[k],hands[k],B.upper,B.fore,axis(k==='L'&&loose?blend([.75,-1,-.25],[1,-.35,-.7],loose):blend([side*.75,-1,-.25],[side,-.2,.6],p.drop?.w||0)));
-   const f=feet[k];hips[k]=hipOf(side);ankles[k]=ankleOf(f);
-   knees[k]=joint(hips[k],ankles[k],B.thigh,B.shin,turn([side*.12,mix(.15,1.3,p.kneeUp||0),1],mix(0,f.yaw,.6)))
+  // Main libre : elle quitte l'arme pour un point du sol ou du buste (« body »), sans dépasser sa portée.
+  for(const k of ['L','R'])if(loose[k]){
+   const {point,body,settle=1}=p.loose[k],goal=body?blend(torso(body,1),point||[0,0,0],point?settle:0):point,to=blend(hands[k],goal,loose[k]);
+   if(body)to[1]=Math.max(1.1,to[1]);
+   const gap=sub(to,shoulders[k]),d=Math.hypot(...gap);hands[k]=d>arm?add(shoulders[k],gap,arm/d):to
   }
+  for(const [k,side] of [['R',-1],['L',1]]){
+   elbows[k]=joint(shoulders[k],hands[k],B.upper,B.fore,axis(blend([side*.75,-1,-.25],[side,-.35,-.7],loose[k])));
+   const f=feet[k];hips[k]=hipOf(side);ankles[k]=ankleOf(f);
+   knees[k]=joint(hips[k],ankles[k],B.thigh,B.shin,turn([side*.12,p.kneeY??.15,1],mix(0,f.yaw,.6)))
+  }
+  // Arme lâchée : elle suit sa propre trajectoire.
+  let up=normal;
+  if(p.toss?.w){main=blend(main,p.toss.main,p.toss.w);dir=norm(blend(dir,norm(p.toss.dir),p.toss.w));const r=blend(ref,[0,1,.01],p.toss.w);up=norm(add(r,dir,-dot(r,dir)))}
   return {weapon:p.weapon||'staff',grips:{R:{at:grips.R.at,side:Math.sign(grips.R.off)},L:{at:grips.L.at,side:Math.sign(grips.L.off)}},loose,torso,head,shoulders,elbows,hands,hips,knees,ankles,feet,
-   dir,normal,side:cross(normal,dir),main,tip:add(main,dir,W.front),butt:add(main,dir,W.rear)}
+   dir,normal:up,side:cross(up,dir),main,tip:add(main,dir,W.front),butt:add(main,dir,W.rear)}
  }
  // Écran, en unités du modèle : x vers la droite, y vers le bas.
  function screen([x,y,z],angle){

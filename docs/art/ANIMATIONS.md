@@ -1,6 +1,6 @@
 # Animations de combat
 
-✅ Attente, tir, rafale, touché, à couvert, tir à couvert, K.-O., grenade, soutien et attaques au bâton, pour tous les combattants. Essai sur un téléphone réel à faire.
+✅ Attente, tir, rafale, touché, à couvert, tir à couvert, mort, grenade, soutien et attaques au bâton, pour tous les combattants. Essai sur un téléphone réel à faire.
 
 ## Fonctionnement
 
@@ -9,7 +9,7 @@ Les personnages sont des volumes 3D recalculés à chaque image par [actors.js](
 | Fichier | Rôle |
 |---|---|
 | [combat/rig.js](../../dist/combat/rig.js) | Os, articulations et prises des armes ; deux gabarits, humain et droïde |
-| [combat/motion.js](../../dist/combat/motion.js) | Poses et courbes : attente, visée, recul, touché, abri, chute, pas |
+| [combat/motion.js](../../dist/combat/motion.js) | Poses et courbes : attente, visée, recul, touché, abri, mort, pas |
 | [combat/staff.js](../../dist/combat/staff.js) | Attaques au bâton |
 | [combat/poses.js](../../dist/combat/poses.js) | Choix de la pose selon l'action en cours |
 
@@ -26,8 +26,19 @@ Les personnages sont des volumes 3D recalculés à chaque image par [actors.js](
 - **Tir et rafale** : mise en joue, canon dirigé vers la cible à l'écran, recul de 35 ms puis retour plus lent ; en rafale, l'arme remonte à chaque tir.
 - **Touché** : buste en arrière et un pas de recul, retour en garde en 0,62 s. Les tirs intermédiaires d'une rafale donnent un simple sursaut.
 - **À couvert** : genoux pliés, buste baissé, arme contre le corps.
-- **K.-O.** : les genoux cèdent, puis le corps bascule et reste au sol, arme à côté ; 0,72 s.
+- **Mort** : voir ci-dessous.
 - **Droïde** : chaque geste avance en trois élans séparés par des arrêts nets.
+
+## Mort
+
+Le coup fatal choisit l'animation ; le corps, l'arme ou les pièces restent au sol jusqu'à la fin du combat. L'action en cours attend la fin de la chute, jauges à l'arrêt.
+
+| | Coup normal | Coup critique |
+|---|---|---|
+| Humain | 1,5 s : à genoux, arme lâchée, main sur la plaie, puis chute en avant ou sur le côté | 0,8 s : projeté en arrière, l'arme vole et retombe |
+| Droïde | 0,9 s : bascule d'un bloc, en avant ou en arrière | 1,5 s : explose en une cinquantaine de pièces |
+
+L'arme et les pièces suivent leur propre chute, avec un rebond. Un corps projeté ne sort pas de l'écran. Les variantes (avant, côté, arrière) sont tirées au hasard.
 
 ## Attaque au bâton
 
