@@ -1,78 +1,10 @@
-/* Squelette et gestes du combattant au bâton : calcul pur, en unités du modèle (x à gauche du personnage, y haut, z devant). */
+/* Gestes au bâton : garde, course, frappe et retour. Calcul pur, sur le squelette de rig.js. */
 (function(root){
  'use strict';
- const PITCH=.15,GROUND=.3;
- const UPPER=5.3,FORE=5.3,THIGH=5,SHIN=5,ANKLE=1.9;
- // Le long du bâton, depuis la main principale (droite).
- const STAFF={rear:-3.8,front:21.2,lead:8.8,radius:.62};
- const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
- const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
- const add=(a,b,k=1)=>a.map((v,i)=>v+b[i]*k),sub=(a,b)=>add(a,b,-1),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
- const norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
- const turn=([x,y,z],a)=>{const c=Math.cos(a),s=Math.sin(a);return [x*c+z*s,y,z*c-x*s]};
- const turnTo=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
- // Articulation à deux os de longueur fixe, pliée du côté de « pole ».
- function joint(a,b,l1,l2,pole){
-  const gap=sub(b,a),d=Math.min(Math.hypot(...gap),(l1+l2)*.9999),dir=norm(gap);
-  const along=(l1*l1-l2*l2+d*d)/(2*d),high=Math.sqrt(Math.max(0,l1*l1-along*along));
-  return add(add(a,dir,along),norm(add(pole,dir,-dot(pole,dir))),high)
- }
+ const Rig=root.Rig||require('./rig.js');
+ const {PITCH,clamp,mix,smooth,blend,turnTo,screen}=Rig,GROUND=.3,STANCE=Rig.BODIES.human.stance;
  const GUARD={hip:[0,-1.5,0],hipYaw:-.5,chestYaw:-.72,lean:.1,headYaw:-.12,nod:.02,main:[-2.2,13.9,5.2],dir:[.6,.72,.36]};
- const STANCE={L:{x:2.7,z:4.4,yaw:.05},R:{x:-3.1,z:-3.7,yaw:-.85}};
- const standing=()=>Object.fromEntries(Object.entries(STANCE).map(([k,f])=>[k,{x:f.x,y:0,z:f.z,yaw:f.yaw,pitch:0}]));
- // Os, mains et bâton pour une pose donnée.
- function solve(pose){
-  const rig=build(pose);return pose.mirror?reflect(rig):rig
- }
- // Garde inversée, main gauche en arrière : le buste reste tourné vers nous quand le personnage regarde à gauche.
- const flip=([x,y,z])=>[-x,y,z];
- function reflect(rig){
-  const out={...rig,torso:p=>flip(rig.torso(flip(p))),head:p=>flip(rig.head(flip(p))),grips:{L:rig.grips.R,R:rig.grips.L}};
-  for(const k of ['shoulders','elbows','hands','hips','knees','ankles'])out[k]={L:flip(rig[k].R),R:flip(rig[k].L)};
-  for(const k of ['dir','normal','main','tip','butt'])out[k]=flip(rig[k]);
-  out.feet=Object.fromEntries([['L','R'],['R','L']].map(([to,from])=>{const f=rig.feet[from];return [to,{...f,x:-f.x,yaw:-f.yaw}]}));
-  return out
- }
- function build(pose){
-  const p={...GUARD,...pose},feet=p.feet||standing(),breath=p.breath||0;p.hip=[...p.hip];
-  function torso([x,y,z],k=smooth((y-11)/8)){
-   const [X,,Z]=turn([x,0,z],mix(p.hipYaw,p.chestYaw,k)),f=p.lean*k,Y=y-11;
-   return [X+p.hip[0],11+Y*Math.cos(f)-Z*Math.sin(f)+p.hip[1]+breath*k,Z*Math.cos(f)+Y*Math.sin(f)+p.hip[2]]
-  }
-  // Un appui éloigné fait descendre et suivre le bassin : la jambe garde sa longueur et reste un peu pliée.
-  const ankleOf=f=>add([f.x,f.y+ANKLE,f.z],turn([0,0,-.5],f.yaw)),LEG=(THIGH+SHIN)*.975;
-  for(let i=0;i<16;i++)for(const [k,side] of [['R',-1],['L',1]]){
-   const gap=sub(ankleOf(feet[k]),torso([side*2.4,10.4,0],0)),d=Math.hypot(...gap);if(d>LEG)p.hip=add(p.hip,gap,(1-LEG/d)*.7)
-  }
-  const axis=v=>sub(torso([v[0],11+v[1],v[2]],1),torso([0,11,0],1));
-  const neck=torso([0,22,0]);
-  function head([x,y,z]){
-   const Y=y-22,c=Math.cos(p.nod),s=Math.sin(p.nod);
-   return add(neck,turn([x,Y*c-z*s,z*c+Y*s],p.headYaw))
-  }
-  const shoulders={R:torso([-5.1,18.9,0],1),L:torso([5.1,18.9,0],1)},dir=norm(axis(norm(p.dir)));
-  // Une paume dessus, l'autre dessous, toujours du même côté du bâton.
-  const ref=axis([-.5,.6,-.6]),normal=norm(add(ref,dir,-dot(ref,dir)));
-  let main=torso(p.main,1);
-  const grip=()=>({R:add(main,normal,.45),L:add(add(main,dir,STAFF.lead),normal,-.45)});
-  // Les deux mains restent à portée : c'est le bâton entier qui se rapproche, jamais une main qui glisse.
-  for(let i=0;i<12;i++){
-   const hands=grip();
-   for(const k of ['R','L']){const gap=sub(shoulders[k],hands[k]),d=Math.hypot(...gap),far=d-(UPPER+FORE)*.985;if(far>0)main=add(main,gap,far/d)}
-  }
-  const hands=grip(),elbows={},hips={},knees={},ankles={};
-  for(const [k,side] of [['R',-1],['L',1]]){
-   elbows[k]=joint(shoulders[k],hands[k],UPPER,FORE,axis([side*.75,-1,-.25]));
-   const f=feet[k];hips[k]=torso([side*2.4,10.4,0],0);ankles[k]=ankleOf(f);
-   knees[k]=joint(hips[k],ankles[k],THIGH,SHIN,turn([side*.12,.15,1],mix(0,f.yaw,.6)))
-  }
-  return {grips:{R:{at:0,side:1},L:{at:STAFF.lead,side:-1}},torso,head,shoulders,elbows,hands,hips,knees,ankles,feet,dir,normal,main,tip:add(main,dir,STAFF.front),butt:add(main,dir,STAFF.rear)}
- }
- // Écran, en unités du modèle : x vers la droite, y vers le bas.
- function screen([x,y,z],angle){
-  const d=z*Math.cos(angle)-x*Math.sin(angle);
-  return [x*Math.cos(angle)+z*Math.sin(angle),d*Math.sin(PITCH)-y*Math.cos(PITCH)]
- }
+ const solve=pose=>Rig.solve({...GUARD,...pose});
  // ---- Attaque : temps en secondes
  const RUN={hip:[0,-1.6,.6],hipYaw:-.25,chestYaw:-.55,lean:.3,headYaw:-.05,nod:-.12,main:[-2.6,12.6,5.3],dir:[.78,.4,.46]};
  const MOVES={
@@ -90,7 +22,6 @@
  // Distance à laquelle le bout du bâton touche le buste.
  const reachOf=(action,side)=>side*screen(solve(MOVES[action].hit).tip,side*SIDE)[0]+1;
  const quick=u=>clamp(u)**2,settle=u=>1-(1-clamp(u))**3;
- const blend=(a,b,t)=>Array.isArray(a)?a.map((v,i)=>mix(v,b[i],t)):mix(a,b,t);
  function track(keys,t,name){
   let i=keys.length-1;while(i>0&&t<keys[i][0])i--;
   if(i===keys.length-1)return keys[i][1][name];
@@ -177,5 +108,5 @@
   return {x:plan.from.x+step[0]*b*plan.size,y:plan.from.y+step[1]*b*plan.size,angle,pose:{...pose,feet}}
  }
  const times=()=>({duration:TIME.total*1000,shots:[TIME.wound/TIME.total],impacts:[TIME.impact/TIME.total]});
- root.Staff={GUARD,STAFF,TIME,UPPER,FORE,THIGH,SHIN,solve,screen,plan,frame,times,standing};if(typeof module!=='undefined')module.exports=root.Staff;
+ root.Staff={GUARD,TIME,solve,plan,frame,times};if(typeof module!=='undefined')module.exports=root.Staff;
 })(typeof globalThis!=='undefined'?globalThis:this);

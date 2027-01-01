@@ -68,8 +68,7 @@ function drawUnit(u,view){
  const behind=poses[barrier?.target??a?.targetId]?.y<y;
  if(behind)drawBarrier(u,st,poses,a,q,now,fall?0:cover);
  c.save();
- c.rotate(-sign*fall*1.46);
- c.globalAlpha=1-.5*fall;
+ c.globalAlpha=1-.2*fall;
  c.shadowColor=hit?'#ffb24c':bot?'#ffb668aa':'#ffa95199';
  c.shadowBlur=hit?18:5;c.shadowOffsetX=sign*1.6;c.shadowOffsetY=-1.5;
  c.drawImage(model,left*s,-41.25*s,52*s,49*s);c.restore();

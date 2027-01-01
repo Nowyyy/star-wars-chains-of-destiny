@@ -1,16 +1,33 @@
 # Animations de combat
 
-🟡 Étape 1 faite : bâton (garde, coup, coup puissant). 📋 Étape 2 à valider : attente, tir, rafale, touché, à couvert, K.-O. et droïde.
+✅ Attente, tir, rafale, touché, à couvert, tir à couvert, K.-O., grenade, soutien et attaques au bâton, pour tous les combattants. Essai sur un téléphone réel à faire.
 
 ## Fonctionnement
 
-Les personnages sont des volumes 3D recalculés à chaque image par [actors.js](../../dist/actors.js), sans image ni squelette enregistré. Le porteur de bâton utilise un squelette calculé dans [combat/staff.js](../../dist/combat/staff.js) ; les autres gardent pour l'instant l'ancienne déformation du modèle.
+Les personnages sont des volumes 3D recalculés à chaque image par [actors.js](../../dist/actors.js), sans image ni animation enregistrée. En combat, toutes les pièces suivent un squelette :
+
+| Fichier | Rôle |
+|---|---|
+| [combat/rig.js](../../dist/combat/rig.js) | Os, articulations et prises des armes ; deux gabarits, humain et droïde |
+| [combat/motion.js](../../dist/combat/motion.js) | Poses et courbes : attente, visée, recul, touché, abri, chute, pas |
+| [combat/staff.js](../../dist/combat/staff.js) | Attaques au bâton |
+| [combat/poses.js](../../dist/combat/poses.js) | Choix de la pose selon l'action en cours |
 
 - Bras, avant-bras, cuisses et tibias ont une longueur fixe ; coudes et genoux se plient en conséquence.
-- Le bâton est attaché à la main principale, l'autre main tient un point fixe du bâton. Si un bras manque de portée, tout le bâton se rapproche : aucune main ne glisse.
+- L'arme est attachée à la main principale, l'autre main tient un point fixe de l'arme. Si un bras manque de portée, toute l'arme se rapproche : aucune main ne glisse.
 - Chaque pied reste à un point fixe du sol entre deux pas ; le bassin descend si l'appui est loin.
+- Quand le corps pivote, les pieds restent en place puis se replacent l'un après l'autre.
 - Le mouvement part des hanches, puis le buste, puis les bras.
 - Vers la gauche, la garde est en miroir, pour que le buste reste visible. Ce sens est choisi une fois par combat.
+
+## Gestes
+
+- **Attente** : respiration lente, décalée d'un personnage à l'autre ; le droïde tourne seulement la tête. Supprimée si le système demande de réduire les animations, comme la secousse et la caméra.
+- **Tir et rafale** : mise en joue, canon dirigé vers la cible à l'écran, recul de 35 ms puis retour plus lent ; en rafale, l'arme remonte à chaque tir.
+- **Touché** : buste en arrière et un pas de recul, retour en garde en 0,62 s. Les tirs intermédiaires d'une rafale donnent un simple sursaut.
+- **À couvert** : genoux pliés, buste baissé, arme contre le corps.
+- **K.-O.** : les genoux cèdent, puis le corps bascule et reste au sol, arme à côté ; 0,72 s.
+- **Droïde** : chaque geste avance en trois élans séparés par des arrêts nets.
 
 ## Attaque au bâton
 
@@ -22,4 +39,4 @@ Les poses (`GUARD`, `RUN`, `MOVES`) se règlent en unités du modèle, le bâton
 
 [essai-animations.html](../../dist/essai-animations.html) fait tourner le vrai combat avec une horloge pilotée : vitesse, pause, image par image, curseur et planche de huit images. Son stockage est en mémoire, la sauvegarde du joueur n'est pas touchée.
 
-Contrôle automatique : [staff.test.js](../../tests/staff.test.js).
+Contrôles automatiques : [stance.test.js](../../tests/stance.test.js) et [staff.test.js](../../tests/staff.test.js).

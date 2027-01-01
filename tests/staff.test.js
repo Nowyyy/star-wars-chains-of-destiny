@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
-const S=require('../dist/combat/staff.js');
+const Rig=require('../dist/combat/rig.js'),{upper:UPPER,fore:FORE,thigh:THIGH,shin:SHIN}=Rig.BODIES.human;
+const S={...Rig,...require('../dist/combat/staff.js'),UPPER,FORE,THIGH,SHIN,STAFF:Rig.WEAPONS.staff};
 const len=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i])),near=(a,b,text,eps=1e-6)=>assert(Math.abs(a-b)<eps,text+' : '+a+' / '+b);
 const at=(s,d)=>s.main.map((v,i)=>v+s.dir[i]*d);
 // Écart minimal entre le bâton, le buste et la tête.

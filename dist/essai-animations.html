@@ -12,7 +12,8 @@ output{font-variant-numeric:tabular-nums}@media(max-width:760px){main{grid-templ
 </style></head><body><main>
 <iframe id="game" title="Combat d’essai"></iframe>
 <section><h1>Essai des animations</h1>
-<fieldset><legend>Animation</legend><select id="action" aria-label="Animation"><option value="garde">Garde au bâton</option><option value="staff_strike">Coup de bâton</option><option value="staff_heavy">Coup puissant</option></select>
+<fieldset><legend>Animation</legend><select id="action" aria-label="Animation"></select>
+<select id="team" aria-label="Groupe"><option value="2">2 alliés</option><option value="4">4 alliés</option></select>
 <select id="layout" aria-label="Placement"><option value="1">1 droïde</option><option value="2">2 droïdes</option><option value="4">4 droïdes, encerclement</option></select>
 <label><input type="checkbox" id="miss"> Raté</label><button id="play">Lancer</button></fieldset>
 <fieldset><legend>Vitesse</legend><span id="speeds"></span><button id="pause">Pause</button><button id="back">◀ Image</button><button id="next">Image ▶</button></fieldset>
@@ -22,7 +23,7 @@ output{font-variant-numeric:tabular-nums}@media(max-width:760px){main{grid-templ
 'use strict';
 // Le vrai jeu tourne dans le cadre, avec une horloge pilotée par cette page et un stockage en mémoire.
 const $=s=>document.querySelector(s),frame=$('#game'),STEP=1000/60;
-let speed=1,paused=false,game=null,began=0;
+let speed=1,paused=false,game=null,began=0,length=2500;
 function hook(){
  const store={};Object.defineProperty(window,'localStorage',{value:{getItem:k=>store[k]??null,setItem(k,v){store[k]=String(v)},removeItem(k){delete store[k]}}});
  Math.random=()=>.3; // placement identique à chaque essai
@@ -38,22 +39,40 @@ async function load(){
  let last=performance.now();
  (function loop(t){if(!paused)game.tick(Math.min(50,t-last)*speed);last=t;show();requestAnimationFrame(loop)})(last)
 }
+// qui agit, sur qui, avec quelle action ; « ko » : la cible tombe, « under » : elle est déjà à couvert
+const MOVES={
+ garde:['Attente'],shoot:['Tir','hero','foe','shoot'],burst:['Rafale','hero','foe','burst'],cover:['Se mettre à couvert','hero','hero','cover'],cover_shot:['Tir à couvert','hero','foe','cover_shot'],leave:['Quitter l’abri','hero','hero','leave_cover'],
+ touche:['Touché','foe','hero','shoot'],ko:['K.-O. du héros','foe','hero','shoot',{ko:true}],ko_baton:['K.-O. d’Aurek','foe','medic','shoot',{ko:true}],
+ droide:['Droïde : tir','foe','hero','shoot',{miss:true}],droide_rafale:['Droïde : rafale','foe','hero','burst'],droide_touche:['Droïde : touché','hero','foe','shoot'],droide_ko:['Droïde : K.-O.','hero','foe','burst',{ko:true}],
+ staff_strike:['Coup de bâton','medic','foe','staff_strike'],staff_heavy:['Coup puissant','medic','foe','staff_heavy'],clone:['Tir du Clone (4 alliés)','clone','foe','shoot'],mara:['Tir de Mara (4 alliés)','mara','foe','shoot'],
+ grenade:['Grenade','hero','foe','grenade'],soin:['Soin d’Aurek','medic','hero','heal']
+};
+for(const [id,[label]] of Object.entries(MOVES))$('#action').append(new Option(label,id));
+const move=()=>MOVES[$('#action').value],opts=()=>({...move()[4],...($('#miss').checked?{miss:true}:{})});
 async function setup(){
- const foes=+$('#layout').value;
- run('if(combatView.returnState)leaveTestFight();simulationTeam.equip("medic","baton_metal")');
- run('startTestFight(false,{players:2,enemies:'+foes+',layout:"auto"})');
+ run('if(combatView.returnState)leaveTestFight();simulationTeam.equip("hero","fusil_test");simulationTeam.equip("medic","baton_metal")');
+ const allies=Math.max(+$('#team').value,['clone','mara'].includes(move()[1])?4:2);
+ run('startTestFight(false,{players:'+allies+',enemies:'+$('#layout').value+',layout:"auto"})');
  for(let i=0;i<100&&!run('!!testBattle');i++)await wait(30);
- run('finishIntro();combatView.config.atb.cycleMs=1e9');game.tick(STEP);game.tick(600)
+ run('finishIntro();combatView.config.atb.cycleMs=1e9');
+ // État affiché, modifié par l'essai sans passer par les règles du combat.
+ run('window.fake={};{const read=testBattle.snapshot;testBattle.snapshot=()=>{const st=read();st.units=st.units.map(u=>({...u,...fake[u.id]}));return st}}');
+ game.tick(STEP);game.tick(700);for(let i=0;i<12;i++)game.tick(50)
 }
-// Aurek joue directement, sans attendre sa jauge : même dessin et mêmes instants que dans le jeu.
+// L'action part aussitôt, sans attendre la jauge : même dessin et mêmes instants que dans le jeu.
 async function play(){
- const action=$('#action').value;await setup();began=game.virtual;
- if(action==='garde')return;
- run('{const key="'+action+'",hit='+!$('#miss').checked+',target=testBattle.snapshot().units.find(u=>u.side==="enemy").id,times=Staff.times();'+
-  'testBattle.impact=()=>({hit,damage:hit?24:0,criticals:0});testBattle.complete=()=>{};'+
-  'combatView.anim={actorId:"medic",targetId:target,action:key,take:0,start:performance.now(),duration:times.duration,shots:times.shots,impacts:times.impacts,impactAt:times.impacts[0],hit,hitApplied:false};'+
-  'combatView.history.push({icon:"sword",name:"Aurek",text:CombatCore.actions[key].label,result:"…",tone:""});syncTestBattle()}');
- game.tick(0)
+ const [,actor,target,action]=move(),o=opts();await setup();length=2500;
+ if(action){
+  const ids=run('(()=>{const e=testBattle.snapshot().units.find(u=>u.side==="enemy").id;return x=>x==="foe"?e:x})()'),A=ids(actor),B=ids(target),covered=['cover_shot','leave_cover'].includes(action);
+  if(covered){run('fake["'+A+'"]={covered:true}');for(let i=0;i<12;i++)game.tick(50)}
+  if(action==='leave_cover')run('fake["'+A+'"]={covered:false}');
+  else run('{const key="'+action+'",hit='+!o.miss+',times=key.startsWith("staff_")?Staff.times():null,shots=key==="burst"?[.43,.51,.59]:times?times.shots:[.57],impacts=times?times.impacts:shots.map(t=>t+.12),impactAt=times?impacts[0]:key==="cover"?.48:CombatCore.actions[key].attack?impacts.at(-1):.62;'+
+   'testBattle.impact=()=>{'+(o.ko?'fake["'+B+'"]={hp:0};':action==='cover'?'fake["'+A+'"]={covered:true};':'')+'return {hit:CombatCore.actions[key].attack?hit:null,damage:hit?24:0,healing:28,criticals:0}};testBattle.complete=()=>{};'+
+   'combatView.anim={actorId:"'+A+'",targetId:"'+B+'",action:key,take:0,start:performance.now(),duration:times?times.duration:combatView.config.animationMs[key],shots,impacts,impactAt,healing:28,hit:CombatCore.actions[key].attack?hit:null,hitApplied:false};'+
+   'combatView.history.push({icon:"target",name:"Essai",text:CombatCore.actions[key].label,result:"…",tone:""});syncTestBattle()}');
+  length=action==='leave_cover'?900:run('combatView.anim.duration')+600
+ }
+ began=game.virtual;$('#scrub').max=Math.round(length);game.tick(0)
 }
 async function seek(ms){await play();paused=true;mark();for(let t=0;t<ms-.01;t+=STEP)game.tick(Math.min(STEP,ms-t))}
 function show(){if(!game)return;const t=Math.max(0,game.virtual-began);$('#time').value=(t/1000).toFixed(2).replace('.',',')+' s';if(document.activeElement!==$('#scrub'))$('#scrub').value=t}
@@ -63,8 +82,11 @@ $('#play').onclick=()=>{paused=false;mark();play()};$('#pause').onclick=()=>{pau
 $('#next').onclick=()=>{paused=true;mark();game.tick(STEP)};$('#back').onclick=()=>seek(Math.max(0,game.virtual-began-STEP));
 $('#scrub').onchange=e=>seek(+e.target.value);
 $('#make').onclick=async()=>{
- const times=$('#action').value==='garde'?[0,490,980,1470,1960,2450,2940,3430]:[0,250,500,870,940,990,1190,1700];
- $('#sheet').replaceChildren();await play();paused=true;mark();let now=0;
+ await play();
+ const fire=run('combatView.anim?[...combatView.anim.shots,combatView.anim.impactAt].map(v=>v*combatView.anim.duration):[]');await play();
+ // Huit images, avec toujours l'instant de l'impact.
+ const hit=fire.length?fire.at(-1):0,times=hit?[0,.35*hit,.7*hit,fire[0]+35,hit,hit+110,hit+320,length-650]:[0,1,2,3,4,5,6,7].map(k=>k*length/7.01);
+ $('#sheet').replaceChildren();paused=true;mark();let now=0;
  for(const t of times){
   while(now<t){const d=Math.min(STEP,t-now);game.tick(d);now+=d}
   const from=frame.contentDocument.querySelector('canvas'),stage=frame.contentDocument.querySelector('#stage'),h=Math.round(from.width*stage.clientHeight/stage.clientWidth),to=document.createElement('canvas'),figure=document.createElement('figure'),text=document.createElement('figcaption');

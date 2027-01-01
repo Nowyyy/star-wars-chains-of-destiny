@@ -33,7 +33,7 @@ Les modèles/animations provisoires peuvent être remplacés indépendamment des
 ## Animations
 
 - Exploration : cycle de marche, orientation, éclairage, particules, brume, vol au loin, fondu et marche entrée/sortie.
-- Combat : `idleMotion` (respiration, regard, petites poses, clignement), orientation vers l'adversaire vivant le plus proche, visée et recul, éclair de tir, trajectoires, réactions, chute/K.O., couverture, tir à couvert, impacts multiples animés en rafale, charge/melee et retour du bâton, grenade, soin/protection et texte flottant.
+- Combat : poses et gestes décrits dans [ANIMATIONS](ANIMATIONS.md) ; éclair de tir, trajectoires, impacts, abris et valeurs affichées dans [combat/effects.js](../../dist/combat/effects.js).
 - Durées : [combat-config.json](../../dist/combat-config.json) définit notamment 2650 ms tir, 3050 couvert, 3450 rafale, bâton 2200 ms ([animations](ANIMATIONS.md)), 4200 intro et 6800 orbite. Certaines variantes d'introduction durent 5200 ms dans le code.
 - Les appuis et les ancres suivent le sol/rendu ; tests de posture et cadrage disponibles.
 

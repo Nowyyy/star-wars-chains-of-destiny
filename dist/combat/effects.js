@@ -81,7 +81,7 @@ function drawStaffSweep({a,q},{from}){
  for(let i=0;i<=12;i++){
   const t=now-i*.011;if(t<T.wound-.02)break;
   const f=Staff.frame(plan,t,home),rig=Staff.solve(f.pose),inner=rig.main.map((v,k)=>v+rig.dir[k]*13);
-  points.push([rig.tip,inner].map(p=>{const [x,y]=Staff.screen(p,f.angle);return [f.x+x*plan.size,f.y+y*plan.size]}))
+  points.push([rig.tip,inner].map(p=>{const [x,y]=Rig.screen(p,f.angle);return [f.x+x*plan.size,f.y+y*plan.size]}))
  }
  c.save();c.shadowBlur=0;c.fillStyle='#e9f4ff';
  for(let i=1;i<points.length;i++){
