@@ -79,7 +79,7 @@ function walkHouse(dx,dy,dt){
 function walkMine(dx,dy,dt){
  if(!dx&&!dy)return;
  const mag=Math.hypot(dx,dy),pace=29*MineRooms.scale(zone,corridorY)*dt;
- const step=MineRooms.step(zone,corridorX,corridorY,dx/mag*pace,dy/mag*pace*.55,!!s.mineAlert);
+ const step=MineRooms.step(zone,corridorX,corridorY,dx/mag*pace,dy/mag*pace*Math.max(.55,Math.sin(MineRooms.view(zone).pitch)),!!s.mineAlert);
  corridorX=step.x;corridorY=step.y;if(step.to)changeZone(step.to)
 }
 // Alley, street and mine share a horizontal axis from 0 to 850 and a depth from 0 to 1.

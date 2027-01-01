@@ -74,16 +74,17 @@ function drawPlayer(x,y){drawPerson(0,x,y,ZoneTransitions.actorScale(zone,corrid
 const gaits=new Map(),calmWalk=matchMedia('(prefers-reduced-motion: reduce)');
 function drawPerson(id,x,y,scale,facing,moving){
  const key=id+zone;if(!gaits.has(key)){for(const old of gaits.keys())if(!old.endsWith(zone))gaits.delete(old);gaits.set(key,Gait.create())}
- const memory=gaits.get(key),still=!moving&&memory.still>.4;
+ const {pitch,tilt}=MineRooms.view(zone,x,y),memory=gaits.get(key),still=!moving&&memory.still>.4;
  // À l'arrêt, vingt images par seconde suffisent.
  if(!still||!memory.pose||clock-memory.drawn>=48||memory.x!==x||memory.y!==y||memory.facing!==facing){
-  memory.pose=Gait.update(memory,{x,y,scale,heading:facing,moving,time:clock/1000,calm:calmWalk.matches});memory.drawn=clock;memory.facing=facing;
+  memory.pose=Gait.update(memory,{x,y,scale,pitch,heading:facing,moving,time:clock/1000,calm:calmWalk.matches});memory.drawn=clock;memory.facing=facing;
   setModelDetail(gameView.unit(c)*scale);
-  memory.model=actor3d(id===0&&s.gender==='fille'?7:id,memory.angle,0,false,{rig:Rig.solve(memory.pose),moving,unarmed:true,blink:!calmWalk.matches&&(clock/1000+id)%4.7<.13,key:JSON.stringify(memory.pose,(k,v)=>typeof v==='number'?Math.round(v*200)/200:v)+(calmWalk.matches?'':(clock/1000+id)%4.7<.13)})
+  memory.model=actor3d(id===0&&s.gender==='fille'?7:id,memory.angle,0,false,{rig:Rig.solve(memory.pose),pitch,moving,unarmed:true,blink:!calmWalk.matches&&(clock/1000+id)%4.7<.13,key:JSON.stringify(memory.pose,(k,v)=>typeof v==='number'?Math.round(v*200)/200:v)+(calmWalk.matches?'':(clock/1000+id)%4.7<.13)})
  }
  const {model}=memory;
  c.save();c.translate(x,y);gameView.align(c);c.scale(scale,scale);
- c.fillStyle='#140d2299';c.beginPath();c.ellipse(0,0,9,3.1,0,0,7);c.fill();
+ c.fillStyle='#140d2299';c.beginPath();c.ellipse(0,0,9,9.3*Math.sin(pitch),0,0,7);c.fill();
+ if(tilt)c.rotate(tilt);
  drawModel(c,model);c.restore()
 }
 // Subtle dust in the lamplight, behind the character.

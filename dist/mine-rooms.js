@@ -5,7 +5,7 @@
  // « scale » : [y, taille] au fond puis devant. « front » : élément peint devant le personnage. « deep » : le sol continue sous les commandes.
  const ROOMS={
   galerie:{
-   art:'mine/galerie.webp?v=1',alertArt:'mine/galerie-alerte.webp?v=1',scale:[[575,6],[900,7.4]],
+   art:'mine/galerie.webp?v=1',alertArt:'mine/galerie-alerte.webp?v=1',scale:[[575,4.9],[900,6]],
    floor:[[58,640],[185,640],[250,622],[330,606],[520,598],[612,594],[640,572],[915,572],[936,594],[1000,606],[1010,625],[1262,625],[1300,606],[1340,590],[1395,590],[1432,650],[1442,706],[1470,714],[1330,842],[196,938],[72,800]],
    // Éboulement : la sortie de gauche est bouchée.
    alertFloor:[[352,606],[520,598],[612,594],[640,572],[915,572],[936,594],[1000,606],[1010,625],[1262,625],[1300,606],[1340,590],[1395,590],[1432,650],[1442,706],[1470,714],[1330,842],[196,938],[104,830],[150,782],[222,734],[306,690],[336,640]],
@@ -24,7 +24,9 @@
    exits:[{to:'galerie',area:[190,520,405,560],way:[0,-1]},{to:'securite',area:[1250,565,1490,625],way:[0,-1]}]
   },
   securite:{
-   deep:true,alertArt:'mine/securite-alerte.webp?v=1',scale:[[360,6.5],[960,9.6]],
+   deep:true,alertArt:'mine/securite-alerte.webp?v=1',scale:[[360,6],[960,8]],
+   // Salle vue de haut : inclinaison de la caméra, et point où convergent les verticales.
+   pitch:.72,plumb:[640,2250],
    floor:[[40,616],[142,538],[190,496],[360,388],[446,350],[590,390],[692,416],[718,446],[1000,552],[1060,538],[1172,578],[1236,604],[1284,642],[1322,694],[1352,736],[1262,956],[138,990],[44,880]],
    exits:[{to:'collecte',area:[170,370,385,530],way:[-1,-1]},{to:'mine',area:[1180,575,1320,690],way:[1,-1]}]
   }
@@ -36,6 +38,8 @@
   'collecte>securite':[[262,446],[350,540]]
  };
  const DEPARTS={'galerie>mine':[[30,720]],'galerie>extraction':[[778,560]],'galerie>collecte':[[1402,586]],'extraction>galerie':[[150,760]],'collecte>galerie':[[290,520]],'collecte>securite':[[1372,582]],'securite>collecte':[[262,442]],'securite>mine':[[1262,600]]};
+ // Vue de la salle : inclinaison (.34 partout ailleurs) et penché du personnage selon sa place.
+ const PITCH=.34,view=(zone,x,y)=>{const room=ROOMS[zone];return {pitch:room?.pitch??PITCH,tilt:room?.plumb?Math.atan((x-room.plumb[0])/(room.plumb[1]-y)):0}};
  const has=zone=>Object.hasOwn(ROOMS,zone);
  const floorOf=(zone,alert)=>alert&&ROOMS[zone].alertFloor||ROOMS[zone].floor;
  const artOf=(zone,alert)=>alert?ROOMS[zone].alertArt||ROOMS[zone].art:ROOMS[zone].art||ROOMS[zone].alertArt;
@@ -59,5 +63,5 @@
   return {x,y,to:null}
  }
  const knows=key=>key in DEPARTS||key in ENTRIES;
- root.MineRooms={ROOMS,ENTRIES,DEPARTS,has,knows,floorOf,artOf,walkable,scale,step};if(typeof module!=='undefined')module.exports=root.MineRooms;
+ root.MineRooms={ROOMS,ENTRIES,DEPARTS,has,knows,floorOf,artOf,walkable,scale,view,step};if(typeof module!=='undefined')module.exports=root.MineRooms;
 })(typeof globalThis!=='undefined'?globalThis:this);

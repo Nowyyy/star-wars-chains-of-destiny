@@ -14,7 +14,7 @@ function actor3d(id,angle,step,armed,pose=null){
  if(pose)step=0; // Combat never samples the walking cycle.
  // Tremblement rétro : sommets arrondis sur une grille, seulement en mouvement. La tête reste stable.
  const snap=pose?.moving&&globalThis.Retro?Retro.snapStep():0,hold=v=>snap>.2&&!head?Math.round(v/snap)*snap:v;let head=false;
- const key=[id,angle,step,armed,snap,modelDetail,pose?.key].join('/');
+ const key=[id,angle,step,armed,snap,modelDetail,pose?.pitch,pose?.key].join('/');
  const cache=pose?.loop?idleModels:models;
  if(cache.has(key))return cache.get(key);
  const mesh=!!globalThis.Mesh?.begin();
@@ -28,7 +28,7 @@ function actor3d(id,angle,step,armed,pose=null){
  const W3=pose?.debris||pose?.rig?.wide?WIDE:208,top=pose?HEADROOM:0,H3=HEIGHT+top;
  const out=document.createElement('canvas');let pen,img,pixels;
  if(!mesh){out.width=W3;out.height=H3;pen=out.getContext('2d');img=pen.createImageData(W3,H3);pixels=img.data;depth.fill(-999)}
- const yaw=Math.sin(angle),front=Math.cos(angle),pitch=armed?.15:.34,cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const yaw=Math.sin(angle),front=Math.cos(angle),pitch=pose?.pitch??(armed?.15:.34),cp=Math.cos(pitch),sp=Math.sin(pitch);
  // En combat, toutes les pièces suivent le squelette. « limb » dessine en coordonnées directes, ou avec sa propre transformation.
  const rig=pose?.rig||(id===6?Rig.solve(Motion.pose({body:'droid',weapon:'carbine'})):null),originX=W3/2-4*(rig?.shift||0);let limb=null;
  function project(x,y,z){

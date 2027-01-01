@@ -34,4 +34,6 @@ for(const zone of zones)for(const {to} of M.ROOMS[zone].exits){const p=plan(zone
 // Raccord avec l'extérieur : tunnel, et porte de service qui ressort sur le trottoir
 assert(plan('mine','galerie',{x:0,y:0}).enter.length);
 for(const from of ['galerie','securite']){const [x,y]=plan(from,'mine',{x:0,y:0}).enter.at(-1),stay=mineStep(x,y,0,0);assert(Math.hypot(stay.x-x,stay.y-y)<1e-9,from+' : arrivée sur le trottoir')}
+// Le poste de sécurité est vu de plus haut ; les verticales s'écartent vers les bords
+{const left=M.view('securite',200,500),right=M.view('securite',1250,500);assert(left.pitch>M.view('galerie',200,700).pitch);assert(left.tilt<-.1&&right.tilt>.1&&Math.abs(right.tilt)<.5);assert.equal(M.view('galerie',200,700).tilt,0);assert.equal(M.view('port',0,0).pitch,.34)}
 console.log('OK salles de la mine : sols, passages, éboulement, arrivées et raccords');
