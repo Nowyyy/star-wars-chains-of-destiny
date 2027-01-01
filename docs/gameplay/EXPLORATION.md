@@ -14,7 +14,7 @@
 
 Au quai, cliquer un personnage ou utiliser Interagir à proximité. Les dialogues neutres des personnages alternent selon les visites, sans embranchement d'ancienne quête. L'interaction avec les PNJ est limitée au quai.
 
-L’inventaire filtre par catégorie dans une grille de quatre par quatre, prolongée par rangées si nécessaire. Toucher un objet ouvre sa fiche dans un volet ; le toucher de nouveau ou Échap la referme. Les lieux du journal sont regroupés par planète d’après `monde.json`. Il contient les bactas du groupe ([butin](BUTIN.md), utilisables en combat seulement), les objets d’équipement et le billet périmé, dont Examiner ouvre le dialogue maison.billet. Les grenades du simulateur n’y figurent pas.
+L’inventaire filtre par catégorie dans une grille de quatre par quatre, prolongée par rangées si nécessaire. Toucher un objet ouvre sa fiche dans un volet ; le toucher de nouveau ou Échap la referme. Les lieux du journal sont regroupés par planète d’après `monde.json`. Il contient les bactas du groupe ([butin](BUTIN.md), utilisables en combat seulement), les objets d’équipement et le billet périmé, dont Examiner ouvre le dialogue maison.billet. Le billet y figure dès le départ : il n'est pas encore à récupérer dans la chambre. Les grenades du simulateur n’y figurent pas.
 
 Le journal affiche [journal.json](../../dist/donnees/journal.json). Son contenu est un exemple tiré de la maquette : aucune étape n’est reliée au jeu. « Suivre » place l’étape en cours dans le bandeau jusqu’au rechargement.
 
@@ -22,7 +22,7 @@ Le stock d'objets de combat ATB est indépendant (voir [Combat](COMBAT.md)). Auc
 
 ## Objectifs et progression
 
-La création minimale et les obligations du matin (`morning`) restent disponibles dans le socle narratif en activant ce mode. L'exploration libre démarre au quai sans objectif ni quête active. Pas d'XP/niveau/arbre de compétences constaté.
+La création minimale et les obligations de l'ancien matin (`morning`) restent dans le socle narratif, désactivé ; elles ne suivent plus le [réveil validé](../story/PROLOGUE.md#réveil--validé). L'exploration libre démarre au quai sans objectif ni quête active. Pas d'XP/niveau/arbre de compétences constaté.
 
 Les libellés sont externalisés dans [monde.json](../../dist/donnees/monde.json) ; les futurs déclencheurs de quête devront être implémentés dans le code. Voir [Prologue](../story/PROLOGUE.md) pour les choix et [futur travail](../TODO.md).
 

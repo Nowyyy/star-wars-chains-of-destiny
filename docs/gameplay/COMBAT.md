@@ -29,9 +29,11 @@ Valeurs de référence : [combat-config.json](../../dist/combat-config.json), mo
 
 Les coups de bâton conservent leurs règles et dégâts ; leur animation vise avec l’extrémité du bâton, dont la pointe claire est distincte de la prise.
 
-La rafale représente trois projectiles animés mais un seul jet et une seule application des dégâts, pas trois jets ou dégâts distincts. La réserve de charges est individuelle : départ 0, plafond 2 (surcharge `momentumMax` possible), +1 après action non payante et +1 après dégâts réellement subis si vivant ; les capacités coûteuses dépensent 2 lors de la mise en file, sans regagner une charge à leur fin.
+Rafale, un ou trois impacts : **à décider**. Dans le code actuel, elle représente trois projectiles animés mais un seul jet et une seule application des dégâts. La réserve de charges est individuelle : départ 0, plafond 2 (surcharge `momentumMax` possible), +1 après action non payante et +1 après dégâts réellement subis si vivant ; les capacités coûteuses dépensent 2 lors de la mise en file, sans regagner une charge à leur fin.
 
 ### Coups critiques
+
+Prévus en combat : **validé**. Leur taux et leur multiplicateur pour l'histoire restent **à décider** ; les valeurs ci-dessous sont celles du simulateur, constatées dans le code. Pas de caractéristique dédiée ([PROGRESSION](PROGRESSION.md)).
 
 - Tirés seulement si l'attaque touche, jamais contre une cible à couvert, jamais avec un objet ou un soin.
 - Alliés : 5 % + 1 % par point de Technique (valeur affichée, 2 au départ, donc 7 %) + `critBonus` de l'arme (absent = 0), plafond 40 %. Ennemis : 5 % fixe.
@@ -78,7 +80,7 @@ Les effets et caméras sont décrits dans [Art](../art/ART_DIRECTION.md).
 
 L'ancien combat narratif a été supprimé. `startTestFight()` est l'entrée simulation ; `startEncounter({units,items,layout,escapeChance,loot,onComplete,onError})` utilise le même `startBattle`, le même CombatCore, les mêmes animations et rendu. Une rencontre doit fournir sa composition et un callback : pas de stock de test offert par défaut (seuls les bactas du groupe sont disponibles), pas de changement arbitraire des effectifs, relance ni encerclement depuis les menus de simulation. Le callback `onComplete(snapshot)` reçoit victoire/défaite/fuite une fois après restitution de l'exploration, lorsque le joueur confirme Continuer ; `onError` est facultatif. L'appel se fait depuis l'exploration, hors transition et pause.
 
-📋 Le nouveau scénario doit débuter avec un duel joueur/droïde et acquisition de blasters, puis déblocage de Rafale par arme plus puissante (décision D04). Les capacités du fusil de simulation sont déjà toutes ouvertes en fonction des charges : ce n'est pas encore une acquisition dans le scénario. Lier les déclencheurs narratifs, équipement et progression sans changer les règles validées.
+📋 Rencontres du scénario : [PROGRESSION](PROGRESSION.md). La Rafale se débloque par une arme plus puissante (décision D04). Les capacités du fusil de simulation sont déjà toutes ouvertes en fonction des charges : ce n'est pas encore une acquisition dans le scénario. Lier les déclencheurs narratifs, équipement et progression sans changer les règles validées.
 
 ## Sources et dépendances
 

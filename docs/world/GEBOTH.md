@@ -1,8 +1,10 @@
 # Geboth — carte et données du monde
 
-✅ Six zones présentes dans le prototype ; aucun autre monde jouable détecté.
+✅ Six zones présentes dans le prototype ; aucun autre monde jouable détecté. 📋 Quatre zones intérieures de la mine et des variantes « attaque » sont validées, mais pas développées.
 
-## Zones
+**Validé** : des clones sont présents un peu partout sur Geboth avant l'attaque. Dans le prototype, seul CT-4092 est placé, au quai.
+
+## Zones présentes
 
 | ID | Lieu | Liaison(s) | Image |
 |---|---|---|---|
@@ -16,6 +18,24 @@
 Les seuils, coordonnées et chemins de transition sont dans [exploration/zones.js](../../dist/exploration/zones.js) et [transitions.js](../../dist/transitions.js). Voir [Exploration](../gameplay/EXPLORATION.md).
 
 Le quai abrite Mara, Venn, CT-4092. Lanternes et balises font partie du décor peint. La piste d’atterrissage, au premier plan, est inaccessible : la place s’arrête au garde-corps. CT-4092 garde l’ouverture et interpelle le joueur à chaque approche ; le joueur recule ensuite de quelques pas. Les autres cartes sont des décors navigables ; la mine du nouveau scénario n'est pas encore développée au-delà de son entrée dans cette version.
+
+## Zones prévues pour le prologue
+
+📋 Conception validée, rien dans le code ni dans les images.
+
+| Lieu | Liaisons | Rôle |
+|---|---|---|
+| Galerie principale | Carrefour : entrée de la mine, salle d'extraction, point de collecte | Premier combat |
+| Salle d'extraction | Galerie principale | Travail sur la foreuse, puis explosion |
+| Point de collecte | Galerie principale, poste de sécurité | Livraison du gaz, combat |
+| Poste de sécurité | Point de collecte ; porte de service vers les abords de l'entrée de la mine | Soins, blasters, puis combat |
+
+- Après l'explosion, un éboulement bloque la sortie normale de la galerie.
+- Parcours d'attaque : salle d'extraction, galerie principale, point de collecte, poste de sécurité, entrée de la mine ; puis allée des marchands, quartier résidentiel et spatioport.
+- Variantes « attaque » à prévoir : entrée de la mine, allée des marchands, quartier résidentiel, spatioport. Dans la mine : éclairage de secours.
+- Identifiants techniques, images et collisions à définir.
+
+Ennemis de chaque lieu : [PROGRESSION](../gameplay/PROGRESSION.md). Déroulement : [PROLOGUE](../story/PROLOGUE.md).
 
 ## Modifier les données
 

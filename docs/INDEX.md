@@ -20,10 +20,11 @@ Commencer par [STATUS](STATUS.md) en reprise. Ouvrir seulement les documents uti
 |---|---|
 | Groupe, équipement et composition du simulateur | [gameplay/EQUIPE](gameplay/EQUIPE.md) |
 | Combat ATB, simulation, armes, objets | [gameplay/COMBAT](gameplay/COMBAT.md) |
+| Expérience, niveaux et combats obligatoires du prologue | [gameplay/PROGRESSION](gameplay/PROGRESSION.md) |
 | Butin aléatoire et scripté, bactas, crédits | [gameplay/BUTIN](gameplay/BUTIN.md) |
 | Déplacements, inventaire, objectifs | [gameplay/EXPLORATION](gameplay/EXPLORATION.md) |
-| Scénario, prologue, choix, personnages | [story/PROLOGUE](story/PROLOGUE.md) |
-| Archive de conception du 31/12/2026 (historique, spoilers ; non probante pour l’implémentation) | [story/archives/PROLOGUE](story/archives/PROLOGUE.md) |
+| Scénario du prologue : décisions, déroulement, choix, personnages (spoilers) | [story/PROLOGUE](story/PROLOGUE.md) |
+| Archive de conception du 31/12/2026 : notes non reprises et suite de l’histoire (spoilers ; non probante pour l’implémentation) | [story/archives/PROLOGUE](story/archives/PROLOGUE.md) |
 | Dialogues et édition textuelle | [story/DIALOGUES](story/DIALOGUES.md) |
 | Zones et données | [world/GEBOTH](world/GEBOTH.md) |
 | Architecture et arborescence source | [technical/ARCHITECTURE](technical/ARCHITECTURE.md) |
@@ -45,5 +46,7 @@ Commencer par [STATUS](STATUS.md) en reprise. Ouvrir seulement les documents uti
 - 📋 Planifié : demande ou décision de conception non réalisée.
 - ❓ À définir : décision ou preuve manquante.
 - 🐛 Problème connu : écart établi ; préciser s'il vient d'une lecture statique plutôt que d'une reproduction.
+
+Dans les documents de conception, un autre statut porte sur la décision, pas sur le code : **validé**, **à équilibrer** (valeur de départ, à régler en playtest), **à décider**.
 
 Instructions transversales : [AGENTS.md](../AGENTS.md).
