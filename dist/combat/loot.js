@@ -5,10 +5,10 @@
  const whole=(n,min=0)=>Number.isSafeInteger(n)&&n>=min;
  const rate=n=>Number.isFinite(n)&&n>=0&&n<=1;
  // bactas et chance restent à null tant que la partie utilise les valeurs de départ du chapitre.
- const fresh=()=>({bactas:null,chance:null,received:[],equipment:[]});
+ const fresh=()=>({bactas:null,largeBactas:0,chance:null,received:[],equipment:[]});
  function clean(value){
   const names=list=>Array.isArray(list)?[...new Set(list.filter(id=>typeof id==='string'&&id))]:[];
-  return {bactas:whole(value?.bactas)?value.bactas:null,chance:rate(value?.chance)?value.chance:null,
+  return {bactas:whole(value?.bactas)?value.bactas:null,largeBactas:whole(value?.largeBactas)?value.largeBactas:0,chance:rate(value?.chance)?value.chance:null,
    received:names(value?.received),equipment:names(value?.equipment)}
  }
  // Une table par chapitre.
@@ -25,9 +25,12 @@
   if(typeof loot?.id!=='string'||!loot.id||!whole(loot.credits??0)||!Array.isArray(items)||
    !items.every(i=>typeof i?.id==='string'&&i.id&&whole(i.quantity??1,1)))throw Error('Butin scripté invalide')
  }
+ // Seuls les bactas s'empilent ; tout autre objet est unique.
+ const stacks=id=>id==='bacta'||id==='gros_bacta';
  const stock=(state,rules)=>state.bactas??rules?.bacta.start??0;
  function add(state,rules,{id,quantity}){
   if(id==='bacta')return {...state,bactas:stock(state,rules)+quantity};
+  if(id==='gros_bacta')return {...state,largeBactas:state.largeBactas+quantity};
   return state.equipment.includes(id)?state:{...state,equipment:[...state.equipment,id]}
  }
  function rollRandom(state,rules,enemies,random){
@@ -48,7 +51,7 @@
   if(!loot||state.received.includes(loot.id))return {state,entries:[]};
   const entries=[];
   if(loot.credits)entries.push({id:'credits',quantity:loot.credits,scripted:true});
-  for(const {id,quantity=1} of loot.items??[])entries.push({id,quantity:id==='bacta'?quantity:1,scripted:true});
+  for(const {id,quantity=1} of loot.items??[])entries.push({id,quantity:stacks(id)?quantity:1,scripted:true});
   return {state:{...state,received:[...state.received,loot.id]},entries}
  }
  // Ne modifie jamais « state » : renvoie le nouvel état, les crédits à ajouter et les lignes à afficher.

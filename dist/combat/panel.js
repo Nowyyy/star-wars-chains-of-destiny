@@ -74,7 +74,7 @@ function actionView(st,actor){
 }
 function itemView(st){
  const grid=node('div','combat-grid');
- for(const [key,name,note] of [['medpack','cross',item=>'+'+item.healing+' PV'],['grenade','target',item=>item.damage+' dégâts']]){
+ for(const [key,name,note] of [['medpack','cross',item=>'+'+item.healing+' PV'],['medpack_large','cross',item=>'+'+item.healing+' PV'],['grenade','target',item=>item.damage+' dégâts']]){
   const item=combatView.config.items?.[key];if(!item)continue;
   grid.append(commandButton(name,item.label+' × '+st.inventory[key],()=>chooseAction(key),{note:note(item),disabled:!testBattle.targets(st.current,key).length}))
  }

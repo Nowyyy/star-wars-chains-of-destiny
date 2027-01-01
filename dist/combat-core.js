@@ -2,9 +2,10 @@
 (function(root){
  'use strict';
  const actions={
-  medpack:{label:'Bacta',ally:true,item:true},
+  medpack:{label:'Bacta',ally:true,item:true,heals:true},
+  medpack_large:{label:'Gros bacta',ally:true,item:true,heals:true},
   grenade:{label:'Grenade',attack:'grenade',item:true},
-  heal:{label:'Soin',ally:true},
+  heal:{label:'Soin',ally:true,heals:true},
   shield:{label:'Protection',ally:true},
   staff_strike:{label:'Coup de bâton',attack:'staff_strike',needsWeapon:true},
   staff_heavy:{label:'Coup puissant',attack:'staff_heavy',needsWeapon:true},
@@ -96,7 +97,7 @@
   function targets(id,key){
    const u=byId(id);
    if(!u?.hp||!available(id).includes(key))return [];
-   return roster.filter(v=>v.hp>0&&(key!=='medpack'||v.hp<v.maxHp)&&(actions[key].self?v.id===id:actions[key].ally?v.side===u.side:v.side!==u.side)).map(v=>v.id)
+   return roster.filter(v=>v.hp>0&&(!(actions[key].item&&actions[key].heals)||v.hp<v.maxHp)&&(actions[key].self?v.id===id:actions[key].ally?v.side===u.side:v.side!==u.side)).map(v=>v.id)
   }
   // Chance to hit and raw damage, shared by the roll and by the preview.
   function odds(a,key,target){
@@ -123,7 +124,7 @@
    if(!targets(id,key).includes(targetId))return null;
    const target=byId(targetId),attack=odds(byId(id),key,target);
    if(attack)return {accuracy:attack.accuracy,damage:Math.min(target.hp,strike(attack.baseDamage,target).dealt)};
-   if(key==='heal'||key==='medpack')return {healing:Math.min(actions[key].item?config.items.medpack.healing:config.healing,target.maxHp-target.hp)};
+   if(actions[key].heals)return {healing:Math.min(actions[key].item?config.items[key].healing:config.healing,target.maxHp-target.hp)};
    return {}
   }
   function queue(id,key,targetId){
@@ -151,8 +152,8 @@
    }
    if(pending.action==='leave_cover')clearCover(a);
    if(pending.action==='shield')target.shielded=true;
-   if(pending.action==='heal'||pending.action==='medpack'){
-    pending.healing=Math.min(spec.item?config.items.medpack.healing:config.healing,target.maxHp-target.hp);
+   if(spec.heals){
+    pending.healing=Math.min(spec.item?config.items[pending.action].healing:config.healing,target.maxHp-target.hp);
     target.hp+=pending.healing;
    }
    if(spec.attack){

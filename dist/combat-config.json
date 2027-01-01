@@ -10,6 +10,7 @@
     "heal": 1850,
     "shield": 1850,
     "medpack": 1850,
+    "medpack_large": 1850,
     "grenade": 2400,
     "flee": 1200,
     "staff_strike": 1900,
@@ -202,6 +203,11 @@
       "label": "Bacta",
       "quantity": 3,
       "healing": 35
+    },
+    "medpack_large": {
+      "label": "Gros bacta",
+      "quantity": 1,
+      "healing": 70
     },
     "grenade": {
       "label": "Grenade",

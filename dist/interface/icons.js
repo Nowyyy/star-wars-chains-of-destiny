@@ -19,8 +19,10 @@ const ICONS=Object.fromEntries(Object.entries({
  sound:'M3 9v6h4l5 4.5v-15L7 9zM16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13',text:'M4 7V4h16v3M12 4v16M8.5 20h7',
  pad:'M7 6h10a4 4 0 0 1 4 3l1 7a2.5 2.5 0 0 1-4.5 2L15 15H9l-2.5 3A2.5 2.5 0 0 1 2 16l1-7a4 4 0 0 1 4-3M8 8.5v4M6 10.5h4M15.5 11.5h.01M18 9.5h.01',
  leave:'M10 3H3v18h7M8 12h13M16 7l5 5-5 5',
- credits:'M7 5h10l4 4v6l-4 4H7l-4-4V9zM9 9v6M15 9v6',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2.5',trophy:'M7 3h10v6a5 5 0 0 1-10 0zM7 5H3v1a4 4 0 0 0 4 4M17 5h4v1a4 4 0 0 1-4 4M12 14v4M8 21h8M9 21q0-3 3-3t3 3',
+ lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2.5',trophy:'M7 3h10v6a5 5 0 0 1-10 0zM7 5H3v1a4 4 0 0 0 4 4M17 5h4v1a4 4 0 0 1-4 4M12 14v4M8 21h8M9 21q0-3 3-3t3 3',
  broken:'M11 3L4 5.5V11q0 6.5 6 9.700l2-5-3-3 3-4zM14 3.300l6 2.200V11q0 6.5-7 10l2-6-3-3 3-3z',
  tool:'M21.5 6.5a5.5 5.5 0 0 1-7.5 6.5L7 20a2 2 0 0 1-3-3l7-7a5.5 5.5 0 0 1 6.5-7.5L14 6l4 4z'
 }).map(([name,path])=>[name,icon(path)]));
+// Symbole du crédit républicain, plein.
+ICONS.credits='<svg class="icon credit-sign" viewBox="100 90 824 844" aria-hidden="true"><path d="M120 207H903V325L835 410 388 922H263V879L762 315H120zM214 102h84v312h-84zM360 102h87v312h-87z"/></svg>';
 const symbol=(name,cls='symbol')=>{const el=node('span',cls);el.innerHTML=ICONS[name];return el};

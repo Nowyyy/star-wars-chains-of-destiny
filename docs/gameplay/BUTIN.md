@@ -35,17 +35,18 @@ Table `loot` de [combat-config.json](../../dist/combat-config.json), une entrée
 
 - Rencontre : `startEncounter({…, loot:{id:'prologue.duel', credits:50, items:[{id:'fusil_test'},{id:'bacta',quantity:2}], random:false}})`. `random:false` coupe l'aléatoire ; sans ce champ, les deux s'ajoutent.
 - Événement hors combat : `giveScriptedLoot({id, credits, items})`, qui affiche « Obtenu : … » et répond `false` si le butin a déjà été reçu.
-- `id` doit être unique dans le jeu. Un objet est `bacta` ou un identifiant de [equipment-catalog.js](../../dist/equipment-catalog.js) ; un identifiant inconnu est refusé. Dans le catalogue, `loot:true` cache l'objet de l'inventaire tant qu'il n'est pas obtenu.
+- `id` doit être unique dans le jeu. Un objet est `bacta`, `gros_bacta` ou un identifiant de [equipment-catalog.js](../../dist/equipment-catalog.js) ; un identifiant inconnu est refusé. Dans le catalogue, `loot:true` cache l'objet de l'inventaire tant qu'il n'est pas obtenu.
 
 ## Stock du groupe
 
-- Le Bacta remplace le Médipack (identifiant technique inchangé : `medpack`, +35 PV).
+- Le Bacta (cuve fine) remplace le Médipack (identifiant technique inchangé : `medpack`, +35 PV).
+- Le Gros bacta (grosse cuve, `medpack_large`, +70 PV à valider) ne vient que d'un butin scripté. Son stock est compté à part : il n'entre pas dans la limite de 5.
 - Une rencontre utilise les bactas du groupe, sauf si elle impose son propre stock. Ceux utilisés sont retirés à la victoire ou à la fuite ; après une défaite, le groupe les retrouve.
-- Les combats d'essai gardent leur stock fixe de 3 bactas et 2 grenades.
+- Les combats d'essai gardent leur stock fixe de 3 bactas, 1 gros bacta et 2 grenades.
 
 ## Affichage
 
-Écran de victoire : crédits, puis objets ; butin scripté en doré avec la mention « Récompense » ; aucune section sans butin. Total de crédits sous la grille de l'Inventaire. 📋 L'icône des crédits est provisoire, en attendant l'image définitive.
+Écran de victoire : crédits, puis objets ; butin scripté en doré avec la mention « Récompense » ; aucune section sans butin. Total de crédits sous la grille de l'Inventaire. Le symbole du crédit accompagne les montants ; l'image des lingots représente les crédits comme objet.
 
 ## Fichiers
 

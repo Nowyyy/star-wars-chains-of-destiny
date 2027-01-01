@@ -36,15 +36,15 @@ function validateBattleConfig(cfg){
  Loot.validate(cfg.loot??{})
 }
 async function loadBattleConfig(){
- const res=await fetch('combat-config.json?v=butin1',{cache:'no-store'});if(!res.ok)throw Error('Configuration indisponible');
+ const res=await fetch('combat-config.json?v=butin2',{cache:'no-store'});if(!res.ok)throw Error('Configuration indisponible');
  const cfg=await res.json();validateBattleConfig(cfg);return cfg
 }
 function applyEncounter(cfg,encounter){
- const bacta=cfg.items?.medpack,owned=ownedBactas(cfg);
+ const offered=cfg.items||{},owned=ownedBactas(cfg);
  cfg.units=encounter.units.map(u=>({...u,weapon:{...u.weapon,actions:[...(u.weapon?.actions||[])]}}));
  cfg.items=Object.fromEntries(Object.entries(encounter.items).map(([id,item])=>[id,{...item}]));
  // Les bactas du groupe, sauf si la rencontre impose son propre stock.
- if(!cfg.items.medpack&&bacta&&owned)cfg.items.medpack={...bacta,quantity:owned,owned:true};
+ for(const [key,quantity] of Object.entries(owned))if(!cfg.items[key]&&offered[key]&&quantity)cfg.items[key]={...offered[key],quantity,owned:true};
  if(encounter.escapeChance!==undefined)cfg.escapeChance=encounter.escapeChance
 }
 // Level, attributes, then the development overrides of the hero.
@@ -158,12 +158,12 @@ const possessive=name=>/^(Droïde|Clone)/.test(name)?'du '+lowerFirst(name):ofNa
 function historyEntry(a,st){
  const actor=st.units.find(u=>u.id===a.actorId),target=st.units.find(u=>u.id===a.targetId),{label,self,attack}=CombatCore.actions[a.action];
  if(actor.side==='enemy')return {icon:'dodge',name:target.name,text:label+' '+possessive(actor.name),result:'…',tone:''};
- return {icon:attack?(a.action.startsWith('staff_')?'sword':'target'):a.action==='heal'||a.action==='medpack'?'heart':a.action==='flee'?'leave':'shield',
+ return {icon:attack?(a.action.startsWith('staff_')?'sword':'target'):CombatCore.actions[a.action].heals?'heart':a.action==='flee'?'leave':'shield',
   name:actor.name,text:label+(self||target.id===actor.id?'':' sur '+withArticle(target.name)),result:'…',tone:''}
 }
 function impactResult(a,impact){
  if(a.action==='flee')return impact.escaped?['Réussie','good']:['Échec',''];
- if(a.action==='heal'||a.action==='medpack')return ['+'+a.healing+' PV','good'];
+ if(CombatCore.actions[a.action].heals)return ['+'+a.healing+' PV','good'];
  if(!CombatCore.actions[a.action].attack)return [a.action==='leave_cover'?'À découvert':'En place','good'];
  if(a.coverHit)return ['Abri −'+a.absorbed+(a.broken?', détruit':''),''];
  if(!a.hit)return ['Raté',''];

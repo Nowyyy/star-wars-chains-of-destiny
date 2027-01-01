@@ -6,11 +6,11 @@ function inventory(){
  if(gameMenu?.tab==='inventaire')gameMenu.close();else openMenu('inventaire')
 }
 function ownedItems(){
- const medpack=menuConfig.items.medpack;
+ const stock=ownedBactas(menuConfig);
  return [
-  {id:'medpack',kind:'soins',label:medpack.label,quantity:ownedBactas(menuConfig),icon:'icons/bacta.webp',description:'Rend '+medpack.healing+' PV à un allié blessé.',note:'Utilisable pendant les combats.'},
+  ...Object.values(BACTAS).map(({key,icon})=>({id:key,kind:'soins',label:menuConfig.items[key].label,quantity:stock[key],icon,description:'Rend '+menuConfig.items[key].healing+' PV à un allié blessé.',note:'Utilisable pendant les combats.'})),
   // « loot » dans le catalogue : l'objet n'apparaît qu'une fois obtenu.
-  ...EquipmentCatalog.items.filter(item=>!item.loot||s.loot.equipment.includes(item.id)).map(item=>({...item,kind:SLOT_TABS[item.slot],quantity:1})),
+  ...EquipmentCatalog.items.filter(item=>!item.loot||s.loot.equipment.includes(item.id)).map(item=>({...item,kind:SLOT_TABS[item.slot],quantity:item.quantity??1})),
   {id:'billet',kind:'quete',label:'Billet périmé',quantity:1,icon:'icons/carte.webp',description:'Le seul souvenir que ton père a gardé du spatioport.',
    action:['Examiner',()=>{gameMenu.close();playDialogue('maison.billet',{actor:0})}]}
  ]
@@ -26,7 +26,7 @@ menuTabs.inventaire=async({filter=null}={})=>{
  for(const [id,label,name] of BAG_FILTERS){
   const button=btn('',()=>{filter=filter===id?null:id;shell.hideSheet();render()},'oct');button.innerHTML=ICONS[name]+'<span>'+label+'</span>';button.dataset.filter=id;filters.append(button)
  }
- const credits=node('p','credits');credits.append(symbol('credits'),node('span','','Crédits républicains'),node('b','',String(s.credits||0)));
+ const credits=node('p','credits');credits.append(node('span','','Crédits républicains'),symbol('credits'),node('b','',String(s.credits||0)));
  shell.page('box','Inventaire',[filters,grid,credits]);
  // Le détail ne s'ouvre qu'en touchant un objet ; le toucher de nouveau le referme.
  function open(id){
@@ -61,7 +61,7 @@ function itemDetail(entry,refresh){
  if(entry.note)body.append(node('p','muted',entry.note));
  if(entry.action)body.append(btn(...entry.action,'oct gold-button'));
  if(!entry.slot)return [top,body];
- const id=menuMember,hero=id==='hero',holder=simulationTeam.owner(entry.id),worn=holder?.id===id;
+ const id=menuMember,hero=id==='hero',worn=simulationTeam.equipped(id,entry.slot)===entry.id,holder=worn?null:simulationTeam.lender(id,entry.id);
  const previous=catalogItem(simulationTeam.equipped(id,entry.slot));
  if(worn)body.append(node('p','worn',hero?'Équipé sur toi.':'Équipé sur '+memberName(id)+'.'));
  else{

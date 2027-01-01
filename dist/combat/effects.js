@@ -129,7 +129,7 @@ function drawOutcome({a,q,offensive,w},{from,to,s}){
   const X=to.x+Math.cos(angle)*r,Y=to.chest+Math.sin(angle)*r+(support?-9:9)*s*f*f;
   beam(X,Y,X+Math.cos(angle)*s,Y+Math.sin(angle)*s,support?'#88ffce':k%2?'#fffbdc':'#ffac34',s*.57)
  }
- const text=support?((a.action==='heal'||a.action==='medpack')?'+'+a.healing:'Protégé'):a.hit?'−'+a.damage:a.coverHit?'Abri −'+a.absorbed:'Raté';
+ const text=support?(CombatCore.actions[a.action].heals?'+'+a.healing:'Protégé'):a.hit?'−'+a.damage:a.coverHit?'Abri −'+a.absorbed:'Raté';
  const color=support?'#7df2b4':a.hit?'#ffb3a8':'#ffffff';
  // Beside an opponent, whose tag already sits above the head; above an ally.
  const side=to.bot?to.x+(from.x<to.x?-24:24)*s:to.x,y=to.bot?to.chest-10*s-4*f*s:to.top-(6+4*f)*s;
