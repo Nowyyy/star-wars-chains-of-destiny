@@ -2,7 +2,7 @@
 (function(root){
  'use strict';
  const actions={
-  medpack:{label:'Médipack',ally:true,item:true},
+  medpack:{label:'Bacta',ally:true,item:true},
   grenade:{label:'Grenade',attack:'grenade',item:true},
   heal:{label:'Soin',ally:true},
   shield:{label:'Protection',ally:true},

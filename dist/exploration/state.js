@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s), panel=$('#panel'),canvas=$('canvas'),c=canvas.getContext('2d');
 // Temporary mechanics-only session; the future prologue starts separately.
 const FREE_EXPLORE=true;
-const fresh=()=>({x:39,y:78,credits:0,morning:2,gender:'garcon'});
+const fresh=()=>({x:39,y:78,credits:0,chapter:'prologue',loot:Loot.fresh(),morning:2,gender:'garcon'});
 let s=fresh(),scene='walk',keys={},padKeys={},padPointer=null,goal=null,walking=false,velocity={x:0,y:0},locked=false,paused=false,clock=0,stamp=0;
 // Position au quai dans s.x/s.y ; dans les autres zones, dans corridorX/corridorY.
 let zone='port', corridorX=100, corridorY=.80, transition=null;
@@ -27,7 +27,7 @@ function restore(){
  try{
   const data=JSON.parse(localStorage.getItem(slot));
   if(!validSave(data))return false;
-  s={...fresh(),...data.player};({zone,corridorX,corridorY}=data);
+  s={...fresh(),...data.player};s.loot=Loot.clean(s.loot);if(!Number.isSafeInteger(s.credits)||s.credits<0)s.credits=0;({zone,corridorX,corridorY}=data);
   // Les anciennes sauvegardes stockaient une fraction, pas des pixels, dans la maison.
   if(HOUSE_STARTS[zone]&&corridorY<=1)placeInHouse(zone);
   if(zone==='port')Object.assign(s,ZoneTransitions.portClamp(s.x,s.y));

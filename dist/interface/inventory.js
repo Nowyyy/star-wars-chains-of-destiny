@@ -8,8 +8,9 @@ function inventory(){
 function ownedItems(){
  const medpack=menuConfig.items.medpack;
  return [
-  {id:'medpack',kind:'soins',label:medpack.label,quantity:medpack.quantity,icon:'icons/medipack.webp',description:'Rend '+medpack.healing+' PV à un allié blessé.',note:'Utilisable pendant les combats d’essai.'},
-  ...EquipmentCatalog.items.map(item=>({...item,kind:SLOT_TABS[item.slot],quantity:1})),
+  {id:'medpack',kind:'soins',label:medpack.label,quantity:ownedBactas(menuConfig),icon:'icons/bacta.webp',description:'Rend '+medpack.healing+' PV à un allié blessé.',note:'Utilisable pendant les combats.'},
+  // « loot » dans le catalogue : l'objet n'apparaît qu'une fois obtenu.
+  ...EquipmentCatalog.items.filter(item=>!item.loot||s.loot.equipment.includes(item.id)).map(item=>({...item,kind:SLOT_TABS[item.slot],quantity:1})),
   {id:'billet',kind:'quete',label:'Billet périmé',quantity:1,icon:'icons/carte.webp',description:'Le seul souvenir que ton père a gardé du spatioport.',
    action:['Examiner',()=>{gameMenu.close();playDialogue('maison.billet',{actor:0})}]}
  ]
@@ -25,7 +26,7 @@ menuTabs.inventaire=async({filter=null}={})=>{
  for(const [id,label,name] of BAG_FILTERS){
   const button=btn('',()=>{filter=filter===id?null:id;shell.hideSheet();render()},'oct');button.innerHTML=ICONS[name]+'<span>'+label+'</span>';button.dataset.filter=id;filters.append(button)
  }
- const credits=node('p','credits',(s.credits||0)+' CR');credits.setAttribute('aria-label','Crédits : '+(s.credits||0));
+ const credits=node('p','credits');credits.append(symbol('credits'),node('span','','Crédits républicains'),node('b','',String(s.credits||0)));
  shell.page('box','Inventaire',[filters,grid,credits]);
  // Le détail ne s'ouvre qu'en touchant un objet ; le toucher de nouveau le referme.
  function open(id){

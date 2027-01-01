@@ -22,23 +22,29 @@ function startTestFight(retry=false,team=retry?combatView.team:{players:simulati
 }
 // A narrative encounter owns its roster and stock, and receives one terminal snapshot on exit.
 // The simulation controls and arbitrary replay are deliberately not available during an encounter.
-function startEncounter({units,items={},layout='auto',escapeChance,onComplete,onError}={}){
+// « loot » : butin scripté, {id, credits, items:[{id,quantity}], random:false pour couper l'aléatoire}.
+function startEncounter({units,items={},layout='auto',escapeChance,loot=null,onComplete,onError}={}){
  if(!Array.isArray(units)||!units.length||typeof onComplete!=='function')throw Error('Rencontre invalide');
- return startBattle(false,null,{units,items,layout,escapeChance,onComplete,onError})
+ if(loot)checkScriptedLoot(loot);
+ return startBattle(false,null,{units,items,layout,escapeChance,loot,onComplete,onError})
 }
 function validateBattleConfig(cfg){
  const attackReady=key=>Number.isFinite(cfg.attacks[key]?.accuracy)&&Number.isFinite(cfg.attacks[key]?.damage);
  if(!Array.isArray(cfg.units)||!cfg.attacks||!cfg.units.some(u=>u.side==='player')||!cfg.units.some(u=>u.side==='enemy')||
   !Number.isFinite(cfg.coverAccuracyPenalty)||!Number.isFinite(cfg.initiativeDie)||cfg.initiativeDie<1||
-  !['shoot','cover_shot','burst','enemy_shot'].every(attackReady))throw Error('Configuration de combat invalide')
+  !['shoot','cover_shot','burst','enemy_shot'].every(attackReady))throw Error('Configuration de combat invalide');
+ Loot.validate(cfg.loot??{})
 }
 async function loadBattleConfig(){
- const res=await fetch('combat-config.json?v=items1',{cache:'no-store'});if(!res.ok)throw Error('Configuration indisponible');
+ const res=await fetch('combat-config.json?v=butin1',{cache:'no-store'});if(!res.ok)throw Error('Configuration indisponible');
  const cfg=await res.json();validateBattleConfig(cfg);return cfg
 }
 function applyEncounter(cfg,encounter){
+ const bacta=cfg.items?.medpack,owned=ownedBactas(cfg);
  cfg.units=encounter.units.map(u=>({...u,weapon:{...u.weapon,actions:[...(u.weapon?.actions||[])]}}));
  cfg.items=Object.fromEntries(Object.entries(encounter.items).map(([id,item])=>[id,{...item}]));
+ // Les bactas du groupe, sauf si la rencontre impose son propre stock.
+ if(!cfg.items.medpack&&bacta&&owned)cfg.items.medpack={...bacta,quantity:owned,owned:true};
  if(encounter.escapeChance!==undefined)cfg.escapeChance=encounter.escapeChance
 }
 // Level, attributes, then the development overrides of the hero.

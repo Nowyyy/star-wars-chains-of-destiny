@@ -17,14 +17,14 @@
 | [dist/transitions.js](../../dist/transitions.js) | Planification et progression de transitions ; API ZoneTransitions |
 | [dist/dialogue-engine.js](../../dist/dialogue-engine.js) | Moteur/répertoire de dialogues ; API DialogueCore |
 | [dist/combat-core.js](../../dist/combat-core.js) | Règles indépendantes ; API CombatCore |
-| [dist/combat/](../../dist/combat/) | Présentation commune aux simulations et rencontres narratives : `flow` (déroulement), `formation`, `panel`, `result` (fin de combat), `tags` (étiquettes), `poses`, `effects`, `view`, `input` |
+| [dist/combat/](../../dist/combat/) | Présentation commune aux simulations et rencontres narratives : `flow` (déroulement), `formation`, `panel`, `loot` et `rewards` (butin), `result` (fin de combat), `tags` (étiquettes), `poses`, `effects`, `view`, `input` |
 | [dist/combat-config.json](../../dist/combat-config.json) | Configuration du simulateur |
 | [dist/battle-stage.js](../../dist/battle-stage.js) | Caméra, projection et rendu des scènes de combat ; BattleStage |
 | [dist/actors.js](../../dist/actors.js) | Modèles procéduraux, accessoires et sprites |
 | [dist/battle.css](../../dist/battle.css) | Portraits et écran d’accueil |
 | [dist/donnees/monde.json](../../dist/donnees/monde.json) | Noms et objectifs |
 | [dist/dialogues/](../../dist/dialogues/) | Catalogues de dialogues |
-| [tests/](../../tests/) | 23 scripts de vérification indépendants ; `helpers.js` charge le combat dans l’ordre d’`index.html` |
+| [tests/](../../tests/) | 24 scripts de vérification indépendants ; `helpers.js` charge le combat dans l’ordre d’`index.html` |
 | dist/*.webp et clone-portrait.png | [Ressources visuelles](../art/ART_DIRECTION.md) |
 
 ## Flux de jeu

@@ -4,7 +4,7 @@
 
 ## Stockage
 
-Dans [exploration/state.js](../../dist/exploration/state.js), le nouvel emplacement localStorage `chains-of-destiny-v1` contient `version:1`, `player`, `zone`, `corridorX` et `corridorY`. Le personnage contient x/y, crédits, morning, prénom et genre. Le chargement contrôle la version, les champs de création, la zone et les coordonnées numériques.
+Dans [exploration/state.js](../../dist/exploration/state.js), le nouvel emplacement localStorage `chains-of-destiny-v1` contient `version:1`, `player`, `zone`, `corridorX` et `corridorY`. Le personnage contient x/y, crédits, chapitre, morning, prénom et genre, ainsi que `loot` : stock de bactas, chance actuelle, butins scriptés reçus et équipement obtenu (`null` = valeur de départ du chapitre). Une sauvegarde sans `loot` ou abîmée reprend les valeurs de départ. Le butin est sauvegardé dès la fin du combat, sauf en exploration libre, où la sauvegarde est désactivée. Le chargement contrôle la version, les champs de création, la zone et les coordonnées numériques.
 
 La clé historique `nerys-port-4` n'est ni lue, ni supprimée, ni écrasée ; ses drapeaux ne sont plus interprétés. Il n'y a pas de migration automatique : les deux scénarios sont incompatibles. Ce choix préserve l'ancienne donnée et évite de réintroduire un état obsolète.
 

@@ -199,7 +199,7 @@
   ],
   "items": {
     "medpack": {
-      "label": "Médipack",
+      "label": "Bacta",
       "quantity": 3,
       "healing": 35
     },
@@ -207,6 +207,21 @@
       "label": "Grenade",
       "quantity": 2,
       "damage": 32
+    }
+  },
+  "loot": {
+    "prologue": {
+      "credits": {
+        "min": 8,
+        "max": 15
+      },
+      "bacta": {
+        "start": 3,
+        "chance": 0.2,
+        "missBonus": 0.15,
+        "maxStock": 5
+      },
+      "items": []
     }
   },
   "escapeChance": 0.5,
