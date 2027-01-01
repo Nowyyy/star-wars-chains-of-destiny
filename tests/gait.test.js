@@ -40,6 +40,17 @@ for(const [name,[vx,vy]] of Object.entries(walks))for(const fps of [60,30,120]){
  // Bras opposés aux jambes
  if(fps===60){const mid=log.filter(l=>l.t>1&&l.t<2.3);const match=mid.reduce((sum,l)=>sum+(l.rig.hands.L[2]-l.rig.hands.R[2])*(l.rig.ankles.L[2]-l.rig.ankles.R[2]),0);if(name==='droite'||name==='gauche')assert(match<0,name+' : bras opposés aux jambes');assert(mid.some(l=>!l.feet.L.down)&&mid.some(l=>!l.feet.R.down))}
 }
+// Membres tendus : angle du genou et du coude en degrés, 180 = droit
+{
+ const angle=(a,b,c)=>{const u=a.map((v,i)=>v-b[i]),w=c.map((v,i)=>v-b[i]);return Math.acos(Math.max(-1,Math.min(1,u.reduce((s,v,i)=>s+v*w[i],0)/Math.hypot(...u)/Math.hypot(...w))))*180/Math.PI};
+ const knee=(l,k)=>angle(l.rig.hips[k],l.rig.knees[k],l.rig.ankles[k]),elbow=(l,k)=>angle(l.rig.shoulders[k],l.rig.elbows[k],l.rig.hands[k]),mean=a=>a.reduce((s,v)=>s+v,0)/a.length,both=['L','R'];
+ const rest=play({seconds:3,route:()=>({heading:.45})}).slice(30);
+ assert(Math.min(...rest.flatMap(l=>both.map(k=>knee(l,k))))>158,'genoux droits à l’arrêt');assert(Math.min(...rest.flatMap(l=>both.map(k=>elbow(l,k))))>150,'bras souples mais tendus à l’arrêt');
+ for(const [name,[vx,vy]] of Object.entries(walks)){
+  const log=play({route:()=>({vx,vy,heading:Math.atan2(vx,vy)})}).filter(l=>l.t>1),firm=log.flatMap(l=>both.filter(k=>l.feet[k].down).map(k=>knee(l,k))),free=log.flatMap(l=>both.filter(k=>!l.feet[k].down).map(k=>knee(l,k)));
+  assert(mean(firm)>145,name+' : jambe d’appui tendue '+mean(firm).toFixed(0));assert(Math.min(...free)<135,name+' : genou plié au passage');assert(mean(log.flatMap(l=>both.map(k=>elbow(l,k))))>145,name+' : bras tendus')
+ }
+}
 // Maison : grande échelle, allure lente ; demi-tours et virages rapides
 verify(play({scale:7.9,route:t=>({vx:t%1<.9?220:0,vy:-29,heading:1.95})}),'maison',7.9);
 verify(play({seconds:6,route:t=>{const a=Math.floor(t/.35)*2.1;return {vx:Math.sin(a)*140,vy:Math.cos(a)*140,heading:a}}}),'virages',3.3,230);

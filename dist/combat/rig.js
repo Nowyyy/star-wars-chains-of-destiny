@@ -14,7 +14,7 @@
   human:{upper:5.3,fore:5.3,thigh:5,shin:5,ankle:1.9,hip:[2.4,10.4,0],shoulder:[5.1,18.9,0],waist:11,twist:8,neck:22,
    stance:{L:{x:2.7,z:4.4,yaw:.05},R:{x:-3.1,z:-3.7,yaw:-.85}}},
   // Hors combat : jambes presque tendues au repos.
-  walker:{upper:5.1,fore:5.1,thigh:4.75,shin:4.75,ankle:1.9,hip:[2.3,10.4,0],shoulder:[5.1,18.9,0],waist:11,twist:8,neck:22,
+  walker:{upper:4.7,fore:4.7,thigh:4.43,shin:4.43,ankle:1.9,reach:.997,hip:[2.3,10.4,0],shoulder:[5.1,18.9,0],waist:11,twist:8,neck:22,
    stance:{L:{x:2.35,z:.9,yaw:.14},R:{x:-2.35,z:-.5,yaw:-.16}}},
   droid:{upper:6.2,fore:6.4,thigh:5.9,shin:5.9,ankle:1.7,hip:[2.65,12,0],shoulder:[4.2,20.6,1],waist:12,twist:6,neck:23,
    stance:{L:{x:2.8,z:3.1,yaw:.05},R:{x:-2.9,z:-2.8,yaw:-.4}}}
@@ -51,7 +51,7 @@
    return [X+hip[0],B.waist+Y*Math.cos(f)-Z*Math.sin(f)+hip[1]+breath*k,Z*Math.cos(f)+Y*Math.sin(f)+hip[2]]
   }
   // Un appui éloigné fait descendre et suivre le bassin : la jambe garde sa longueur et reste un peu pliée.
-  const ankleOf=f=>add([f.x,f.y+B.ankle,f.z],turn([0,0,-.5],f.yaw)),leg=(B.thigh+B.shin)*.975,hipOf=side=>torso([side*B.hip[0],B.hip[1],0],0);
+  const ankleOf=f=>add([f.x,f.y+B.ankle,f.z],turn([0,0,-.5],f.yaw)),leg=(B.thigh+B.shin)*(B.reach||.975),hipOf=side=>torso([side*B.hip[0],B.hip[1],0],0);
   for(let i=0;i<16;i++)for(const [k,side] of [['R',-1],['L',1]]){
    const gap=sub(ankleOf(feet[k]),hipOf(side)),d=Math.hypot(...gap);if(d>leg)hip=add(hip,gap,(1-leg/d)*.7)
   }
@@ -67,7 +67,7 @@
   let dir=norm(axis(norm(p.dir))),main=torso(p.main,1);const ref=axis(W.ref);
   if(p.aim?.w)dir=norm(blend(dir,norm(p.aim.dir),p.aim.w));
   if(p.recoil)main=add(main,dir,-p.recoil);
-  const normal=norm(add(ref,dir,-dot(ref,dir))),{grips}=W,arm=(B.upper+B.fore)*.985;
+  const normal=norm(add(ref,dir,-dot(ref,dir))),{grips}=W,arm=(B.upper+B.fore)*(B.reach||.985);
   const grip=k=>add(add(main,dir,grips[k].at),normal,grips[k].off);
   // Les deux mains restent à portée : c'est l'arme entière qui se rapproche, jamais une main qui glisse.
   for(let i=0;i<14;i++)for(const k of ['R','L']){

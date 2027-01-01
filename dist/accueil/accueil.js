@@ -1,7 +1,7 @@
 'use strict';
 // Écran titre : logo du studio au lancement, puis menu principal animé.
-// Logo du studio : déposer l'image dans accueil/ et l'indiquer ici ; sans image, le nom s'affiche.
-const STUDIO={logo:null,name:'Nom du studio',note:'présente'};
+// Logo du studio, animé : « lasts » est la durée de son animation, « hold » le temps où il reste ensuite, en millisecondes.
+const STUDIO={logo:'accueil/studio.svg?v=1',name:'No Way Studio',lasts:5120,hold:3000};
 const TITLE_ART={width:852,height:1846,wall:972,horizon:520,lantern:[776,1066]};
 let titleScreen=null,titleAssets=null;
 function loadTitleAssets(){
@@ -74,18 +74,22 @@ function showTitle({studio=false}={}){
  if(studio)showStudio(root,still);
  return screen
 }
-// Logo du studio : apparition, pause, fondu. Un toucher ou une touche le passe.
+// Logo du studio : son animation démarre une fois l'image reçue. Un toucher ou une touche le passe.
 function showStudio(root,still){
- const splash=node('div','studio');root.classList.add('opening');
- if(STUDIO.logo){const logo=node('img');logo.src=STUDIO.logo;logo.alt=STUDIO.name;splash.append(logo)}else splash.append(node('strong','',STUDIO.name));
- if(STUDIO.note)splash.append(node('small','',STUDIO.note));
- root.append(splash);
- let over=false;
+ const splash=node('div','studio'),logo=node('img');root.classList.add('opening');
+ logo.alt=STUDIO.name;splash.append(logo);root.append(splash);
+ let over=false,timer=0;
  const end=()=>{
   if(over)return;over=true;clearTimeout(timer);removeEventListener('keydown',end,true);root.classList.remove('opening');
-  const fade=splash.animate([{opacity:getComputedStyle(splash).opacity},{opacity:0}],{duration:still?1:900,easing:'ease-in-out',fill:'forwards'});fade.onfinish=()=>splash.remove()
+  const fade=splash.animate([{opacity:1},{opacity:0}],{duration:still?1:900,easing:'ease-in-out',fill:'forwards'});fade.onfinish=()=>splash.remove()
  };
- const timer=setTimeout(end,still?2200:2900);
+ logo.onload=()=>{clearTimeout(timer);splash.classList.add('ready');if(!over)timer=setTimeout(end,still?STUDIO.hold:STUDIO.lasts+STUDIO.hold)};
+ logo.onerror=end;
+ // Connexion trop lente : le menu n'attend pas le logo indéfiniment.
+ timer=setTimeout(end,9000);
+ // Animations réduites : l'image finale prévue par le fichier, que les navigateurs n'appliquent pas à une image.
+ if(still)fetch(STUDIO.logo).then(r=>r.text()).then(svg=>{logo.src=URL.createObjectURL(new Blob([svg.replace('@media (prefers-reduced-motion:reduce)','@media all')],{type:'image/svg+xml'}))}).catch(end);
+ else logo.src=STUDIO.logo;
  splash.addEventListener('pointerdown',end);addEventListener('keydown',end,true)
 }
 function drawTitleScene(g,w,h,mood,{decor,ship},now,fresh,still,logoEnd){

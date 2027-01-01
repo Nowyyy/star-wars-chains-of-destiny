@@ -15,15 +15,12 @@
 .title-screen .title-actions small{color:inherit;font:400 13px/1.2 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:0;text-transform:none}
 .title-screen .title-goodbye{margin:0 0 10px;color:#f5f7ff;font-size:17px;line-height:1.45;text-align:center;text-shadow:0 1px 6px #07041c}
 /* Studio */
-.studio{position:absolute;inset:0;z-index:2;display:grid;align-content:center;justify-items:center;gap:12px;background:#000;color:#f5f1e8;text-align:center;cursor:pointer}
-.studio img{max-width:62%;max-height:34%}
-.studio strong{font:600 clamp(28px,8.6vw,46px)/1.1 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
-.title-screen .studio small{color:#b9b3a6;font:400 15px/1.3 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.14em;text-transform:lowercase}
+.studio{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 46%,#4a4b57,#24252e 52%,#0d0d13);cursor:pointer}
+.studio img{width:min(94%,560px);max-height:80%;opacity:0}.studio.ready img{opacity:1}
 .opening .title-logo,.opening .title-actions{opacity:0}
 @media(prefers-reduced-motion:no-preference){
- .studio>*{animation:studio-in 1.1s .25s ease-out both}.studio>small{animation-delay:.85s}
+ .studio img{transition:opacity .5s ease-out}
  .title-logo,.title-actions{transition:opacity 1.1s .55s ease-out}
- @keyframes studio-in{from{opacity:0;transform:scale(.965)}to{opacity:1;transform:none}}
 }
 /* Téléphone couché : la scène à gauche, les boutons à droite. */
 @media(max-height:500px) and (min-aspect-ratio:1/1){

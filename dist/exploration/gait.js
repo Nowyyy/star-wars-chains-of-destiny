@@ -24,7 +24,7 @@
   return {ox,oy,d:f.d+(f.along===undefined?0:along-f.along)*Math.cos(m.angle)}
  }
  // Portée de l'appui et longueur d'un pas : plus l'allure est vive, plus le pas s'allonge ; plus court vers le haut ou le bas de l'écran.
- const shape=m=>{const v=Math.abs(m.ey),half=mix(4.2,2.2,v);return {half,step:Math.max(1.96*half,m.speed*mix(.26,.18,v))}};
+ const shape=m=>{const v=Math.abs(m.ey),half=mix(4.7,2.2,v);return {half,step:Math.max(1.96*half,m.speed*mix(.25,.18,v))}};
  /* o : x, y (dans le décor), scale, heading, moving, time, calm (sans mouvement d'attente). */
  function update(m,o){
   const gap=m.feet?Math.hypot(o.x-m.x,o.y-m.y)/o.scale:0;
@@ -61,7 +61,7 @@
     if(f.down||f.timer!=null)m.feet[k]={down:false,from:relative(f,o,m),yaw:f.world,start:at};
     const g=m.feet[k],u=clamp((at-g.start)/Math.max(.05,1-g.start)),e=smooth(u);
     g.rel={ox:mix(g.from.ox,land.ox,e),oy:mix(g.from.oy,land.oy,e),d:mix(g.from.d,land.d,e)};
-    g.lift=(1.5+1.9*m.run)*bell(u**.85);g.pitch=.85*m.run*bell(u*1.5)*(u<.67?1:0)-.3*bell((u-.55)/.9);g.world=turnTo(g.yaw,m.angle+.06*SIDE[k],e);g.timer=null
+    g.lift=(1+1.1*m.run)*bell(u**.8);g.pitch=.95*m.run*(1-smooth(u/.55))-.34*smooth((u-.5)/.35);g.world=turnTo(g.yaw,m.angle+.06*SIDE[k],e);g.timer=null
    }
   }
  }
@@ -93,15 +93,16 @@
  function pose(m,o,duty){
   const run=m.run,t=o.time,life=o.calm?0:1,rest=(1-smooth(run*2.2)),quiet=rest*life;
   // Le bassin descend à l'appui et monte entre deux pas ; il tourne avec la jambe qui avance, le buste à l'inverse. « twist » : 1 quand la jambe gauche est devant.
-  const beat=m.phase-duty,twist=-Math.sin(Math.PI*beat),bounce=mix(.4,-.95,smooth((.5-duty)/.14))*Math.cos(TAU*beat)*run*(1-.6*Math.abs(m.ey));
+  const beat=m.phase-duty,twist=-Math.sin(Math.PI*beat),bounce=.12*Math.cos(TAU*beat)*run;
   const breath=quiet*Math.sin(t*TAU/3.6),shift=quiet*Math.sin(t*TAU/8.7);
-  const p={body:'walker',weapon:'gun',hip:[.45*shift,mix(.3,-.35,run)+bounce-.08*Math.abs(shift),.35*run],hipYaw:-.24*twist*run+.03*shift,chestYaw:.2*twist*run-.05*shift,lean:.17*run+.012*Math.sin(t*1.1)*quiet,
-   headYaw:clamp(m.turn*.55,-.5,.5),nod:-.1*run+.018*breath,breath:.26*breath,main:[-4,14,4],dir:[0,0,1],elbow:[mix(.5,.28,run),-.45,-1],kneeY:mix(0,.25,run)};
+  const p={body:'walker',weapon:'gun',hip:[.45*shift,mix(.3,.24,run)+bounce-.08*Math.abs(shift),.15*run],hipYaw:-.2*twist*run+.03*shift,chestYaw:.2*twist*run-.05*shift,lean:.055*run+.012*Math.sin(t*1.1)*quiet,
+   headYaw:clamp(m.turn*.55,-.5,.5),nod:-.03*run+.018*breath,breath:.26*breath,main:[-4,14,4],dir:[0,0,1],elbow:[mix(.5,.28,run),-.45,-1],kneeY:0};
   const hands={};
   for(const k of ['L','R']){
    const side=SIDE[k],swing=-side*twist*Math.min(1.1,run*1.55);
-   // Bras souples à l'arrêt, coudes pliés en courant, à l'opposé des jambes.
-   hands[k]=blend([side*6.3,9.7+.22*breath,.7+.25*shift*side],[side*(5.9-1.1*Math.max(0,swing)),12.4+1.7*Math.abs(swing)*(swing>0?1:.35),1.3+4.9*swing],smooth(run*1.5))
+   // Bras presque tendus, qui balancent depuis l'épaule à l'opposé des jambes ; le coude plie à peine vers l'avant.
+   const angle=.56*swing+.07,long=9.22-.5*Math.max(0,swing);
+   hands[k]=[side*(6.25-.35*Math.max(0,swing)),18.9-long*Math.cos(angle)+.15*breath,long*Math.sin(angle)+.2*shift*side]
   }
   const g=quiet&&m.gesture;
   if(g){
@@ -116,7 +117,7 @@
   p.feet={};const c=Math.cos(m.angle),s=Math.sin(m.angle);
   for(const k of ['L','R']){
    const f=m.feet[k],r=relative(f,o,m),d=r.d,late=f.down&&m.moving?clamp(-(r.ox*m.ex+r.oy*m.ey)/3-.35):0;
-   p.feet[k]={x:r.ox*c-d*s,z:r.ox*s+d*c,y:(d*SP-r.oy)/CP+(f.down?.5*late*run:f.lift||0),yaw:f.world-m.angle,pitch:f.down?.42*late*run:f.pitch||0,planted:f.down}
+   p.feet[k]={x:r.ox*c-d*s,z:r.ox*s+d*c,y:(d*SP-r.oy)/CP+(f.down?.55*late*run:f.lift||0),yaw:f.world-m.angle,pitch:f.down?.6*late*run:f.pitch||0,planted:f.down}
   }
   return p
  }

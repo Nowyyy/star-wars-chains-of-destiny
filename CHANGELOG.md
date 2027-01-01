@@ -1,5 +1,7 @@
 # Journal des modifications
 
+- Logo animé de No Way Studio au lancement.
+- Exploration : jambes et bras tendus à la marche et à l’arrêt, pour une allure naturelle.
 - Écran de chargement entre le menu principal et le jeu ; le menu ne télécharge plus les décors de la partie.
 - Exploration : nouvelle marche et nouvelle attente du héros, de l’héroïne et d’Aurek ; pieds qui ne glissent plus, gestes d’attente variés.
 - Menu principal : vaisseau plus lointain et plus haut dans le ciel, à l’angle naturel ; les deux amis reposent vraiment sur le muret.

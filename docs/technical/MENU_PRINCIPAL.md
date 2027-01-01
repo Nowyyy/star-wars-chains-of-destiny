@@ -1,10 +1,10 @@
 # Menu principal et logo du studio
 
-✅ Écran titre au lancement, puis retour depuis Menu → Système → Quitter. 📋 Logo du studio à fournir. Essai sur un téléphone réel à faire.
+✅ Écran titre au lancement, puis retour depuis Menu → Système → Quitter. Essai sur un téléphone réel à faire.
 
 ## Déroulement
 
-Lancement de la page → logo du studio (2,9 s, passé d'un toucher ou d'une touche) → menu principal. Le logo du studio ne revient pas quand on quitte une partie.
+Lancement de la page → logo du studio (5,1 s d'animation, puis 3 s ; passé d'un toucher ou d'une touche) → menu principal. Le logo du studio ne revient pas quand on quitte une partie.
 
 | Bouton | Effet |
 |---|---|
@@ -25,7 +25,9 @@ Continuer, Nouvelle partie et Charger (quand il sera actif) passent par le même
 
 ## Logo du studio
 
-Déposer l'image (fond transparent ou noir) dans `dist/accueil/`, puis renseigner `STUDIO` au début de [accueil.js](../../dist/accueil/accueil.js) : `logo:'accueil/studio.webp'`, `name`, `note`. Sans image, le nom s'affiche ; il vaut provisoirement « Nom du studio ».
+[studio.svg](../../dist/accueil/studio.svg), No Way Studio : un sabre laser découpe le coin de la plaque, qui bascule. Le fichier contient sa propre animation. Réglages dans `STUDIO`, au début de [accueil.js](../../dist/accueil/accueil.js) : `lasts` (durée de l'animation) et `hold` (temps d'affichage ensuite).
+
+L'animation démarre une fois l'image reçue. Si elle n'arrive pas en 9 secondes, le menu s'affiche sans elle. Animations réduites : plaque finale immobile pendant 3 secondes.
 
 ## Scène
 
