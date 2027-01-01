@@ -1,6 +1,7 @@
 'use strict';
 // Flat-shaded perspective projection, local Y points towards the bow.
-function shipRenderer(canvas,[vertices,faces,engines]){
+// « place » replaces the cinematic camera: model point to [x, y, depth] on the canvas.
+function shipRenderer(canvas,[vertices,faces,engines],place=null){
  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
  const frame=ctx.createImageData(w,h),pixels=frame.data,depth=new Float32Array(w*h);
  const palette=[0x336bff,0x55bbff,0x222334,0x373846,0xb6faff,0x7d7776,0x928d89,0xb83028,0xaaa39a,0xbfb8ab,0xd1cbbb,0xe3ded1,0xffbb60];
@@ -35,6 +36,7 @@ function shipRenderer(canvas,[vertices,faces,engines]){
   const focal=Math.min(.87*h,1.65*w);
   depth.fill(-Infinity);pixels.fill(0);
   for(let i=0;i<model.length;i++){
+   if(place){[points[i][0],points[i][1],points[i][2]]=place(model[i]);continue}
    const [x,y,z]=model[i],scale=focal/Math.max(.35,distance+y),p=points[i];
    p[0]=w*.5+x*scale;p[1]=horizon-(1.65+z)*scale;p[2]=scale*22
   }

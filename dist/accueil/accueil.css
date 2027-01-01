@@ -1,0 +1,34 @@
+/* Écran titre et logo du studio. Cadres à coins coupés : menu.css. */
+.title #stage,.title #panel{display:none}
+.title-screen{position:absolute;inset:0;z-index:150;overflow:hidden;background:#0f0f2e}
+.title-view{position:absolute;inset:0}.title-view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.title-screen .title-logo{position:absolute;top:max(5.6%,env(safe-area-inset-top));left:50%;width:min(83%,40dvh);margin:0;padding:0;transform:translateX(-50%);filter:drop-shadow(0 3px 7px #07041cb0)}
+.title-logo img{display:block;width:100%;height:auto}
+.title-actions{position:absolute;left:50%;bottom:max(6.4%,calc(env(safe-area-inset-bottom) + 10px));display:grid;gap:clamp(7px,1.25dvh,13px);width:min(77%,430px);transform:translateX(-50%)}
+.title-screen .title-actions button.oct{--cut:12px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:clamp(44px,5.1dvh,58px);padding:4px 14px;font-size:clamp(17px,2.35dvh,22px);text-align:center;cursor:pointer}
+.title-actions .oct:after{inset:2px}
+.title-screen .title-actions button.title-button{--edge:#35cdf0;--fill:linear-gradient(#141a4c,#0c1038);color:#f5f7ff;filter:drop-shadow(0 0 4px #2fc7f055)}
+.title-screen .title-actions button.gold-button{--edge:#ffe09a;--fill:radial-gradient(ellipse at 50% 45%,#ffd15e,#f3a92c 62%,#dd8a17);color:#1a1230;filter:drop-shadow(0 0 9px #ff9d2e99)}
+.title-screen .title-actions button.oct:focus-visible:enabled{--edge:#fff;filter:drop-shadow(0 0 8px #bff3ff)}
+@media(hover:hover){.title-screen .title-actions button.title-button:hover:enabled{--edge:#d9fbff;--fill:linear-gradient(#1f2a6c,#121850)}}
+.title-screen .title-actions button:disabled{--edge:#3a5a7c;color:#8394b8;filter:none;cursor:default}
+.title-screen .title-actions small{color:inherit;font:400 13px/1.2 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.title-screen .title-goodbye{margin:0 0 10px;color:#f5f7ff;font-size:17px;line-height:1.45;text-align:center;text-shadow:0 1px 6px #07041c}
+/* Studio */
+.studio{position:absolute;inset:0;z-index:2;display:grid;align-content:center;justify-items:center;gap:12px;background:#000;color:#f5f1e8;text-align:center;cursor:pointer}
+.studio img{max-width:62%;max-height:34%}
+.studio strong{font:600 clamp(28px,8.6vw,46px)/1.1 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.title-screen .studio small{color:#b9b3a6;font:400 15px/1.3 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.14em;text-transform:lowercase}
+.opening .title-logo,.opening .title-actions{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .studio>*{animation:studio-in 1.1s .25s ease-out both}.studio>small{animation-delay:.85s}
+ .title-logo,.title-actions{transition:opacity 1.1s .55s ease-out}
+ @keyframes studio-in{from{opacity:0;transform:scale(.965)}to{opacity:1;transform:none}}
+}
+/* Téléphone couché : la scène à gauche, les boutons à droite. */
+@media(max-height:500px) and (min-aspect-ratio:1/1){
+ .title-view{right:auto;width:52%}
+ .title-view:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 78%,#0f0f2e)}
+ .title-screen .title-logo{top:5%;width:74%;z-index:1}
+ .title-actions{left:auto;right:5%;bottom:auto;top:50%;width:39%;gap:7px;transform:translateY(-50%)}
+}

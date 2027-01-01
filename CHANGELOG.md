@@ -1,5 +1,6 @@
 # Journal des modifications
 
+- Menu principal animé : le héros et Aurek face à Geboth, passages de vaisseaux, emplacement pour le logo du studio. « Quitter » y ramène, « Nouvelle partie » lance la cinématique.
 - Nouvelles coiffures du héros garçon et d’Aurek en jeu. Poses assises pour le futur menu principal rangées dans `reserve/menu-principal/`.
 - Bâton : tenue à deux mains en diagonale, squelette avec coudes et genoux, course vers la cible, frappe en arc et retour sans pieds qui glissent. Page de test des animations.
 - Combat : nouvelles animations d’attente, de tir, de rafale, de coup reçu, d’abri et de K.-O. sur un squelette commun ; droïdes aux gestes saccadés.

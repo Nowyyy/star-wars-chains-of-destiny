@@ -21,10 +21,11 @@
 | [dist/combat-config.json](../../dist/combat-config.json) | Configuration du simulateur |
 | [dist/battle-stage.js](../../dist/battle-stage.js) | Caméra, projection et rendu des scènes de combat ; BattleStage |
 | [dist/actors.js](../../dist/actors.js) | Modèles procéduraux, accessoires et sprites |
-| [dist/battle.css](../../dist/battle.css) | Portraits et écran d’accueil |
+| [dist/battle.css](../../dist/battle.css) | Portraits |
+| [dist/accueil/](../../dist/accueil/) | Écran titre : menu principal et logo du studio ([détails](MENU_PRINCIPAL.md)) |
 | [dist/donnees/monde.json](../../dist/donnees/monde.json) | Noms et objectifs |
 | [dist/dialogues/](../../dist/dialogues/) | Catalogues de dialogues |
-| [tests/](../../tests/) | 25 scripts de vérification indépendants ; `helpers.js` charge le combat dans l’ordre d’`index.html` |
+| [tests/](../../tests/) | 26 scripts de vérification indépendants ; `helpers.js` charge le combat dans l’ordre d’`index.html` |
 | dist/*.webp et clone-portrait.png | [Ressources visuelles](../art/ART_DIRECTION.md) |
 
 ## Flux de jeu

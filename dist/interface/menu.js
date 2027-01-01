@@ -14,8 +14,10 @@ async function loadMenuConfig(){
 function menu(){openMenu(introSession?'systeme':'groupe')}
 function openMenu(tab='groupe',options={}){
  if(gameMenu){gameMenu.show(tab,options);return}
- if(locked||paused||scene!=='walk'||transition||testBattle||combatView.loading)return;
- stop();paused=true;document.body.classList.add('menu-seen');
+ // Depuis l'écran titre, seul l'onglet des options est proposé.
+ const fromTitle=scene==='title';
+ if(!fromTitle&&(locked||paused||scene!=='walk'||transition||testBattle||combatView.loading))return;
+ stop();paused=true;if(!fromTitle)document.body.classList.add('menu-seen');
  const dialog=node('dialog','game-menu'),head=node('header','menu-head'),body=node('div','menu-body'),nav=node('nav','menu-nav');
  const title=node('h2'),symbol=node('span','menu-symbol'),exit=iconButton('close','Fermer le menu',()=>back());
  let parent=null,sheetClosed=null;
@@ -24,6 +26,7 @@ function openMenu(tab='groupe',options={}){
   const button=btn('',()=>gameMenu.show(id));button.innerHTML=ICONS[name]+'<span>'+label+'</span>';button.dataset.tab=id;
   button.disabled=id==='groupe'&&!!introSession;nav.append(button)
  }
+ nav.hidden=fromTitle;
  const panelSheet=node('section','oct menu-sheet');panelSheet.hidden=true;panelSheet.setAttribute('aria-live','polite');
  dialog.append(head,body,panelSheet,nav);document.body.append(dialog);
  // « parent » est défini dans un sous-écran : fermer ou Échap y ramène d'abord.

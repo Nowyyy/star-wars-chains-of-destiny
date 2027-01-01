@@ -1,4 +1,4 @@
-/* Portraits et accueil. */
+/* Portraits. */
 .team-portrait{display:block;width:52px;height:52px;border:1px solid #60838a;background-color:#080d12;background-size:cover;background-position:center top;background-repeat:no-repeat}
 .team-portrait-aurek,.face.aurek-face{background:#080d12}
 .team-portrait-aurek::before,.face.aurek-face::before{
@@ -7,7 +7,4 @@
  background-size:500% 100%;
  background-position:var(--aurek-x,0%) bottom;
 }
-.home #panel{background:#021729;border-top:1px solid #45dfff}
-.home #stage{display:none}
-.home #panel{margin:auto;width:min(92%,380px);padding:22px;border:1px solid #45dfff;border-radius:12px}
 
