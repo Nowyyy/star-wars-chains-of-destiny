@@ -74,14 +74,21 @@ function drawShots(view,fx){
  if(q<shots[0]&&charge>0)drawCharge(view,fx,charge);
  shots.forEach((start,k)=>drawProjectile(view,fx,start,k))
 }
-// A brief metallic sweep follows the weapon through its acceleration.
-function drawStaffSweep({a,q},{from,to}){
- const f=clamp01((q-.46)/.19),side=Math.sign(to.x-from.x)||1;
- c.save();c.globalAlpha=Math.sin(Math.PI*f)*.48;c.strokeStyle='#d2ccc1';
- c.lineWidth=(a.action==='staff_heavy'?3:1.9)*from.size;c.shadowBlur=0;
- c.beginPath();c.ellipse(from.x+side*7*from.size,from.chest-(a.action==='staff_heavy'?9:0)*from.size,
-  20*from.size,(a.action==='staff_heavy'?24:15)*from.size,0,side>0?-1.35:Math.PI-.3,side>0?.35:Math.PI+1.35);
- c.stroke();c.restore()
+// Traînée derrière le bout du bâton, le long de sa vraie trajectoire.
+function drawStaffSweep({a,q},{from}){
+ const {plan,home}=a.staff,T=Staff.TIME,now=q*a.duration/1000,points=[];
+ if(now<T.wound||now>T.end+.06)return;
+ for(let i=0;i<=12;i++){
+  const t=now-i*.011;if(t<T.wound-.02)break;
+  const f=Staff.frame(plan,t,home),rig=Staff.solve(f.pose),inner=rig.main.map((v,k)=>v+rig.dir[k]*13);
+  points.push([rig.tip,inner].map(p=>{const [x,y]=Rig.screen(p,f.angle);return [f.x+x*plan.size,f.y+y*plan.size]}))
+ }
+ c.save();c.shadowBlur=0;c.fillStyle='#e9f4ff';
+ for(let i=1;i<points.length;i++){
+  const [a0,b0]=points[i-1],[a1,b1]=points[i];c.globalAlpha=.42*(1-i/points.length);
+  c.beginPath();c.moveTo(...a0);c.lineTo(...a1);c.lineTo(...b1);c.lineTo(...b0);c.fill()
+ }
+ c.restore()
 }
 function drawStaffSparks({a,q},{s,hitX,hitY}){
  const f=(q-a.impactAt)/(a.action==='staff_heavy'?.24:.15);
@@ -120,7 +127,24 @@ function drawImpacts({a,q},{s,hitX,hitY}){
   c.restore()
  })
 }
-function drawOutcome({a,q,offensive,w},{from,to,s}){
+// Souffle, étincelles et fumée quand un droïde explose.
+function drawBlast({x,chest,size:s,death}){
+ const t=death.t;if(t<0||t>.9)return;
+ const f=clamp01(t/.3),y=chest;
+ c.save();c.globalCompositeOperation='lighter';BattleStage.light(c,x,y,(12+22*f)*s,'255,170,72',1-f);c.restore();
+ c.save();c.globalAlpha=1-f;c.strokeStyle='#ffe2a6';c.lineWidth=(3.4-2.6*f)*s;c.beginPath();c.arc(x,y,(5+20*f)*s,0,Math.PI*2);c.stroke();c.restore();
+ for(let n=0;n<16;n++){
+  const u=clamp01(t/(.3+(n%5)*.06)),angle=n*2.4,r=(4+(14+n%7*2)*Math.sqrt(u))*s,X=x+Math.cos(angle)*r,Y=y+Math.sin(angle)*r*.8+14*s*u*u;
+  if(u<1){c.globalAlpha=1-u;beam(X,Y,X-Math.cos(angle)*2.4*s,Y-Math.sin(angle)*2*s,n%3?'#ffd27a':'#fff7dc',s*.5)}
+ }
+ for(let n=0;n<9;n++){
+  const u=clamp01((t-.04)/.85),angle=n*.7+.4,r=(3+11*Math.sqrt(u))*s;
+  c.globalAlpha=.34*Math.sin(Math.PI*Math.min(1,u*1.05));c.fillStyle=n%2?'#5b5157':'#7c6f6c';
+  c.beginPath();c.arc(x+Math.cos(angle)*r,y-6*s*u+Math.sin(angle)*r*.6,(2.5+4*u)*s,0,Math.PI*2);c.fill()
+ }
+ c.globalAlpha=1
+}
+function drawOutcome({a,q,offensive,melee,w},{from,to,s}){
  const f=clamp01((q-a.impactAt)/(1-a.impactAt)),support=!offensive;
  c.globalAlpha=1-easeBattle((f-.72)/.28);
  c.shadowBlur=9;c.shadowColor=support?'#48ffba':'#ff922b';
@@ -131,11 +155,11 @@ function drawOutcome({a,q,offensive,w},{from,to,s}){
  }
  const text=support?(CombatCore.actions[a.action].heals?'+'+a.healing:'Protégé'):a.hit?'−'+a.damage:a.coverHit?'Abri −'+a.absorbed:'Raté';
  const color=support?'#7df2b4':a.hit?'#ffb3a8':'#ffffff';
- // Beside an opponent, whose tag already sits above the head; above an ally.
- const side=to.bot?to.x+(from.x<to.x?-24:24)*s:to.x,y=to.bot?to.chest-10*s-4*f*s:to.top-(6+4*f)*s;
+ // Beside an opponent, whose tag already sits above the head; above an ally, or when the attacker stands beside it.
+ const beside=to.bot&&!melee,side=beside?to.x+(from.x<to.x?-24:24)*s:to.x,y=beside?to.chest-10*s-4*f*s:to.top-(6+4*f)*s;
  if(a.hit&&a.criticals){
   // Près d'un droïde, le cadre s'arrête au bord du corps : l'étiquette reste lisible.
-  const way=to.bot?(from.x<to.x?-1:1):0;drawCritical(criticalLabel(a),text,to.x+way*11*s,to.bot?to.chest+2*s:y,f,w,way);return}
+  const way=beside?(from.x<to.x?-1:1):0;drawCritical(criticalLabel(a),text,to.x+way*11*s,beside?to.chest+2*s:y-6*s,f,w,way);return}
  drawChip(text,side,y,color,a.hit?'#ff8d80':support?'#4fbf8f':'#9fc4dc',w)
 }
 // Larger golden label, with a short pop on impact.
@@ -174,7 +198,7 @@ function drawEffects(view){
  c.lineCap='round';
  if(a.action==='grenade')drawGrenade(view,fx);
  else if(offensive&&!melee)drawShots(view,fx);
- if(melee&&q>.46&&q<.65)drawStaffSweep(view,fx);
+ if(melee&&a.staff)drawStaffSweep(view,fx);
  if(melee&&contact)drawStaffSparks(view,fx);
  if(offensive&&contact&&!melee)drawImpacts(view,fx);
  if(a.hitApplied&&!CombatCore.actions[a.action].self)drawOutcome(view,fx)

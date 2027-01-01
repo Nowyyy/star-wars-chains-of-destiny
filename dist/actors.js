@@ -1,5 +1,6 @@
-// Orthographic character renderer. Local axes: right, up, forward.
-const models=new Map(),W3=208,H3=196,depth=new Float32Array(W3*H3);
+// Orthographic character renderer. Local axes: right, up, forward. Fighters are drawn on the skeleton of combat/rig.js.
+// Image large pour un corps projeté, son arme ou des débris.
+const models=new Map(),WIDE=368,HEIGHT=196,HEADROOM=32,depth=new Float32Array(WIDE*(HEIGHT+HEADROOM));
 let heading=.45;
 // Cache recurring idle frames separately so short attack sequences cannot evict them.
 const idleModels=new Map();
@@ -10,47 +11,26 @@ function actor3d(id,angle,step,armed,pose=null){
  if(cache.has(key))return cache.get(key);
  function remember(){
   pen.putImageData(img,0,0);
-  if(cache.size>=(pose?.loop?216:100))cache.delete(cache.keys().next().value);
+  if(cache.size>=(pose?.loop?324:60))cache.delete(cache.keys().next().value);
   cache.set(key,out);return out
  }
+ const W3=pose?.debris||pose?.rig?.wide?WIDE:208,top=pose?HEADROOM:0,H3=HEIGHT+top;
  const out=document.createElement('canvas');out.width=W3;out.height=H3;
+ out.shift=pose?.rig?.shift||0;out.top=top/4;
  const pen=out.getContext('2d'),img=pen.createImageData(W3,H3),pixels=img.data;
  depth.fill(-999);
  const yaw=Math.sin(angle),front=Math.cos(angle),pitch=armed?.15:.34,cp=Math.cos(pitch),sp=Math.sin(pitch);
- let weapon=false,head=false;
- const spin=Math.sin(pose?.scan||0),cs=Math.cos(pose?.scan||0);
- const tilt=Math.sin(pose?.nod||0),ctilt=Math.cos(pose?.nod||0);
- let headY=23,headZ=0;
+ let head=false;
+ // En combat, toutes les pièces suivent le squelette. « limb » dessine en coordonnées directes, ou avec sa propre transformation.
+ const rig=pose?.rig||(id===6?Rig.solve(Motion.pose({body:'droid',weapon:'carbine'})):null),originX=W3/2-4*(rig?.shift||0);let limb=null;
  function project(x,y,z){
-  if(pose){
-   const upper=Math.max(0,Math.min(1,(y-(id===6?12:11))/6));
-   if(head){
-    const Y=y-headY,Z=z-headZ;
-    const f=Y*tilt+Z*ctilt;
-    y=headY+Y*ctilt-Z*tilt;
-    z=headZ+f*cs-x*spin;
-    x=x*cs+f*spin
-   }
-   if(id!==6){
-    const t=Math.max(0,Math.min(1,(y-3.3)/9));
-    if(weapon){y+=(pose.grip||0)*(1+.045*(z-4))+pose.aim*5.2+pose.kick;z-=pose.kick*1.6}
-    z+=Math.sin(t*Math.PI)*pose.duck*3-t*pose.duck*1.8;
-    y-=t*(pose.duck*7+pose.fall*6)
-   }
-   if(pose.bodyTurn){
-    const a=pose.bodyTurn*upper,co=Math.cos(a),si=Math.sin(a),X=x,Z=z;
-    x=X*co+Z*si;z=Z*co-X*si
-   }
-   z+=upper*(pose.lean||0);
-   z-=upper*(pose.kick*.72+pose.hit*(id===6?1.2:3.3));
-   y+=upper*(pose.breath||0)
-  }
+  if(rig&&limb!==true)[x,y,z]=(limb||(head?rig.head:rig.torso))([x,y,z]);
   const d=z*front-x*yaw;
-  return [104+4*(x*front+z*yaw),165-4*(y*cp-d*sp),y*sp+d*cp]
+  return [originX+4*(x*front+z*yaw),165+top-4*(y*cp-d*sp),y*sp+d*cp]
  }
  function muzzle(...xyz){
   const [x,y]=project(...xyz);
-  out.muzzle=[(x-104)/4,(y-165)/4]
+  out.muzzle=[(x-originX)/4,(y-165-top)/4]
  }
  function triangle(a,b,d,col){
   let x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],u=d[0]-a[0],v=d[1]-a[1],w=d[2]-a[2],det=x*v-y*u;
@@ -87,38 +67,67 @@ function actor3d(id,angle,step,armed,pose=null){
  const bot=id===2||id===3,mara=id===1,guard=id===4,boss=id===5,cloth=aurek?0x453731:player?0x593942:[0x724032,0x138f94,0xe29b54,0x547080,white,0xbe712e][id];
  const skin=boss?0xbf7852:aurek?0xd89a70:0xf5ab77,hair=mara?0x9c3025:aurek?0x322722:0x301f25,wide=boss||id===3?1.27:1;
  let lift=Math.abs(step)*.64;
+ // Segment entre deux points, plus fin vers le bout si besoin.
+ function rod(a,b,r,color,end=r){
+  const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz);
+  const cross=Math.hypot(dx,dz),u=cross?[dz/cross,0,-dx/cross]:[1,0,0];
+  const v=[(dy*u[2]-dz*u[1])/len,(dz*u[0]-dx*u[2])/len,(dx*u[1]-dy*u[0])/len];
+  let previous;
+  for(let i=0;i<=10;i++){
+   const t=i*Math.PI/5,ring=[[a,r],[b,end]].map(([p,w])=>project(...p.map((x,j)=>x+w*(u[j]*Math.cos(t)+v[j]*Math.sin(t)))));
+   if(previous){triangle(previous[0],previous[1],ring[0],color);triangle(previous[1],ring[1],ring[0],color)}previous=ring
+  }
+ }
+ const ball=(p,r,color)=>e(...p,r,r,r,color);
+ // Repère du pied : position, orientation, pointe relevée.
+ const inFoot=f=>{const co=Math.cos(f.yaw),si=Math.sin(f.yaw),cp=Math.cos(f.pitch),sp=Math.sin(f.pitch);
+  return ([x,y,z])=>{const Y=y*cp-z*sp,Z=z*cp+y*sp;return [f.x+x*co+Z*si,f.y+Y,f.z+Z*co-x*si]}};
+ const metalStaff=()=>{rod([0,0,-3.8],[0,0,21.2],.62,0x899aa4);rod([0,0,18.2],[0,0,21.2],.84,0xc7c5b8);rod([0,0,-3.8],[0,0,-1.9],.8,0xc7c5b8);rod([0,0,-1.5],[0,0,10.5],.78,0x394756)};
+ // Repère de l'arme : origine à la main principale, z vers le canon.
+ const inWeapon=()=>{const {main,side,normal,dir}=rig;return ([x,y,z])=>main.map((v,i)=>v+side[i]*x+normal[i]*y+dir[i]*z)};
+ // Main refermée sur l'arme ou, si elle est libre, simple poing.
+ function fist(k,r,color){
+  const {at:d,side}=rig.grips[k],free=rig.loose[k]>.15;
+  ball(rig.hands[k].map((v,i)=>v+(free?0:rig.normal[i]*side*.35)),free?r+.25:r,color);
+  if(!free&&rig.weapon==='staff')rod(...[-.95,.95].map(q=>rig.main.map((v,i)=>v+rig.dir[i]*(d+q))),r-.07,color)
+ }
  // Articulated battle droid. Local coordinates in model units.
  if(id===6){
   const bone=0xefd39a,sand=0xc4a16d,bronze=0x846548,joint=0x393133,gun=0x242330;
   function link(x,y,z,Y,Z,r,col){
    solid(x,(y+Y)/2,(z+Z)/2,r,Math.hypot(Y-y,Z-z)/2,r,col,1,Math.atan2(Z-z,Y-y))
   }
-  function strut(p,q,r,color){
-   const [dx,dy,dz]=q.map((v,i)=>v-p[i]),len=Math.hypot(dx,dy,dz),l=Math.hypot(dx,dz);
-   const u=[dz/l,0,-dx/l],v=[-dy*dx/(l*len),l/len,-dy*dz/(l*len)];
-   let prev;
-   for(let i=0;i<=10;i++){
-    const a=i*Math.PI/5;
-    const ring=[p,q].map(pt=>project(...pt.map((n,j)=>n+r*(u[j]*Math.cos(a)+v[j]*Math.sin(a)))));
-    if(prev){triangle(prev[0],prev[1],ring[0],color);triangle(prev[1],ring[1],ring[0],color)}
-    prev=ring
-   }
-  }
   function axle(x,y,z,r){
    for(const [offset,size,col] of [[0,1,joint],[.48,.88,sand],[.78,.65,bronze],[.9,.38,joint]]){
     solid(x+Math.sign(x)*offset*r,y,z,size*r,.24*r,size*r,col,1,0,Math.PI/2)
    }
   }
-  const bend=pose?.fall||0,H=12-4*bend,S=21-7*bend+lift,lean=1+3*bend-2*(pose?.hit||0);
-  for(const a of [-1,1]){
-   const x=a*2.65,f=-a*2.25,k=2.2+f*.72+3*bend;
-   B(x,.46,f+1,1.45,.42,2.55,joint);
-   e(x,1,f+.9,1.48,1.1,2.65,sand);B(x,1.4,f,.82,.6,1,bronze);
-   link(x,1,f,6.6,k,.87,joint);link(x,2,f,5.9,k,1.21,sand);
-   link(x,3,f+.84,5.6,k+.85,.35,bone);axle(x,1.7,f,.86);
-   link(x,6.6,k,H,0,.98,bronze);link(x,7,k,H-1,0,1.28,bone);
-   axle(x,6.6,k,1.41);axle(x,H,0,1.46);
+  const H=12,S=21,lean=1;
+  const carbine=()=>{
+   B(0,0,1,.82,.88,4.76,gun);B(0,-1.2,0,.57,1.07,.59,black);B(0,1,2,.49,.45,2.36,steel);link(0,0,5,0,11,.47,gun);
+   for(let j of [5,6,9,10])link(0,0,j,0,j+.56,.69,j===9?steel:black);e(0,0,11,.34,.34,.2,0xff6532)
+  };
+  // Explosé : la tête, les membres, l'arme et une poignée de petites pièces.
+  const placed=({at,spin,tilt})=>{const c=Math.cos(spin),s=Math.sin(spin),C=Math.cos(tilt),T=Math.sin(tilt);return ([x,y,z])=>{const Y=y*C-z*T,Z=z*C+y*T;return [at[0]+x*c+Z*s,at[1]+Y,at[2]+Z*c-x*s]}};
+  const scattered=pose?.debris;
+  if(scattered){
+   for(const part of scattered){
+    const q=part.size,color=[bone,sand,bronze,joint][part.tone];limb=placed(part);
+    if(part.kind==='torso'){e(0,0,0,4.16,4.35,2.7,sand);for(const a of [-1,1])e(a*1.35,.6,.75,1.92,3.28,1.84,bone);B(0,.5,-2.8,2.48,3,1,bronze)}
+    else if(part.kind==='limb'){rod([0,0,-2.7],[0,0,2.7],1.1,part.tone%2?sand:bone);ball([0,0,2.9],1.3,joint)}
+    else if(part.kind==='foot'){B(0,-.4,0,1.45,.42,2.55,joint);e(0,.2,0,1.48,1,2.65,sand)}
+    else if(part.kind==='gun')carbine();
+    else if(part.kind==='bit'){if(part.tone===1)rod([0,0,-q*1.5],[0,0,q*1.5],q*.5,color);else B(0,0,0,q*1.15,q*.5,q*.85,color)}
+   }
+   limb=null;out.muzzle=[0,-10]
+  }else for(const k of ['R','L']){
+   const hip=rig.hips[k],knee=rig.knees[k],ankle=rig.ankles[k],f=rig.feet[k],near=(p,q,u)=>p.map((v,i)=>v+(q[i]-v)*u);
+   limb=inFoot(f);B(0,.46,.6,1.45,.42,2.55,joint);e(0,1,.5,1.48,1.1,2.65,sand);B(0,1.4,-.4,.82,.6,1,bronze);
+   limb=true;rod(ankle,knee,.87,joint);rod(near(ankle,knee,.2),near(ankle,knee,.88),1.21,sand);ball(ankle,1,joint);
+   rod(knee,hip,.98,bronze);rod(near(knee,hip,.1),near(knee,hip,.84),1.28,bone);ball(knee,1.45,joint);ball(hip,1.5,joint);
+   limb=([x,y,z])=>{const co=Math.cos(f.yaw),si=Math.sin(f.yaw);return [knee[0]+x*co+z*si,knee[1]+y,knee[2]+z*co-x*si]};axle(-.55,0,0,1.15);axle(.55,0,0,1.15);limb=null
   }
+  if(!scattered){
   B(0,H,0,2.65,1.35,1.68,sand);
   link(0,H,0,S-2,lean,1.13,joint);
   for(let a of [-1,1])link(a*.91,H,0,S-1,lean,.49,sand);
@@ -133,10 +142,12 @@ function actor3d(id,angle,step,armed,pose=null){
    B(a*2.25,S-.6,lean+2.35,.27,.39,.11,bronze);
    link(a*1.55,H+.65,0,S-4,lean-.5,.29,bronze)
   }
-  const N=S+7.3-2*bend,L=lean-1+4*bend;
-  link(0,S,lean,N,L,.79,bronze);
-  for(const a of [-1,1])link(a*.59,S,lean+.9,N,L+.4,.34,bone);
-  head=true;headY=N;headZ=L;
+  }
+  const N=S+7.3,L=lean-1;
+  if(!scattered){link(0,S,lean,N,L,.79,bronze);for(const a of [-1,1])link(a*.59,S,lean+.9,N,L+.4,.34,bone)}
+  head=true;
+  // La tête garde son dessin, déplacée avec sa pièce.
+  if(scattered){const move=placed(scattered.find(part=>part.kind==='head'));limb=([x,y,z])=>move([x,y-N,z-L])}
   // Rounded crown, sloping faceplate and narrow ceramic nose cap.
   let last;
   for(const [z,y,r,h,col] of [
@@ -156,26 +167,16 @@ function actor3d(id,angle,step,armed,pose=null){
    solid(a*3.13,N+.06,L+2.06,.07,.085,.94,sand,2,.32);
    e(a*1.36,N-1.56,L-2.67,.67,2.86,.89,sand,0,.11);
   }
-  head=false;
-  const aim=pose?.aim||0,R=pose?.kick||0,G=S-4+(pose?.grip||0)+3*aim+R-4*bend,Z=7-1.6*R;
-  for(const a of [-1,1]){
-   const x=a*4.05,el=S-6+aim*2,hand=a>0?Z+4:Z-.5;
-   const elbow=[x+a*.8,el,2.4+aim*1.6],shoulder=[x,S,lean];
-   axle(x,S,lean,1.62);strut(shoulder,elbow,.86,bronze);
-   strut(shoulder,shoulder.map((v,i)=>v*.35+elbow[i]*.65),1.12,sand);
-   axle(...elbow,1.02);
-   for(const j of [-1,1]){
-    strut([elbow[0],el+j*.44,elbow[2]],[1.9,G-1+j*.44,hand],.36,j>0?bone:bronze)
-   }
-   B(1.9,G-.75,hand,.86,.89,.76,joint);
-   for(let i=-1;i<=1;i++)B(2.71,G-.57,hand+i*.45,.27,.66,.15,sand)
+  head=false;limb=null;
+  if(scattered)return remember();
+  for(const k of ['R','L']){
+   const shoulder=rig.shoulders[k],elbow=rig.elbows[k],hand=rig.hands[k];
+   limb=true;ball(shoulder,1.65,joint);rod(shoulder,elbow,.86,bronze);rod(shoulder,shoulder.map((v,i)=>v*.35+elbow[i]*.65),1.12,sand);ball(elbow,1.1,joint);
+   // Avant-bras à deux tiges.
+   for(const j of [-1,1]){const shift=p=>[p[0],p[1]+j*.44,p[2]];rod(shift(elbow),shift(hand),.38,j>0?bone:bronze)}
+   fist(k,.95,joint)
   }
-  B(1.9,G,Z+1,.82,.88,4.76,gun);B(1.9,G-.95,Z,.57,1.07,.59,black);
-  B(1.9,G+1,Z+2,.49,.45,2.36,steel);
-  link(1.9,G,Z+5,G,Z+11,.47,gun);
-  for(let j of [5,6,9,10])link(1.9,G,Z+j,G,Z+j+.56,.69,j===9?steel:black);
-  muzzle(1.9,G,Z+11);
-  e(1.9,G,Z+11,.34,.34,.2,0xff6532);
+  limb=inWeapon();carbine();limb=true;muzzle(...rig.tip);limb=null;
   return remember();
  }
  if(guard){
@@ -194,7 +195,13 @@ function actor3d(id,angle,step,armed,pose=null){
     last=ring
    }
   }
-  for(let a of [-1,1]){
+  if(rig)for(const k of ['R','L']){
+   const hip=rig.hips[k],knee=rig.knees[k],ankle=rig.ankles[k],near=(p,q,u)=>p.map((v,i)=>v+(q[i]-v)*u),f=rig.feet[k];
+   limb=true;ball(hip,2,joint);rod(hip,knee,1.75,joint);rod(near(hip,knee,.16),near(hip,knee,.84),2.2,shell,1.95);ball(knee,1.7,joint);
+   rod(knee,ankle,1.6,joint);rod(near(knee,ankle,.22),near(knee,ankle,.92),2,shell,1.8);
+   const co=Math.cos(f.yaw),si=Math.sin(f.yaw);limb=([x,y,z])=>[knee[0]+x*co+z*si,knee[1]+y,knee[2]+z*co-x*si];e(0,0,1.25,1.55,1.6,.95,white);
+   limb=inFoot(f);e(0,1.4,.4,2.04,1.37,3.1,shell);B(0,.45,.4,1.91,.45,2.65,joint);limb=null
+  }else for(let a of [-1,1]){
    let x=a*2.85,z=a*(step*3.2+.65),k=Math.max(0,step*a)*1.6;
    e(x,8.5+lift,z*.55,1.98,4.4,1.88,joint,0,-z*.11);
    e(x,9.7+lift,z*.4,2.13,3.05,2.09,shell,0,-z*.11);
@@ -209,6 +216,20 @@ function actor3d(id,angle,step,armed,pose=null){
   plate(0,19,3.72,.1,1.72,.09,steel);
   for(let i=-2;i<=2;i++)plate(i*1.83,13.2,3.28-i*i*.21,.82,.86,.54,i?white:trim);
   plate(0,18,-3.45,3.8,2.8,.89,white);plate(0,18,-4.41,2,.61,.12,steel);
+  if(rig){
+   for(const k of ['R','L']){
+    const shoulder=rig.shoulders[k],elbow=rig.elbows[k],hand=rig.hands[k],near=(p,q,u)=>p.map((v,i)=>v+(q[i]-v)*u);
+    limb=true;ball(shoulder,2.65,shell);rod(shoulder,elbow,1.55,joint);rod(near(shoulder,elbow,.34),near(shoulder,elbow,.86),1.95,white);ball(elbow,1.55,joint);
+    rod(elbow,hand,1.3,joint);rod(near(elbow,hand,.14),near(elbow,hand,.74),1.75,shell,1.5);fist(k,1.25,joint)
+   }
+   limb=inWeapon();
+   if(rig.weapon==='staff')metalStaff();
+   else if(!pose.unarmed){
+    B(0,0,2,1.1,1.2,4.6,0x20232b);B(0,-1.6,0,.5,1.1,.7,black);B(0,1.9,1.4,.6,.62,2.4,joint);for(const q of [-.9,3.7])B(0,1.9,q,.78,.8,.4,0x343640);
+    B(0,.1,8.4,.66,.66,2.6,steel);B(0,.1,11.2,.86,.86,.9,joint)
+   }
+   limb=true;muzzle(...rig.tip);limb=null
+  }else{
   for(let a of [-1,1]){
    oval(a*5.7,17.4,.15,2.1,4,2.15,joint);
    oval(a*5.94,19.65,.12,2.65,2.28,2.73,shell);
@@ -228,6 +249,8 @@ function actor3d(id,angle,step,armed,pose=null){
   plate(.5,18.3,6,.86,.48,.54,steel);
   plate(.5,19,6,2.51,.64,.65,joint);
   for(let a of [-1,1])plate(.5+2*a,19,6,.4,.85,.82,0x343640);
+  }
+  head=true;
   // Rounded crown, separate brow gasket and continuous tapered faceplate.
   rings([[22,0,0],[22.6,4.75,4.6,trim],[23.25,5.76,5.64,white],[26,5.44,5.45,shell],[29,5.88,5.72,shell],[29.21,6,5.86,joint],[29.8,6,5.86,joint],[30,5.96,5.83,shell],[31.5,5.64,5.58,shell],[33,4.77,4.7,shell],[34.1,3.32,3.3,shell],[34.73,1.8,1.8,shell],[35,0,0,shell]]);
   for(let a of [-1,1]){
@@ -254,8 +277,20 @@ function actor3d(id,angle,step,armed,pose=null){
   }
   oval(0,23.15,6.2,1.63,.98,.79,white);
   for(let i=-1;i<=1;i++)plate(i*.59,23.18,6.98,.19,.53,.1,black);
+  head=false;
  }else{
- for(let side of [-1,1]){
+ if(rig){
+  const pants=aurek?0x99876a:player?0x47313b:0x343448;
+  for(const k of ['R','L']){
+   const hip=rig.hips[k],knee=rig.knees[k],ankle=rig.ankles[k],f=rig.feet[k];
+   limb=true;ball(hip,2.1,pants);rod(hip,knee,2.1,pants,1.8);ball(knee,1.85,black);rod(knee,ankle,1.75,black,1.7);
+   const co=Math.cos(f.yaw),si=Math.sin(f.yaw);
+   limb=([x,y,z])=>[knee[0]+x*co+z*si,knee[1]+y,knee[2]+z*co-x*si];e(0,0,1.25,1.5,1.55,.95,leather);
+   limb=inFoot(f);
+   C(0,2.9,-.5,1.85,1.3,1.85,black);C(0,3.9,-.5,1.98,.46,1.92,leather);
+   e(0,1.55,.4,2.1,1.55,3.1,black);B(0,.5,.4,1.88,.5,2.75,0x272435);limb=null
+  }
+ }else for(let side of [-1,1]){
   const X=side*2.35*wide,Z=side*(step*3.4+(armed?1.6:.3)),Y=Math.max(0,step*side)*1.6;
   e(X,9+lift,Z*.36,bot?1.2:2.16,4.3,1.94,bot?steel:aurek?0x99876a:player?0x47313b:0x343448,0,Z*-.11);
   e(X,6+Y,Z,1.96,2,2,black);
@@ -275,53 +310,27 @@ function actor3d(id,angle,step,armed,pose=null){
   for(const a of [-1,1]){B(a*2.7,17.1+Y,4.05,.48,5.1,.3,player?0x33212b:0x3e302b);B(a*4.4,19.5+Y,.1,1.25,1.2,2.4,player?shoulderGold:0x9e782e)}
   B(0,12.5+Y,3.95,1.3,.77,.26,0x8c8172);
  }
- if(pose?.staff){
-  // The two hands share the same rotating shaft, with forearms linked to each wrist.
-  const angle=pose.staffSwing||0,cs=Math.cos(angle),sn=Math.sin(angle);
-  // Keep the full shaft outside the torso as both hands raise and swing it.
-  const pivot=[-7.5*wide,16+Y+(pose.staffLift||0),Math.max(9.8,5+(pose.staffReach||0))],axis=[0,-sn,cs];
-  const point=d=>[pivot[0],pivot[1]+axis[1]*d,pivot[2]+axis[2]*d];
-  function rod(a,b,r,color){
-   const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz);
-   const cross=Math.hypot(dx,dz),u=cross?[dz/cross,0,-dx/cross]:[1,0,0];
-   const v=[(dy*u[2]-dz*u[1])/len,(dz*u[0]-dx*u[2])/len,(dx*u[1]-dy*u[0])/len];
-   let previous;
-   for(let i=0;i<=10;i++){
-    const t=i*Math.PI/5,ring=[a,b].map(p=>project(...p.map((x,j)=>x+r*(u[j]*Math.cos(t)+v[j]*Math.sin(t)))));
-    if(previous){triangle(previous[0],previous[1],ring[0],color);triangle(previous[1],ring[1],ring[0],color)}previous=ring
-   }
+ if(rig){
+  const {shoulders,elbows,hands}=rig;
+  limb=true;
+  for(const k of ['R','L']){
+   ball(shoulders[k],2.35,player?shoulderGold:cloth);rod(shoulders[k],elbows[k],1.75,cloth,1.6);ball(elbows[k],1.65,black);
+   rod(elbows[k],hands[k],1.45,black,1.2);fist(k,1.25,leather)
   }
-  rod(point(-11),point(14),.65,0x899aa4);
-  // Contrast the striking end against the two-handed central grip.
-  rod(point(11),point(14),.82,0xc7c5b8);
-  rod(point(-4),point(4),.84,0x394756);
-  for(const [side,d] of [[-1,-3],[1,3]]){
-   const shoulder=[side*5.25*wide,18+Y,0],hand=point(d);
-   // Bend both elbows forward, keeping the cross-body forearm in front of the torso.
-   const elbow=[side*6.4*wide,(shoulder[1]+hand[1])/2-1.1,7.8];
-   e(...shoulder,2.1,2.1,2.1,player?shoulderGold:cloth);
-   rod(shoulder,elbow,1.55,cloth);e(...elbow,1.65,1.65,1.65,black);
-   rod(elbow,hand,1.25,black);e(...hand,1.45,1.45,1.45,leather)
+  limb=inWeapon();
+  if(rig.weapon==='staff')metalStaff();
+  else if(!pose.unarmed){
+   B(0,0,2,1.22,1.45,4.5,black);B(0,-1.7,0,.55,1.1,.7,black);B(0,1.7,1,.68,.42,2.7,steel);
+   B(0,.2,8,.7,.74,3.4,steel);B(0,.2,11,1,1,1,black);B(0,.2,12.1,.55,.55,.15,ice)
   }
-  muzzle(...point(14))
+  limb=true;muzzle(...rig.tip);limb=null
  }else{
  for(let a of [-1,1]){
-  const X=a*5.25*wide,t=armed?1.2:-step*a;
+  const X=a*5.25*wide,t=-step*a;
   e(X,17+Y,t,1.94,3.4,1.9,bot?steel:cloth,0,-t*.33);
-  e(X,19.5+Y,0,2.45,2.1,2.55,player?shoulderGold:bot||guard?cloth:leather);
-  weapon=!!pose;
-  e(X,14.4+Y,t*2.35,1.68,2.9,1.64,black,0,armed?-1.12:-t*.28);
-  e(X,armed?14.7:11.9+Y,t*3.1,1.65,1.75,1.65,leather);weapon=false;
- }
- if(armed||guard){
-  weapon=true;muzzle(-5,15.2,17.1);
-  if(pose?.staff){
-   const swing=pose.staffSwing||0;
-   solid(-5,15,7, .65, .65, 13,0x899aa4,1,swing);
-   solid(-5,15,7, .85, .85, 2,0x394756,1,swing);
-  }else if(!pose?.unarmed){
-  B(-5,15,7,1.22,1.45,4.5,black);B(-5,16.7,6,.68,.42,2.7,steel);B(-5,15.2,13,.7,.74,3.4,steel);B(-5,15.2,16,1,1,1,black);B(-5,15.2,17.1,.55,.55,.15,bot?0xff492b:ice);}
-  weapon=false
+  e(X,19.5+Y,0,2.45,2.1,2.55,player?shoulderGold:bot?cloth:leather);
+  e(X,14.4+Y,t*2.35,1.68,2.9,1.64,black,0,-t*.28);
+  e(X,11.9+Y,t*3.1,1.65,1.75,1.65,leather)
  }
  }
  if(bot||guard){
@@ -344,9 +353,9 @@ function actor3d(id,angle,step,armed,pose=null){
   }
  }else{
   head=true;
-  for(let a of [-1,1])e(a*4.85,26+Y,0,1.1,1.52,1,skin);
+  for(let a of [-1,1])e(a*(aurek||id===0?5.15:4.85),26+Y,0,1.1,1.52,1,skin);
   for(let i=0;i<7;i++)B(-3+i,20+Y-i,3.6,.61,.8,.41,i===3?gold:0x352a2a);
-  e(0,26.8+Y,0,aurek?5.55:5.1,aurek?5.3:5.87,4.9,skin);
+  e(0,26.8+Y,0,aurek?5.16:5.1,aurek?5.3:5.87,4.9,skin);
   e(0,25.9+Y,4.75,aurek?1.05:.71,aurek?.65:.83,.66,skin);
   B(0,24.25+Y,4.45,1.04,.17,.26,0x673439);
   for(let a of [-1,1]){
@@ -356,14 +365,57 @@ function actor3d(id,angle,step,armed,pose=null){
   if(boss){
    e(0,23+Y,2,4.67,2.66,3,steel);e(0,24.55+Y,4.85,2.67,.82,1,0xc0ad98)
   }else{
-   if(aurek){
-    // Distinct undercut: close-cropped right side, taller swept-up hair on top.
-    e(0,31.1+Y,-.4,5.05,2.5,4.85,hair);
-    e(-2.2,28.5+Y,-2.1,3.25,3.4,3.5,hair);
-    for(let k=-2;k<=2;k++)e(k*1.6-.6,33+Y+Math.cos(k)*.7,1.8,1.65,2.1,2.1,hair,0,-.4,-.23);
-    e(4.85,29+Y,-.6,.48,1.6,2.65,0x684d3c);
-    B(5.15,30.05+Y,.35,.12,.13,2.05,0xc09572);
-   }else if(id===0||female){
+   if(aurek||id===0){
+    // Mèches courbes, effilées vers la pointe : de A à D, guidées par B et C.
+    function wave(color,A,B,C,D,w){
+     let prev;
+     for(let k=0;k<=8;k++){
+      const t=k/8,q=1-t,P=A.map((a,j)=>a*q*q*q+3*B[j]*t*q*q+3*C[j]*t*t*q+D[j]*t*t*t)
+      const [dx,dy]=A.map((a,j)=>(B[j]-a)*q*q+2*(C[j]-B[j])*t*q+(D[j]-C[j])*t*t)
+      const l=Math.hypot(dx,dy)||1,r=w*(.6+.55*Math.sin(t*Math.PI*1.35))*(1-t*t)
+      let ring=[]
+      for(let j=0;j<8;j++){
+       const u=j*Math.PI/4,b=r*Math.cos(u)/l
+       ring.push(project(P[0]-dy*b,P[1]+Y+dx*b,P[2]+r*.82*Math.sin(u)))
+      }
+      if(prev)for(let j=0;j<8;j++){let h=(j+1)%8;triangle(prev[j],prev[h],ring[j],color);triangle(prev[h],ring[h],ring[j],color)}
+      prev=ring
+     }
+    }
+    const dark=0x491f20,mid=0x713326,lit=0x984331
+    if(aurek){
+      e(0,27.7+Y,-.85,5.62,4.85,4.77,0x884735)
+      e(0,28.2+Y,-2.8,4.63,5.08,3.06,dark)
+      e(.1,31.25+Y,-.2,5.73,3.18,5.24,mid)
+      wave(mid,[1,28,-4],[4,32,-4],[-3,32,-5],[-3.4,35.6,-2],2.08)
+      wave(lit,[3,31,-1],[3,35,-1],[-1.3,34.4,1],[-2.35,37.86,2],2.25)
+      wave(mid,[0,32,1],[-2,36,1],[-4,33,3],[-5,35,3],1.68)
+      wave(mid,[1,31,-2],[2,34,-2],[5,32,0],[5.3,35,1],1.62)
+      wave(dark,[-1,27,-4],[-1,32,-6],[5,29,-4],[7.1,33.2,-1],1.5)
+      wave(mid,[0,29,-3],[-2,33,-5],[-5,29,-4],[-7.15,32.9,-1],1.4)
+      wave(lit,[-2,31,3],[-.7,34,4],[4,30,5],[2,28,5.6],1.64)
+      wave(mid,[3,31,1],[5,30,2],[5.5,30,2],[6.45,31.3,2],1.2)
+      wave(dark,[-2,26,-4],[0,29,-6],[2,28,-6],[4,30,-4],1.21)
+    }else{
+      e(0,29.3+Y,-.56,6.03,4.95,5.65,mid)
+      e(0,27+Y,-2.32,5.39,4.52,3.76,dark)
+      for(let a of [-1,1]){
+       wave(mid,[a*1.5,31,-3],[a*5,33,-4],[a*5.3,28,-3],[a*7.84,30.4,-1],1.76)
+       wave(dark,[a*3,29,-3],[a*6,28,-3],[a*4.4,26,-3],[a*6.37,25.9,-2],1.41)
+       wave(mid,[a*1.5,29,-4],[a*4,28,-6],[a*3,25,-5],[a*5,23.5,-3],1.43)
+       wave(dark,[a,26,-3.9],[a*2.7,25,-5],[a*1.7,23,-4],[a*3.2,22,-3],1.3)
+       wave(mid,[a*3,32,2],[a*5,32,3],[a*4,29,4],[a*5.7,28,3],1.5)
+      }
+      wave(mid,[-1.3,31,-3],[.3,34,-3],[2,33,-2],[3.6,35.7,0],1.91)
+      wave(lit,[1.8,31,-2],[2.5,34,-1],[-1,36,0],[-3.4,35,1],1.46)
+      wave(mid,[1,30,-4],[-1,35,-4],[-5,31,-1],[-6.1,33,-.2],1.8)
+      wave(lit,[1,30,-5],[4,33,-3],[4,31,-1],[6.5,32.9,0],1.32)
+      wave(0x632825,[2,31,-4],[1,28,-7],[-2,30,-6],[-4,27,-5],1.56)
+      wave(0x572020,[2.8,28,-4],[1,26,-7],[-1,27,-6],[-2.2,24.5,-5],1.35)
+      wave(dark,[.7,26,-4],[-.9,25,-6],[.6,23,-4],[.2,21.5,-3.1],1.19)
+      wave(mid,[1,32,3],[1,31,5],[-3,32,5],[-4,28,4],1.64)
+    }
+   }else if(female){
     // Curved, tapering locks in head space, from crown to tip.
     const chestnut=0x663827,shade=0x482621,copper=0x844931;
     function lock(color,...sections){
@@ -383,23 +435,11 @@ function actor3d(id,angle,step,armed,pose=null){
      }
     }
     e(0,30+Y,-.6,5.75,4.35,5.52,chestnut);
-    if(female){
      // Rounded bob with an exposed ear and a longer front panel.
      lock(shade,[0,33,-1,3,3],[0,29,-1.7,6,4.65],[0,24,-2,5.9,4.25],[0,22,-1.9,4.9,3.35],[0,21.8,-2,0,0]);
      lock(chestnut,[-1.9,34,.5,.1,.1],[1,33,1.3,4,3],[3.6,30,2,2.65,2.6],[5,26,1,1.55,3],[4.6,22.2,2.2,.05,.05]);
      lock(copper,[-1.6,34.35,.2,.1,.1],[.6,33.2,2.5,2.7,2],[2.65,31,3.9,2.25,1.25],[4.5,28.8,3.3,1,.85],[5.3,25.1,3,.05,.05]);
      lock(chestnut,[-1.6,34.25,.4,.1,.1],[-3.4,32,1,2.2,3.4],[-4.7,29,.7,1.65,3],[-5.65,27.3,-1,.86,2],[-5.1,23.2,-2,.05,.05]);
-    }else{
-     e(0,28+Y,-2.5,5.35,3.95,3.48,shade);
-     for(const side of [-1,1]){
-      lock(chestnut,[side*3,33,0,.2,.2],[side*4.65,30,.4,1.45,3.6],[side*4.8,28,2,1,1.8],[side*4.45,26,2.6,0,0]);
-      lock(shade,[side*3,32,-2,1,1],[side*4,29,-3,1.9,2.1],[side*5.95,26.4,-3.1,0,0]);
-     }
-     for(let i=-1;i<=1;i++){
-      const x=i*2.85,h=i===0?1:0;
-      lock(i===0?copper:chestnut,[x+1.6,34.1+h,-1,0,0],[x-.2,33+h,.9,2.35,2.7],[x-.85,31.8,3.35,2.1,1.85],[x-.15,30.1,4.35,1.48,1.1],[x+1,28.55+h*.6,4.85,0,0]);
-     }
-    }
    }else{
     e(0,30+Y,-1,5.66,4.1,5.55,hair);e(0,27.4+Y,-2.16,5.38,4.4,3.94,hair);
     for(let k=-2;k<=2;k++)e(k*1.94,31+Y+Math.cos(k),2.65,1.75,2.7,2.25,hair,0,.18,-.51);
@@ -411,7 +451,7 @@ function actor3d(id,angle,step,armed,pose=null){
    }else if(!miner){
     head=false;
     e(0,21.8+Y,0,5.8,2.15,5,0xe25021);e(0,22.7+Y,.45,5.63,1.42,4.8,0xff8a2c);
-    e(-3.7,18.3+Y,-5.4-(pose?.cloth||0)*.46,1.55,5,.67,0xdb4121,0,.18+(pose?.cloth||0)*.1,-.28)
+    e(-3.7,18.3+Y,-5.4,1.55,5,.67,0xdb4121,0,.18,-.28)
    }
   }
   if(miner){head=false;const frame=player?0xb47c70:steel;for(const a of [-1,1]){e(a*2.15,21.4+Y,4,2,1.4,.8,frame);e(a*2.15,21.4+Y,4.65,1.45,.95,.45,player?0xed8a23:0x9a6d2d)} B(0,21.4+Y,4.3,.45,.28,.32,frame)}

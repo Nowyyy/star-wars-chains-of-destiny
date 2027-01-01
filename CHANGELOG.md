@@ -1,5 +1,10 @@
 # Journal des modifications
 
+- Menu principal animé : le héros et Aurek face à Geboth, passages de vaisseaux, emplacement pour le logo du studio. « Quitter » y ramène, « Nouvelle partie » lance la cinématique.
+- Nouvelles coiffures du héros garçon et d’Aurek en jeu. Poses assises pour le futur menu principal rangées dans `reserve/menu-principal/`.
+- Bâton : tenue à deux mains en diagonale, squelette avec coudes et genoux, course vers la cible, frappe en arc et retour sans pieds qui glissent. Page de test des animations.
+- Combat : nouvelles animations d’attente, de tir, de rafale, de coup reçu, d’abri et de K.-O. sur un squelette commun ; droïdes aux gestes saccadés.
+- Morts selon le coup reçu : à genoux puis chute, projection sur un critique, droïde qui bascule ou explose en pièces.
 - Butin de fin de combat : crédits républicains et bactas aléatoires, butin scripté unique en doré, table par chapitre. Le Médipack devient le Bacta ; l’Inventaire affiche le stock du groupe et le total de crédits.
 - Gros bacta (+150 PV), symbole et image des crédits, tenue et lunettes de mineur pour Aurek.
 - Exploration : le joystick vient sous le doigt, où qu’on touche la scène. Un toucher court garde son effet. Buter contre un obstacle du quai ne coupe plus le déplacement en cours.

@@ -11,6 +11,7 @@ Référence : nettoyage après la version documentaire 88 (commit de départ `b2
 | Dialogues paginés + fichiers JSON | ✅ panneau fixe, portraits et choix défilants, sept dialogues existants | [Dialogues](story/DIALOGUES.md) |
 | Simulateur ATB, actions, équipes, effets | ✅ moteur unique ; simulateur et API de rencontre, histoire à reconstruire | [Combat](gameplay/COMBAT.md) |
 | Création et tâches du matin | 🟡 socle conservé, désactivé au démarrage ; ancien prologue retiré | [Prologue](story/PROLOGUE.md) |
+| Menu principal | ✅ écran titre animé ; 📋 logo du studio à fournir | [Menu principal](technical/MENU_PRINCIPAL.md) |
 | Menu et développement | ✅ options, variante, introduction et statistiques temporaires | [Commandes](technical/CONTROLS.md) |
 | Sauvegarde locale de l'histoire | 🟡 nouveau format, mode narratif uniquement | [Sauvegardes](technical/SAVE_SYSTEM.md) |
 | Inventaire d'exploration | 🟡 catégories, fiches d’objets, équipement et examen du billet | [Exploration](gameplay/EXPLORATION.md) |
@@ -25,6 +26,6 @@ Le démarrage est volontairement forcé par `FREE_EXPLORE=true` dans `dist/explo
 
 ## Vérification
 
-24 scripts automatisés réussis, avec scénario supplémentaire de rencontre ATB. Prévisualisation navigateur : démarrage, pause/aide, dialogue du billet, combat et tirs vérifiés ; mobile réel et parcours narratif complet non vérifiés. Voir [TESTING](technical/TESTING.md).
+26 scripts automatisés réussis, avec scénario supplémentaire de rencontre ATB. Prévisualisation navigateur : démarrage, pause/aide, dialogue du billet, combat et tirs vérifiés ; mobile réel et parcours narratif complet non vérifiés. Voir [TESTING](technical/TESTING.md).
 
 Aurek : présent par défaut dans le combat d’essai, et pendant les dialogues avec les PNJ du quai. Placement et trajectoire contrôlés contre les obstacles du quai, avec orientation vers le PNJ puis retour animé vers le protagoniste à la fin ; aucun placement si les positions sont bloquées. L’équipe et le modèle 3D texturé restent à développer.

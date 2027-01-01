@@ -23,6 +23,7 @@ function validSave(data){
   ['garcon','fille'].includes(player.gender)&&[0,1,2].includes(player.morning)&&ZONES.includes(data.zone)&&
   [player.x,player.y,data.corridorX,data.corridorY].every(Number.isFinite)
 }
+function hasSave(){try{return validSave(JSON.parse(localStorage.getItem(slot)))}catch{return false}}
 function restore(){
  try{
   const data=JSON.parse(localStorage.getItem(slot));

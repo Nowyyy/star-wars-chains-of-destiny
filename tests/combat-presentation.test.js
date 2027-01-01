@@ -35,7 +35,8 @@ async function main(){
   assert.equal(labels().length,0,'aucune commande pendant une attaque');assert.equal(vm.runInContext('combatView.history.at(-1).text',context),'Tir sur le droïde');
   now=1600;vm.runInContext('tickTestBattle(performance.now())',context);assert.equal(vm.runInContext('testBattle.snapshot().units[1].hp',context),20);
   now=1800;vm.runInContext('tickTestBattle(performance.now())',context);assert.equal(vm.runInContext('testBattle.snapshot().units[1].hp',context),0);
-  now=2300;vm.runInContext('tickTestBattle(performance.now())',context);assert.equal(vm.runInContext('testBattle.snapshot().result',context),'victory');
+  now=2300;vm.runInContext('tickTestBattle(performance.now())',context);assert.equal(vm.runInContext('testBattle.snapshot().phase',context),'animating','la chute se termine avant l’écran de victoire');
+  now=2700;vm.runInContext('tickTestBattle(performance.now())',context);assert.equal(vm.runInContext('testBattle.snapshot().result',context),'victory');
   assert.deepEqual(labels(),['Continuer','Nouveau combat']);
   assert.equal(vm.runInContext("simulationProgress.get('hero').xp",context),50);vm.runInContext('syncTestBattle()',context);assert.equal(vm.runInContext("simulationProgress.get('hero').xp",context),50,'reward granted once');
   now=3000;await command('Nouveau combat').onclick();assert.equal(vm.runInContext('testBattle.snapshot().units[1].hp',context),20);
@@ -52,7 +53,7 @@ async function main(){
   vm.runInContext('leaveTestFight()',context);assert.equal(context.scene,'walk');assert.equal(panel.children[0],before);assert.equal(head.textContent,'Exploration');
   config.units[0].initiative=0;config.units[0].maxHp=10;config.units[1].initiative=100;now=7000;
   await vm.runInContext('startTestFight(false,false)',context);assert.equal(vm.runInContext('testBattle.snapshot().phase',context),'enemy');
-  now=7700;vm.runInContext('tickTestBattle(performance.now())',context);now=8500;vm.runInContext('tickTestBattle(performance.now())',context);now=9000;vm.runInContext('tickTestBattle(performance.now())',context);
+  now=7700;vm.runInContext('tickTestBattle(performance.now())',context);now=8500;vm.runInContext('tickTestBattle(performance.now())',context);now=10100;vm.runInContext('tickTestBattle(performance.now())',context);
   assert.equal(vm.runInContext('testBattle.snapshot().result',context),'defeat');assert.deepEqual(labels(),['Réessayer','Retour au jeu']);command('Retour au jeu').click();assert.equal(context.scene,'walk');
   now=11000;config.units[0].initiative=100;config.units[0].maxHp=100;config.units[1].initiative=0;
   await vm.runInContext('startTestFight(false,true)',context);

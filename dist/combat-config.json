@@ -12,9 +12,7 @@
     "medpack": 1850,
     "medpack_large": 1850,
     "grenade": 2400,
-    "flee": 1200,
-    "staff_strike": 1900,
-    "staff_heavy": 3200
+    "flee": 1200
   },
   "atb": {
     "cycleMs": 3600,

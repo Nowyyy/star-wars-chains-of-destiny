@@ -34,5 +34,5 @@ function characterSetup(){
 rechargerDonneesMonde();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rechargerDonneesMonde()});
 $('#menu').onclick=menu;
-if(FREE_EXPLORE||restore())explore();else characterSetup();
+showTitle({studio:true});
 requestAnimationFrame(frame)

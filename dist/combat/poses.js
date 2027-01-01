@@ -14,118 +14,123 @@ function hitResponse(a,t){
   return (last?1:.64)*Math.sin(Math.PI*clamp01((t-at)/(last?.18:.071)))
  }))
 }
-// The idle loops share cached poses but run out of phase across the formation.
-function idleMotion(now,slot,weight){
- const {bot,back}=slot;
- const period=bot?3850:3400;
- const t=(Math.floor((now/period+(back?.37:0))*72)%72)/72;
- const wave=t*Math.PI*2;
- const pulse=(a,b,c,d)=>easeBattle((t-a)/(b-a))-easeBattle((t-c)/(d-c));
- const strength=Math.round(weight*16)/16;
- if(!strength)return {};
- if(bot){
-  const scan=pulse(.08,.18,.29,.4)-.64*pulse(.58,.65,.76,.87);
-  const check=pulse(.43,.51,.56,.67);
-  return {scan:strength*scan*.035,nod:strength*(check*.16-scan*.045),
-    lean:strength*(scan*.34-check*.42),grip:strength*(.45+.84*check+.28*scan)}
+// Attaque au bâton : la course, la frappe et le retour sont calculés une fois, puis lus à chaque image.
+function staffFrame(u,a,q,view,rest){
+ const {poses,scale}=view,from=combatView.slots[u.id],base=view.base[u.id],to=poses[a.targetId];
+ const key=[base.x,base.y,to.x,to.y,scale].map(Math.round).join();
+ if(a.staff?.key!==key)a.staff={key,rest,plan:Staff.plan({action:a.action,from:{...base,sign:from.sign},to,size:scale,rest,mirror:from.mirror})};
+ a.staff.home=rest;
+ return Staff.frame(a.staff.plan,q*a.duration/1000,rest)
+}
+// Le modèle peut dépasser son image, bâton tendu ou corps au sol : elle se décale avec lui.
+function rigFrame(pose,angle){
+ const rig=Rig.solve(pose),xs=[rig.tip,rig.butt,rig.head([0,27,-5])].map(p=>Rig.screen(p,angle)[0]),far=Math.max(0,Math.max(...xs)-22)+Math.min(0,Math.min(...xs)+22);
+ rig.wide=Math.max(...xs)>23&&Math.min(...xs)<-16||Math.max(...xs.map(Math.abs))>33;
+ rig.shift=rig.wide?0:Math.round(Math.max(-12,Math.min(12,far)));return rig
+}
+const calmMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+const IDLE_FRAMES=40;
+// Instants de l'action en cours, en secondes, pour un personnage donné.
+function actionMotion(u,view,angle){
+ const {a,q,offensive,melee,shots,poses,reacting}=view,body=poses[u.id].bot?'droid':'human',out={};
+ if(!a)return out;
+ const total=a.duration/1000,t=q*total,at=a.impactAt*total;
+ if(a.actorId===u.id&&!melee){
+  if(a.action==='grenade')out.free=Motion.throwAt(t);
+  else if(offensive){
+   const from=poses[u.id],to=poses[a.targetId],size=view.scale,fire=shots.map(s=>s*total),last=fire.at(-1);
+   const start=a.action==='cover_shot'?Math.min(.45,fire[0]*.3):.05,quickly=Math.min(1,(fire[0]-start)/.62);
+   out.raise=Motion.raiseAt(start+(t-start)/(t<fire[0]?quickly:1),start,Math.max(last+.3,total-.95),body);
+   // Depuis la bouche du canon, pas depuis les pieds.
+   out.elevation=Motion.elevation(angle,to.x-from.x-Math.sin(angle)*13*size,to.y-from.y-((to.bot?19:18)-18)*size);
+   out.kick=Math.max(...fire.map(f=>Motion.kickAt(t-f,body)));
+   // En rafale, l'arme remonte un peu à chaque tir, puis redescend.
+   if(fire.length>1)out.climb=fire.reduce((sum,f)=>sum+.045*easeBattle((t-f)/.06),0)*(1-easeBattle((t-last-.1)/.3))
+  }else if(CombatCore.actions[a.action].ally)out.free=Motion.offerAt(t,a.targetId===u.id)
  }
- const inhale=Math.sin(wave-.45);
- return {breath:strength*(.5*inhale+.08*Math.sin(2*wave)),
-  lean:strength*.42*Math.sin(wave+.55),nod:strength*(.04*Math.sin(wave-.9)+.06*pulse(.51,.63,.66,.8)),
-  scan:strength*.025*Math.sin(wave+.9),grip:strength*(.86+.44*Math.sin(wave-.92)+.67*pulse(.58,.7,.76,.88)),
-  blink:strength>.6&&t>=.82&&t<.855,cloth:strength*(Math.sin(wave*2)+.32*Math.sin(wave*3))}
-}
-const quant=n=>Math.round(n*8)/8;
-// Raise the staff, hold the wind-up and strike when damage lands.
-function applyStaffSwing(pose,a,q){
- if(a.action==='staff_heavy'){
-  // Raise both hands above the head, hold the wind-up, and strike at impact.
-  const raised=easeBattle((q-.15)/.20),strike=easeBattle((q-.48)/.12),recover=easeBattle((q-.68)/.22);
-  pose.staffLift=quant(19*raised-15*strike-4*recover);
-  pose.staffReach=quant(-2*raised+4*strike-2*recover);
-  pose.staffSwing=quant(-.5*raised+.7*strike-.2*recover);
-  pose.lean=quant(-2.2*raised+6.3*strike-4.1*recover);
-  pose.bodyTurn=quant(-.35*raised+.75*strike-.4*recover);
-  pose.duck=quant(.12*raised-.12*strike)
- }else{
-  // The distal end is extended toward the target when damage lands.
-  pose.staffSwing=quant(-1.05*easeBattle((q-.18)/.18)+1.15*easeBattle((q-.39)/.21)-.10*easeBattle((q-.63)/.25));
-  pose.lean=quant(-3.4*easeBattle((q-.19)/.17)+7.1*easeBattle((q-.46)/.14)-3.7*easeBattle((q-.66)/.22));
-  pose.bodyTurn=quant(-.65*easeBattle((q-.19)/.16)+1.15*easeBattle((q-.46)/.14)-.5*easeBattle((q-.65)/.24));
-  pose.duck=quant(.15*easeBattle((q-.20)/.16)-.15*easeBattle((q-.51)/.1))
+ if(a.targetId===u.id&&offensive&&a.hit){
+  // Une réaction complète, même si l'action se termine tôt.
+  const rush=Math.max(1,Motion.REACTION/Math.max(.1,total-at));
+  out.hit=Motion.hitAt((t-at)*rush,body);
+  for(const k of a.impacts.slice(0,-1))out.hit.lean=Math.max(out.hit.lean,Motion.flinchAt(t-k*total));
  }
+ return out
 }
-// Move the attacker into staff range, then back to its place.
-function approachTarget(from,to,q,scale){
- const approach=.84*easeBattle(q/.23);
- const lunge=.16*easeBattle((q-.44)/.16);
- const advance=(approach+lunge)*(1-easeBattle((q-.69)/.25));
- const dx=to.x-from.x,dy=to.y-from.y,dist=Math.hypot(dx,dy);
- // Leave enough space for the far end of the staff to reach the target.
- const reach=Math.max(0,dist-29*scale);
- from.x+=dx/(dist||1)*reach*advance;from.y+=dy/(dist||1)*reach*advance;
-}
+function weaponOf(u,bot){return u.weapon.id==='baton_metal'?'staff':bot?'carbine':'gun'}
 function poseUnit(u,view){
- const {st,a,q,now,w,scale,offensive,melee,shots,opening,poses}=view;
- const slot=poses[u.id],{x,y,bot,sign,back}=slot;
+ const {st,a,q,now,w,scale,offensive,melee,opening,poses}=view;
+ const slot=poses[u.id],home=combatView.slots[u.id],{bot,sign,back}=slot,body=bot?'droid':'human';
+ let {x,y}=slot;
  const acting=a?.actorId===u.id,taking=a?.targetId===u.id&&a.hitApplied;
- const elapsed=taking?q-a.impactAt:0;
  const hit=a?.targetId===u.id?hitResponse(a,q):0;
- const fall=u.hp?0:taking?easeBattle(elapsed/.28):1;
  const previousCover=combatView.barriers.get(u.id);
  if(previousCover&&!u.covered&&!(acting&&CombatCore.actions[a.action].grantsCover))previousCover.end??=now;
  const rising=previousCover?.end!=null?1-easeBattle((now-previousCover.end)/260):0;
  const peeking=acting&&a.action==='cover_shot';
  const duck=acting&&a.action==='cover'?easeBattle(q/.42):
-  peeking?1-easeBattle((q-.17)/.23)*(1-easeBattle((q-.69)/.21)):u.covered?1:rising;
- const take=acting?a.take:0;
- const aimTime=a?.action==='cover_shot'?.41:[.26,.18,.34][take];
- const aim=acting&&offensive&&!melee&&a.action!=='grenade'?easeBattle((q-.035)/aimTime)*(1-easeBattle((q-.72)/.25)):0;
- const recoilTime=[.10,.075,.13][take];
- const kick=aim*Math.max(0,...shots.map(t=>Math.sin(Math.PI*clamp01((q-t)/recoilTime))));
- const focus=acting?easeBattle(q/.16)*(1-easeBattle((q-.8)/.2)):0;
- const idle=idleMotion(now,slot,(1-focus)*(1-hit)*(1-fall)*(1-.3*duck));
- const pose={...idle,aim:quant(aim),duck:quant(duck),kick:quant(kick),hit:quant(hit),fall:quant(fall)};
- if(aim>0){
-  // Blend a level shot, forward brace or low guard into the same planted stance.
-  const elevation=clamp01(.5+(slot.laneY-poses[a.targetId].laneY)*1.6)-.5;
-  pose.nod=quant(aim*([.18,.82,.44][take]-elevation))*.15;
-  pose.lean=quant(aim*[.15,1.15,-.47][take]);
-  pose.grip=quant(aim*(elevation*2.2+[0,.46,-.74][take]));
-  pose.breath=quant(aim*[0,-.55,-1.16][take])
- }
- if(u.weapon.id===null)pose.unarmed=true;
- if(u.weapon.id==='baton_metal'){
-  pose.staff=true;
-  if(acting&&melee)applyStaffSwing(pose,a,q);
-  else pose.staffSwing=0
- }
- pose.key=Object.values(pose).join(',');
- pose.loop=!acting&&!taking&&!fall&&!hit&&!duck;
- const size=slot.viewSize??scale;
- const height=35;
- const pivot=acting&&offensive?easeBattle(q/[.235,.17,.285][take])*(1-easeBattle((q-.775)/.225)):0;
- // Keep the entire stance turned toward the deployed cover until it retracts.
+  peeking?1-easeBattle((q-.13)/.16)*(1-easeBattle((q-.78)/.2)):u.covered?1:rising;
+ const size=slot.viewSize??scale,height=35;
+ // Orientation : vers l'adversaire le plus proche, la cible visée, l'agresseur ou l'abri.
+ const total=a?a.duration/1000:1,pivot=acting&&offensive&&!melee&&a.action!=='grenade'?easeBattle(q*total/.42)*(1-easeBattle((q*total-total+.7)/.5)):0;
  const behind=previousCover&&(!acting||!offensive||a.action==='cover_shot');
- let hold=behind?(previousCover.end!=null?rising:easeBattle((now-previousCover.start)/300)):0;
+ const hold=behind?(previousCover.end!=null?rising:easeBattle((now-previousCover.start)/300)):0;
  const gaze=watchOpponent(u,st.units,combatView.slots,combatView.look,now,opening);
  const reaction=offensive&&a.targetId===u.id?easeBattle(q/.27)*(u.hp?1-easeBattle((q-.77)/.23):1):0;
  const facing=battleHeading({...slot,rest:gaze},reaction?poses[a.actorId]:null,reaction);
  if(reaction&&!u.hp)combatView.look.get(u.id).angle=facing;
  const rest=battleHeading({...slot,rest:facing},hold?poses[previousCover.target]:null,hold);
- const heading=viewHeading(battleHeading({...slot,rest},pivot?poses[a.targetId]:null,pivot),slot,opening,w);
- const model=actor3d(bot?6:{aurek:8,mara:1,clone:4}[u.appearance]??(u.id==='medic'?8:back?1:typeof s!=='undefined'&&s.gender==='fille'?7:0),heading,0,true,pose);
+ const ground=battleHeading({...slot,rest},pivot?poses[a.targetId]:null,pivot);
+ // Sens de la garde choisi une fois par combat, pour ne jamais changer de mains en cours de route.
+ home.mirror??=Math.sin(gaze)<0;
+ const move=acting&&melee?staffFrame(u,a,q,view,ground):null,motion=move?{}:actionMotion(u,view,ground);
+ const heading=move?move.angle:viewHeading(ground,slot,opening,w);
+ // Mort : style fixé par le coup fatal, puis joué jusqu'au bout même si l'action est finie.
+ if(u.hp)home.death=null;
+ else if(!home.death){
+  const style=Motion.deathStyle(body,taking&&a.criticals>0),from=taking?poses[a.actorId]:null,side=Math.abs(Math.sin(ground));
+  // Le corps projeté ne sort pas de l'écran.
+  const room=(Math.sin(ground)>0?x:w-x)/size-21;
+  home.death={style,variant:a?.variant??Math.floor(Math.random()*2),start:taking?a.start+a.impactAt*a.duration:-1e6,angle:from?ground:null,distance:Math.max(2,Math.min(13,side>.25?room/side:13))}
+ }
+ const {death}=home,dying=death?(now-death.start)/1000:0,fall=death?clamp01(dying/Motion.DEATHS[death.style]):0;
+ if(death){motion.hit=undefined;motion.death={...death,t:dying}}
+ home.steps??={};
+ let steps=null;
+ if(move)home.steps={last:move.angle,L:{at:ground},R:{at:ground}};
+ else if(u.hp)steps=Motion.stepFeet(home.steps,ground,now,home.mirror?k=>k==='L'?'R':'L':undefined);
+ const busy=!!(motion.raise||motion.free||duck||taking||hit||death&&fall<1);
+ // Attente en images mises en cache, décalée d'un personnage à l'autre.
+ const period=bot?4.2:3.4,index=st.units.indexOf(u),beat=Math.floor(now/1000/period*IDLE_FRAMES)/IDLE_FRAMES*period;
+ const idle=calmMotion?.matches?{}:Motion.idleAt(beat,index*.37,body);
+ const pose=move?move.pose:Motion.pose({body,weapon:weaponOf(u,bot),mirror:home.mirror,idle:death?{}:idle,duck,steps,...motion});
+ const debris=death?.style==='blast'?Motion.debrisAt(Math.min(dying,1.6)):null;
+ const model=actor3d(bot?6:{aurek:8,mara:1,clone:4}[u.appearance]??(u.id==='medic'?8:back?1:typeof s!=='undefined'&&s.gender==='fille'?7:0),heading,0,true,
+  {rig:rigFrame(pose,heading),debris,unarmed:u.weapon.id===null,blink:idle.blink,loop:!busy&&!move,key:JSON.stringify([debris?{debris:Math.min(dying,1.6),mirror:home.mirror}:pose,u.weapon.id,idle.blink],(k,v)=>typeof v==='number'?Math.round(v*200)/200:v)});
+ // Corps projeté : il quitte sa place, à l'opposé du coup.
+ if(death?.style==='thrown'){const d=Motion.slideAt(dying,death.distance)*size;x-=Math.sin(heading)*d;y-=Math.cos(heading)*Math.sin(Rig.PITCH)*d}
+ const point=([X,Y])=>[x+X*size,y+Y*size];
+ let muzzle=point(model.muzzle);
+ if(acting&&a.action==='grenade'){
+  // La grenade part de la main libre, à l'endroit où elle la lâche.
+  const hand=point(Rig.screen(Rig.solve(pose).hands[home.mirror?'R':'L'],heading));
+  if(q<.18)a.origin=hand;muzzle=a.origin??=hand
+ }
  poses[u.id]={...slot,model,x,y,bot,sign,size,pose,fall,hit,duck,back,
-   chest:y-(bot?19:18-duck*7)*size,top:y-height*size,
-   muzzle:[x+model.muzzle[0]*size,y+model.muzzle[1]*size]};
+   chest:slot.y-(bot?19:18-duck*7)*size,top:slot.y-height*size,muzzle,death:death&&{...death,t:dying}};
 }
 function poseUnits(view){
- const {st,a,q,w,h,scale,melee,opening,poses}=view;
+ const {st,a,q,w,h,melee,opening,poses}=view;
  for(const u of st.units){
   const slot=combatView.slots[u.id];
   const point=opening?opening.project(slot):{x:slot.laneX*w,y:slot.laneY*h};
   poses[u.id]={...slot,...point}
  }
- if(melee&&poses[a.actorId]&&poses[a.targetId])approachTarget(poses[a.actorId],poses[a.targetId],q,scale);
+ view.reacting=a?.hitApplied;
+ view.base=Object.fromEntries(Object.entries(poses).map(([id,p])=>[id,{x:p.x,y:p.y}]));
+ // Seul l'attaquant se déplace ; la cible garde sa place.
+ if(melee&&poses[a.actorId]&&poses[a.targetId]){
+  const u=st.units.find(v=>v.id===a.actorId),look=combatView.look.get(u.id)?.angle??battleHeading(combatView.slots[u.id],null,0);
+  const {x,y}=staffFrame(u,a,q,view,a.staff?.home??look);Object.assign(poses[u.id],{x,y})
+ }
  for(const u of st.units)poseUnit(u,view)
 }

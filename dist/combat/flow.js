@@ -144,11 +144,11 @@ function testBattleAction(key,id,ai=false){
  if(!ai&&!id&&ids.length>1){chooseAction(key);return}
  const action=testBattle.queue(actor.id,key,id??ids[ai&&ids.length>1?Math.floor(Math.random()*ids.length):0]);if(!action)return;
  combatView.pick=null;combatView.itemsOpen=false;
- const live=combatView.config.atb;
- const duration=live||key.startsWith('staff_')?combatView.config.animationMs[key]:key==='burst'?1650:key==='cover'?900:1250;
- const shots=key==='burst'?[.43,.51,.59]:key.startsWith('staff_')?[.48]:[.57];
- const impacts=shots.map(t=>t+.12);
- const impactAt=key==='cover'?.48:live&&CombatCore.actions[key].attack?impacts.at(-1):.62;
+ const live=combatView.config.atb,staff=key.startsWith('staff_')?Staff.times():null;
+ const duration=staff?staff.duration:live?combatView.config.animationMs[key]:key==='burst'?1650:key==='cover'?900:1250;
+ const shots=key==='burst'?[.43,.51,.59]:staff?staff.shots:[.57];
+ const impacts=staff?.impacts??shots.map(t=>t+.12);
+ const impactAt=staff?impacts[0]:key==='cover'?.48:live&&CombatCore.actions[key].attack?impacts.at(-1):.62;
  combatView.enemyAt=null;combatView.anim={...action,take:nextTake('action/'+actor.id+'/'+action.targetId),start:performance.now(),duration,shots,impacts,impactAt,hitApplied:false};
  combatView.history.push(historyEntry(action,st));syncTestBattle();
 }
@@ -178,6 +178,8 @@ function shakeScreen(){
 function applyImpact(a){
  const impact=testBattle.impact(),{hit,damage,healing,absorbed,broken,criticals}=impact;
  Object.assign(a,{hitApplied:true,hit,damage,healing,absorbed,broken,criticals});
+ const target=testBattle.snapshot().units.find(u=>u.id===a.targetId);
+ if(hit&&!target.hp)a.holdUntil=a.start+a.impactAt*a.duration+1000*Motion.DEATHS[Motion.deathStyle(target.side==='enemy'?'droid':'human',a.criticals>0)];
  const entry=combatView.history.at(-1);if(entry)[entry.result,entry.tone]=impactResult(a,impact);
  syncTestBattle();
  if(a.criticals&&a.damage)shakeScreen()
@@ -202,5 +204,6 @@ function tickTestBattle(now){
  const a=combatView.anim;if(!a)return;
  const p=clamp01((now-a.start)/a.duration);
  if(!a.hitApplied&&p>=a.impactAt)applyImpact(a);
- if(p>=1)finishAction(a)
+ // Une mort se joue en entier avant la suite ; les jauges sont déjà à l'arrêt.
+ if(p>=1&&now>=(a.holdUntil||0))finishAction(a)
 }

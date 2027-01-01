@@ -19,16 +19,17 @@ menuTabs.systeme=()=>{
  const shell=gameMenu,closed=FREE_EXPLORE||!!introSession,close=()=>shell.close();
  const text=(value,cls='')=>node('p',cls,value),list=(...rows)=>{const box=node('div','menu-list');box.append(...rows);return box};
  function home(message=''){
+  if(scene==='title'){shell.page('gear','Options',[list(...settings())]);return}
   const saving=list(
    menuRow('save','Sauvegarder',()=>home(save()?'Partie sauvegardée.':'Stockage indisponible.'),{cls:'big'+(closed?'':' bright'),disabled:closed,value:closed?'À venir':''}),
    menuRow('history','Charger',()=>{if(restore()){close();explore()}else home('Aucune sauvegarde disponible.')},{cls:'big',disabled:closed,value:closed?'À venir':''}));
   const status=node('p','menu-note',message);status.setAttribute('role','status');status.hidden=!message;
-  const options=list(
-   menuRow('sound','Son',null,{value:'À venir',disabled:true}),
-   menuRow('text','Texte',textOptions,{value:'Taille '+textSize}),
-   menuRow('pad','Commandes',commands,{value:'Joystick'}),
-   menuRow('tool','Développement',development));
+  const options=list(...settings(),menuRow('tool','Développement',development));
   shell.page('gear','Système',[saving,status,sectionTitle('Options'),options,node('hr'),menuRow('leave',introSession?'Terminer l’essai':'Quitter',quit,{cls:'leave'})])
+ }
+ // Réglages communs au jeu et à l'écran titre.
+ function settings(){
+  return [menuRow('sound','Son',null,{value:'À venir',disabled:true}),menuRow('text','Texte',textOptions,{value:'Taille '+textSize}),menuRow('pad','Commandes',commands,{value:'Joystick'})]
  }
  function choices(label,values,current,choose){
   const group=node('div','segments');group.setAttribute('role','group');group.setAttribute('aria-label',label);
@@ -72,13 +73,9 @@ menuTabs.systeme=()=>{
   const buttons=node('div','choice-buttons');
   buttons.append(btn('Annuler',()=>home(),'oct'),btn('Confirmer',()=>{
    close();if(introSession){returnFromIntro();return}
-   heroTestStats={};init('home');$('#menu').disabled=true;
-   panel.innerHTML='<small>Chains of Destiny</small><h2>Accueil</h2><div class="stack"></div>';
-   const actions=panel.querySelector('.stack');
-   actions.append(btn(FREE_EXPLORE?'Explorer le spatioport':'Nouvelle partie',restart));
-   if(!FREE_EXPLORE)actions.append(btn('Charger',()=>{if(restore())explore();else flash('Aucune sauvegarde disponible')}))
+   showTitle()
   },'oct danger'));
-  shell.page('leave','Quitter',[text(introSession?'Terminer l’essai et revenir à la partie ?':'Revenir à l’accueil ? La progression non sauvegardée sera perdue.'),buttons],home)
+  shell.page('leave','Quitter',[text(introSession?'Terminer l’essai et revenir à la partie ?':'Revenir au menu principal ? La progression non sauvegardée sera perdue.'),buttons],home)
  }
  home()
 };
