@@ -14,32 +14,42 @@ function ownedItems(){
    action:['Examiner',()=>{gameMenu.close();playDialogue('maison.billet',{actor:0})}]}
  ]
 }
-const ofName=name=>(/^[aeiouyhàâéèêëîïôœùûü]/i.test(name)?'d’':'de ')+name;
-const lowerFirst=text=>text[0].toLowerCase()+text.slice(1);
-menuTabs.inventaire=async({filter=null,item=null}={})=>{
+const BAG_COLUMNS=4,BAG_ROWS=4;
+menuTabs.inventaire=async({filter=null}={})=>{
  const shell=gameMenu;
  try{await loadMenuConfig()}catch(error){if(gameMenu===shell)shell.page('box','Inventaire',[node('p','menu-note','Inventaire indisponible : '+error.message)]);return}
  if(gameMenu!==shell||shell.tab!=='inventaire')return;
- let selected=item;
- const filters=node('div','bag-filters'),grid=node('div','bag-grid'),detail=node('section','oct bag-detail');
- filters.setAttribute('role','group');filters.setAttribute('aria-label','Catégories');detail.setAttribute('aria-live','polite');
+ let selected=null;
+ const filters=node('div','bag-filters'),grid=node('div','bag-grid');
+ filters.setAttribute('role','group');filters.setAttribute('aria-label','Catégories');
  for(const [id,label,name] of BAG_FILTERS){
-  const button=btn('',()=>{filter=filter===id?null:id;selected=null;render()},'oct');button.innerHTML=ICONS[name]+'<span>'+label+'</span>';button.dataset.filter=id;filters.append(button)
+  const button=btn('',()=>{filter=filter===id?null:id;shell.hideSheet();render()},'oct');button.innerHTML=ICONS[name]+'<span>'+label+'</span>';button.dataset.filter=id;filters.append(button)
  }
  const credits=node('p','credits',(s.credits||0)+' CR');credits.setAttribute('aria-label','Crédits : '+(s.credits||0));
- shell.page('box','Inventaire',[filters,grid,detail,credits]);
+ shell.page('box','Inventaire',[filters,grid,credits]);
+ // Le détail ne s'ouvre qu'en touchant un objet ; le toucher de nouveau le referme.
+ function open(id){
+  if(selected===id){shell.hideSheet();return}
+  selected=id;refreshDetail()
+ }
+ function refreshDetail(){
+  const entry=ownedItems().find(item=>item.id===selected);
+  if(entry)shell.sheet(itemDetail(entry,refreshDetail),()=>{const last=selected;selected=null;mark();grid.querySelector('[data-item="'+last+'"]')?.focus({preventScroll:true})});
+  mark()
+ }
+ function mark(){for(const cell of grid.querySelectorAll('button'))cell.setAttribute('aria-pressed',String(cell.dataset.item===selected))}
+ // Grille de quatre par quatre, prolongée par rangées entières si les objets débordent.
  function render(){
   for(const button of filters.children)button.setAttribute('aria-pressed',String(button.dataset.filter===filter));
-  const items=ownedItems().filter(entry=>entry.quantity>0&&(!filter||entry.kind===filter)),current=items.find(entry=>entry.id===selected)||items[0]||null;
-  selected=current?.id??null;grid.replaceChildren();
+  const items=ownedItems().filter(entry=>entry.quantity>0&&(!filter||entry.kind===filter));grid.replaceChildren();
   for(const entry of items){
-   const cell=btn('',()=>{selected=entry.id;render();grid.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})},'oct bag-cell'),img=node('img');
+   const cell=btn('',()=>open(entry.id),'oct bag-cell'),img=node('img');cell.dataset.item=entry.id;
    img.src=entry.icon;img.alt='';cell.append(img,node('span','','× '+entry.quantity));
-   cell.setAttribute('aria-label',entry.label+', quantité '+entry.quantity);cell.setAttribute('aria-pressed',String(entry===current));grid.append(cell)
+   cell.setAttribute('aria-label',entry.label+', quantité '+entry.quantity);grid.append(cell)
   }
-  const slots=Math.max(filter?4:8,Math.ceil(items.length/4)*4);
+  const slots=Math.max(BAG_ROWS,Math.ceil(items.length/BAG_COLUMNS))*BAG_COLUMNS;
   for(let i=items.length;i<slots;i++){const empty=node('div','oct bag-cell empty');empty.innerHTML=ICONS.diamond;grid.append(empty)}
-  detail.hidden=!current;if(current)detail.replaceChildren(...itemDetail(current,render))
+  mark()
  }
  render()
 };

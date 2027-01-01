@@ -12,7 +12,7 @@
   cover:{label:'Couverture',grantsCover:true,self:true},
   cover_shot:{label:'Tir à couvert',attack:'cover_shot',needsWeapon:true},
   leave_cover:{label:'Quitter la couverture',self:true},
-  burst:{label:'Rafale',attack:'burst',needsWeapon:true},
+  burst:{label:'Rafale',attack:'burst',needsWeapon:true,shots:3},
   flee:{label:'Tentative de fuite',self:true}
  };
  function makeBattle(config,{random=Math.random,units=null}={}){
@@ -27,6 +27,10 @@
    return [id,item.quantity]
   }));
   if(config.escapeChance!=null&&(!Number.isFinite(config.escapeChance)||config.escapeChance<0||config.escapeChance>1))throw Error('Probabilité de fuite invalide');
+  if(config.critical){
+   const {baseChance,perTechnique,maxChance,enemyChance,multiplier}=config.critical;
+   if(![baseChance,perTechnique,maxChance,enemyChance].every(n=>Number.isFinite(n)&&n>=0&&n<=1)||!(multiplier>=1))throw Error('Réglages de coup critique invalides')
+  }
   const momentum=config.momentum||{max:2,initial:0,perAction:1,onDamage:1,costs:{}};
   if(!Number.isInteger(momentum.max)||momentum.max<1||![momentum.initial,momentum.perAction,momentum.onDamage].every(n=>Number.isInteger(n)&&n>=0)||momentum.initial>momentum.max||Object.values(momentum.costs||{}).some(n=>!Number.isInteger(n)||n<0||n>momentum.max))throw Error('Paramètres d’élan invalides');
   function clearCover(u){u.covered=false;u.coverTurns=0;u.coverHp=0}
@@ -94,18 +98,46 @@
    if(!u?.hp||!available(id).includes(key))return [];
    return roster.filter(v=>v.hp>0&&(key!=='medpack'||v.hp<v.maxHp)&&(actions[key].self?v.id===id:actions[key].ally?v.side===u.side:v.side!==u.side)).map(v=>v.id)
   }
+  // Chance to hit and raw damage, shared by the roll and by the preview.
+  function odds(a,key,target){
+   if(!actions[key].attack)return null;
+   if(key==='grenade')return {accuracy:1,baseDamage:config.items.grenade.damage};
+   const foe=a.side==='enemy',name=foe&&key==='shoot'?'enemy_shot':foe&&key==='burst'&&config.attacks.enemy_burst?'enemy_burst':actions[key].attack,spec=config.attacks[name];
+   const aim=a.accuracy!=null?a.accuracy/100:Math.min(1,spec.accuracy+(a.accuracyBonus||0)/100);
+   return {accuracy:Math.max(0,aim-(target.evasion??0)/100-(target.covered?config.coverAccuracyPenalty:0)),baseDamage:a.attack??spec.damage}
+  }
+  // Critical chance for either side. Grenades never crit and cover rules it out.
+  function criticalChance(a,key,target){
+   const rules=config.critical;
+   if(!rules||!actions[key].attack||actions[key].item||target.covered)return 0;
+   if(a.side==='enemy')return rules.enemyChance;
+   return Math.min(rules.maxChance,rules.baseChance+rules.perTechnique*(a.technique||0)+(a.weapon.critBonus||0))
+  }
+  // A burst shares its damage between its shots: each critical shot only boosts its own share.
+  function strike(base,target,criticals=0,shots=1){
+   const factor=1+((config.critical?.multiplier??1)-1)*criticals/shots,raw=Math.round(Math.max(0,base-(target.defense??0))*factor);
+   const dealt=target.shielded?Math.round(raw*(1-config.shieldReduction)):raw;
+   return {dealt,blocked:raw-dealt}
+  }
+  function preview(id,key,targetId){
+   if(!targets(id,key).includes(targetId))return null;
+   const target=byId(targetId),attack=odds(byId(id),key,target);
+   if(attack)return {accuracy:attack.accuracy,damage:Math.min(target.hp,strike(attack.baseDamage,target).dealt)};
+   if(key==='heal'||key==='medpack')return {healing:Math.min(actions[key].item?config.items.medpack.healing:config.healing,target.maxHp-target.hp)};
+   return {}
+  }
   function queue(id,key,targetId){
    if(pending||result||!['player','enemy'].includes(phase)||actor().id!==id||!available(id).includes(key))return null;
    const a=actions[key],target=a.self?byId(id):byId(targetId);
    if(!target||!targets(id,key).includes(target.id))return null;
-   const spec=key==='grenade'?{accuracy:1,damage:config.items.grenade.damage}:a.attack?config.attacks[actor().side==='enemy'&&key==='shoot'?'enemy_shot':actor().side==='enemy'&&key==='burst'&&config.attacks.enemy_burst?'enemy_burst':a.attack]:null;
+   const attack=odds(actor(),key,target),accuracy=attack?.accuracy??null;
    // One roll per attack, including bursts. The animation needs its destination now.
-   const override=key!=='grenade'&&actor().accuracy!=null;
-   const aim=key==='grenade'?spec?.accuracy:override?actor().accuracy/100:Math.min(1,(spec?.accuracy??0)+(actor().accuracyBonus||0)/100);
-   const accuracy=spec?Math.max(0,aim-(key==='grenade'?0:(target.evasion??0)/100)-(target.covered&&key!=='grenade'?config.coverAccuracyPenalty:0)):null;
-   const hit=spec?random()<accuracy:null;
-   pending={actorId:id,targetId:target.id,action:key,accuracy,hit,coverHit:hit===false&&target.covered,
-    baseDamage:spec?(key==='grenade'?spec.damage:actor().attack??spec.damage):0,damage:null,committed:false};
+   const hit=attack?random()<accuracy:null;
+   // Rolled only on a hit, once per shot. High rolls are critical, low rolls are hits.
+   const shots=a.shots||1,chance=criticalChance(actor(),key,target);let criticals=0;
+   if(hit&&chance)for(let i=0;i<shots;i++)if(random()>=1-chance)criticals++;
+   pending={actorId:id,targetId:target.id,action:key,accuracy,hit,coverHit:hit===false&&target.covered,criticals,shots,
+    baseDamage:attack?.baseDamage??0,damage:null,committed:false};
    actor().momentum-=momentum.costs?.[key]||0;
    phase='animating';return {...pending};
   }
@@ -124,12 +156,11 @@
     target.hp+=pending.healing;
    }
    if(spec.attack){
-    const raw=pending.hit?Math.max(0,pending.baseDamage-(target.defense??0)):0;
+    const {dealt,blocked}=pending.hit?strike(pending.baseDamage,target,pending.criticals,pending.shots):{dealt:0,blocked:0};
     // A missed shot ends at the barrier, even when it destroys it.
     pending.absorbed=pending.coverHit?Math.min(target.coverHp,pending.baseDamage):0;
     target.coverHp-=pending.absorbed;
-    pending.shieldBlock=target.shielded?raw-Math.round(raw*(1-config.shieldReduction)):0;
-    pending.damage=raw-pending.shieldBlock;
+    pending.shieldBlock=blocked;pending.damage=dealt;
     target.hp=Math.max(0,target.hp-pending.damage);
     if(pending.damage>0&&target.hp>0)target.momentum=Math.min(target.momentumMax,target.momentum+momentum.onDamage);
     pending.broken=target.covered&&target.coverHp===0;
@@ -151,7 +182,7 @@
    return true;
   }
   function snapshot(){return {inventory:{...stock},units:roster.map(u=>({...u,weapon:{...u.weapon,actions:[...u.weapon.actions]}})),order:upcoming(),active,current:waiting()?null:actor()?.id,turn,phase,result,pending:pending?{...pending}:null}}
-  beginTurn();return {advance,setActive,snapshot,available,targets,queue,impact,complete};
+  beginTurn();return {advance,setActive,snapshot,available,targets,preview,criticalChance:(id,key,targetId)=>targets(id,key).includes(targetId)?criticalChance(byId(id),key,byId(targetId)):0,queue,impact,complete};
  }
  root.CombatCore={makeBattle,actions};if(typeof module!=='undefined')module.exports=root.CombatCore;
 })(typeof globalThis!=='undefined'?globalThis:this);

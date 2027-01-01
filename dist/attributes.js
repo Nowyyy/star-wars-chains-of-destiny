@@ -31,7 +31,8 @@
    try{storage?.setItem(KEY,JSON.stringify({version:1,characters:records}))}catch{}
    return true
   }
-  return {spent,available,spend,bonus:id=>bonus(spent(id))}
+  const value=(id,key)=>attributes.find(a=>a.id===key).base+spent(id)[key];
+  return {spent,available,spend,value,bonus:id=>bonus(spent(id))}
  }
  root.CharacterAttributes={attributes,createStore,bonus,KEY};if(typeof module!=='undefined')module.exports=root.CharacterAttributes;
 })(typeof globalThis!=='undefined'?globalThis:this);

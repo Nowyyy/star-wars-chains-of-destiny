@@ -39,6 +39,19 @@ function drawBarrier(u,st,poses,a,q,now,amount){
  }
  c.restore()
 }
+// Glowing ring under the active fighter and the chosen target.
+function drawRing(s,now){
+ const r=(14+Math.sin(now/220)*.6)*s;
+ c.save();c.strokeStyle='#8ff4ff';c.shadowColor='#37d8ff';c.shadowBlur=12;
+ c.lineWidth=2.6;c.beginPath();c.ellipse(0,0,r,r*.31,0,0,7);c.stroke();
+ c.lineWidth=1;c.globalAlpha=.6;c.beginPath();c.ellipse(0,0,r*.8,r*.24,0,0,7);c.stroke();c.restore()
+}
+function drawBrackets(s){
+ const x=13*s,top=-37*s,bottom=-4*s,arm=4*s;
+ c.save();c.strokeStyle='#8ff4ff';c.lineWidth=2.2;c.shadowColor='#37d8ff';c.shadowBlur=8;c.beginPath();
+ for(const side of [-1,1])for(const [y,way] of [[top,1],[bottom,-1]]){c.moveTo(side*(x-arm),y);c.lineTo(side*x,y);c.lineTo(side*x,y+way*arm)}
+ c.stroke();c.restore()
+}
 function drawUnit(u,view){
  const {st,a,q,now,w,intro,poses,targets}=view;
  const {x,y,bot,sign,size:s,model,fall,hit,duck}=poses[u.id];
@@ -47,10 +60,9 @@ function drawUnit(u,view){
  c.save();c.globalAlpha=.16*(1-fall);c.scale(1,-.38);
  c.drawImage(model,-26*s,-41.25*s,52*s,49*s);c.restore();
  c.fillStyle='#100b20a8';c.beginPath();c.ellipse(0,0,13*s,3.8*s,0,0,7);c.fill();
- if(selectable||(!intro&&!st.result&&u.id===st.current&&u.hp&&!targets.length)){
-  c.strokeStyle=selectable?'#79f8ff':'#89ebff';c.lineWidth=2;
-  c.beginPath();c.ellipse(0,0,(14+Math.sin(now/220)*.6)*s,4.2*s,0,0,7);c.stroke()
- }
+ const chosen=selectable&&combatView.target===u.id;
+ if(chosen||(!intro&&!st.result&&u.id===st.current&&u.hp))drawRing(s,now);
+ else if(selectable){c.strokeStyle='#79f8ff99';c.lineWidth=1.5;c.beginPath();c.ellipse(0,0,13*s,4*s,0,0,7);c.stroke()}
  const cover=a?.actorId===u.id&&a.action==='cover'?easeBattle(q/.42):u.covered?1:0;
  const barrier=combatView.barriers.get(u.id);
  const behind=poses[barrier?.target??a?.targetId]?.y<y;
@@ -62,11 +74,8 @@ function drawUnit(u,view){
  c.shadowBlur=hit?18:5;c.shadowOffsetX=sign*1.6;c.shadowOffsetY=-1.5;
  c.drawImage(model,-26*s,-41.25*s,52*s,49*s);c.restore();
  if(!behind)drawBarrier(u,st,poses,a,q,now,fall?0:cover);
- if(selectable){
-  const dx=sign*Math.min(17*s,w*.12);
-  combatView.hitBoxes.push({id:u.id,x,y,s,dx});
-  c.fillStyle='#081829';c.fillRect(dx-30,-10,60,20);c.textAlign='center';c.fillStyle='#98f7ff';c.font='bold 12px system-ui';c.fillText(u.name,dx,4)
- }
+ if(selectable)combatView.hitBoxes.push({id:u.id,x,y,s});
+ if(chosen)drawBrackets(s);
  c.restore()
 }
 function drawTestBattle(w,h,now){
@@ -81,6 +90,7 @@ function drawTestBattle(w,h,now){
  poseUnits(view);
  combatView.hitBoxes=[];
  BattleStage.begin(c,w,h,now,a,q,poses,opening);
+ placeFoeTags(poses,w,h);
  c.save();c.imageSmoothingEnabled=false;
  for(const u of [...st.units].sort((a,b)=>poses[a.id].y-poses[b.id].y))drawUnit(u,view);
  if(a)drawEffects(view);

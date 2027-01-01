@@ -4,3 +4,5 @@ function node(tag,cls='',text){
  if(text!=null)el.textContent=text;
  return el
 }
+const ofName=name=>(/^[aeiouyhàâéèêëîïôœùûü]/i.test(name)?'d’':'de ')+name;
+const lowerFirst=text=>text[0].toLowerCase()+text.slice(1);

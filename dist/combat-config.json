@@ -56,6 +56,42 @@
       }
     }
   ],
+  "allies": [
+    {
+      "id": "mara",
+      "speed": 104,
+      "name": "Mara",
+      "side": "player",
+      "maxHp": 75,
+      "initiative": 3,
+      "weapon": {
+        "id": "blaster_mara",
+        "actions": [
+          "shoot",
+          "cover_shot",
+          "burst"
+        ]
+      },
+      "appearance": "mara"
+    },
+    {
+      "id": "clone",
+      "speed": 94,
+      "name": "Clone",
+      "side": "player",
+      "maxHp": 110,
+      "initiative": 2,
+      "weapon": {
+        "id": "blaster_clone",
+        "actions": [
+          "shoot",
+          "cover_shot",
+          "burst"
+        ]
+      },
+      "appearance": "clone"
+    }
+  ],
   "flankers": [
     {
       "id": "third",
@@ -91,6 +127,13 @@
   "coverAccuracyPenalty": 0.3,
   "coverTurns": 3,
   "coverCapacity": 30,
+  "critical": {
+    "baseChance": 0.05,
+    "perTechnique": 0.01,
+    "maxChance": 0.4,
+    "enemyChance": 0.05,
+    "multiplier": 1.5
+  },
   "attacks": {
     "shoot": {
       "accuracy": 0.85,

@@ -41,7 +41,7 @@ menuTabs.systeme=()=>{
  function commands(){
   const table=node('dl','oct keys');
   for(const [what,how] of [['Marcher','Joystick, flèches ou ZQSD'],['Agir','Bouton doré ou touche E'],['Inventaire','Touche I'],['Dialogue','Toucher, clic ou Entrée'],['Cibler en combat','Toucher la cible ou sa fiche']])table.append(node('dt','',what),node('dd','',how));
-  shell.page('pad','Commandes',[table,text('En combat, attends que ta jauge ATB soit pleine. Les pastilles permettent les attaques spéciales. La couverture réduit les chances de toucher.','menu-note')],home)
+  shell.page('pad','Commandes',[table,text('En combat, attends que ta jauge ATB soit pleine. Les charges permettent les attaques spéciales. La couverture réduit les chances de toucher.','menu-note')],home)
  }
  function development(){
   const rows=[];
