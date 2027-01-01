@@ -78,7 +78,7 @@ function walkHouse(dx,dy,dt){
 // Même allure dans toute la salle : le pas suit la taille du personnage.
 function walkMine(dx,dy,dt){
  if(!dx&&!dy)return;
- const mag=Math.hypot(dx,dy),pace=34*MineRooms.scale(zone,corridorY)*dt;
+ const mag=Math.hypot(dx,dy),pace=29*MineRooms.scale(zone,corridorY)*dt;
  const step=MineRooms.step(zone,corridorX,corridorY,dx/mag*pace,dy/mag*pace*.55,!!s.mineAlert);
  corridorX=step.x;corridorY=step.y;if(step.to)changeZone(step.to)
 }

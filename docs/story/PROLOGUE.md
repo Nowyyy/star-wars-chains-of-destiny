@@ -50,7 +50,7 @@ Le contremaître impose le retour au travail dans les profondeurs de la mine ; p
 ### Attaque séparatiste — validé
 
 1. Explosion pendant le travail sur la foreuse, une fois le gaz livré ; un éboulement ferme la sortie normale de la galerie.
-2. Traversée de la mine avec Aurek. Les premières armes sont prises sur les deux premiers droïdes, dans la galerie principale.
+2. Traversée de la mine avec Aurek. Le premier combat se fait au bâton ; les premiers blasters sont pris sur les deux premiers droïdes, dans la galerie principale.
 3. Poste de sécurité : juste avant la porte de service, découverte des deux clones morts et choix des armures. Les blasters des clones, avec la rafale ([D04](../DECISIONS.md)), sont pris en même temps.
 4. Sortie par cette porte, près de l'entrée de la mine ; combats à l'entrée, puis dans les lieux du quotidien jusqu'au spatioport.
 5. Boss du spatioport, puis départ.
@@ -68,7 +68,6 @@ Faux choix volontaire, avec sauvegarde automatique juste avant.
 
 - Scène où des clones demandent aux héros de retirer leur casque.
 - Premier combat : la galerie compte un seul B1 dans [PROGRESSION](../gameplay/PROGRESSION.md), alors que les armes y sont prises sur deux droïdes. Nombre à accorder, ce qui change le budget d'expérience.
-- Arme des héros pendant ce premier combat, avant d'en prendre une (le bâton était envisagé).
 - Blasters du poste de sécurité, prévus dans la [description de la salle](../world/GEBOTH.md) : encore utiles, maintenant que les armes viennent des droïdes puis des clones ?
 - Conditions et conséquences d'une découverte de l'imposture ; rôle futur du compagnon.
 

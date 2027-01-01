@@ -20,7 +20,7 @@ Les décisions de conception sont issues des demandes explicites disponibles, pa
 | D13 | Progression du niveau 1 vers le niveau 5, même expérience pour Aurek, boss B2 au spatioport. | [Progression](gameplay/PROGRESSION.md) |
 | D14 | Quatre zones intérieures de la mine, parcours et variantes d'attaque ; gaz livré avant l'explosion. | [Geboth](world/GEBOTH.md) |
 | D15 | Coups critiques prévus en combat, sans septième caractéristique. | [Combat](gameplay/COMBAT.md) |
-| D16 | Premières armes prises sur les deux premiers droïdes ; armures et blasters des clones trouvés au poste de sécurité, avant la porte de service. | [Prologue](story/PROLOGUE.md) |
+| D16 | Premier combat au bâton ; premiers blasters pris sur les deux premiers droïdes ; armures et blasters des clones trouvés au poste de sécurité, avant la porte de service. | [Prologue](story/PROLOGUE.md) |
 
 ## Choix techniques constatés (pas de réorientation nouvelle)
 
@@ -32,7 +32,7 @@ Les décisions de conception sont issues des demandes explicites disponibles, pa
 ## ❓ À faire valider
 
 - Attributs : points par niveau (deux), remboursement, effet de la Force et niveau de sa révélation ; contenu réel des quêtes du journal.
-- Prologue : casque à retirer devant des clones, nombre de droïdes du premier combat, arme de départ, blasters du poste de sécurité ([liste](story/PROLOGUE.md#à-décider)).
+- Prologue : casque à retirer devant des clones, nombre de droïdes du premier combat, blasters du poste de sécurité ([liste](story/PROLOGUE.md#à-décider)).
 - Combat : taux et multiplicateur des coups critiques, rafale à un ou trois impacts ([Combat](gameplay/COMBAT.md)).
 - Gains de caractéristiques par niveau ([Progression](gameplay/PROGRESSION.md)).
 - Comment concilier l'essai d'introduction sans création de personnage avec le vrai démarrage narratif comprenant sa création.
