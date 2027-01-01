@@ -8,7 +8,8 @@
 |---|---|
 | .openai/hosting.json (absent de ce dépôt) | Identité du site et racine statique dist |
 | [dist/index.html](../../dist/index.html) | Entrée, DOM, ordre de chargement des scripts |
-| [dist/base.css](../../dist/base.css) | Styles généraux, exploration et dialogues |
+| [dist/base.css](../../dist/base.css) | Styles généraux et dialogues |
+| [dist/hud.css](../../dist/hud.css) | Interface d’exploration, menu Pause et polices ([dist/fonts/](../../dist/fonts/), licence OFL) |
 | [dist/exploration/](../../dist/exploration/) | `state` (état partagé, sauvegarde), `world-data`, `movement`, `zones`, `scenery`, `intro-preview`, `input`, `main` (boucle et démarrage) |
 | [dist/interface/](../../dist/interface/) | `dom`, `hud`, `dialogues`, `windows`, `inventory`, `journal`, `team-screen`, `pause-menu` |
 | [dist/transitions.js](../../dist/transitions.js) | Planification et progression de transitions ; API ZoneTransitions |

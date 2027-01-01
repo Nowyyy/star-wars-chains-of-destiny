@@ -4,11 +4,11 @@
 
 | Contexte | Ordinateur | Mobile |
 |---|---|---|
-| Déplacement | Flèches, ZQSD ou WASD ; clic au sol au quai | Pad directionnel maintenu ou glissement entre directions (diagonales possibles) ; toucher le sol au quai |
-| Interaction | E ; clic PNJ au quai | Interagir ; toucher PNJ au quai |
-| Inventaire | I ou bouton | Inventaire |
-| Groupe et Journal | Boutons du bandeau inférieur | Groupe et Journal |
-| Essai de combat | Menu → clé → Essai de combat | Même chemin |
+| Déplacement | Flèches, ZQSD ou WASD ; clic au sol au quai | Joystick, huit directions, le doigt peut sortir du cercle ; toucher le sol au quai |
+| Interaction | E ou bouton d’action ; clic PNJ au quai | Bouton d’action (Parler, Entrer…), visible seulement si une action est possible ; toucher PNJ au quai |
+| Inventaire | I ou Menu | Menu → Inventaire |
+| Groupe et Journal | Menu | Menu → Groupe ou Journal |
+| Combat rapide | Menu → clé → Combat rapide | Même chemin |
 | Dialogue | Entrée ou clic ; boutons de choix | Toucher/continuer/choix |
 | Pause | Bouton Menu | Bouton Menu |
 | Combat ATB | Clic, touches numériques (ordre des boutons), Tab + Entrée pour fiches | Boutons et fiches/canvases cliquables |
@@ -19,16 +19,16 @@ Le moteur ATB est la seule interface de combat (voir [COMBAT](../gameplay/COMBAT
 
 ## Disposition
 
-- Jeu vertical centré sur ordinateur (largeur max 620 px et liée à la hauteur) ; plein écran en format étroit. À hauteur ≤ 500 px, panneaux horizontaux côte à côte.
-- Canvas flexible, HUD au-dessus, panneau de commandes en dessous (portrait), marges safe-area, pad multi-direction.
+- Jeu vertical centré sur ordinateur (largeur max 620 px et liée à la hauteur) ; plein écran en format étroit. À hauteur ≤ 500 px, les dialogues et le combat passent côte à côte.
+- Exploration : décor en plein écran, bandeau flottant, joystick et bouton d’action transparents par-dessus ([hud.css](../../dist/hud.css)). Le panneau garde sa hauteur, donc le cadrage de la caméra. Une étiquette nomme le personnage à portée. La pastille du Menu disparaît après sa première ouverture.
 - Dialogue en surimpression sur la scène ; dialogue avec portrait et texte paginé, choix défilants. L’inventaire, la pause et la gestion du groupe s’ouvrent au-dessus de la scène, sans redimensionner les commandes.
 - Boutons tactiles et choix de cibles sur la scène ou les fiches ; groupes alliés/ennemis séparés ; le CSS adapte tailles et commandes à l'espace.
 - `prefers-reduced-motion` réduit certains effets et saute les introductions de combat ; ne pas supposer que toutes animations sont désactivées.
 
-Le pad suit un seul pointeur, libère la direction à la fin, à l’annulation ou hors de sa zone ; les touches clavier restent indépendantes. [pad-direction.js](../../dist/pad-direction.js).
+Le joystick suit un seul pointeur et libère la direction à la fin ou à l’annulation ; les touches clavier restent indépendantes. [pad-direction.js](../../dist/pad-direction.js).
 
 Sources : [index.html](../../dist/index.html), [battle.css](../../dist/battle.css), [exploration/input.js](../../dist/exploration/input.js), [interface/hud.js](../../dist/interface/hud.js), [combat/input.js](../../dist/combat/input.js). Test manuel recommandé : [TESTING](TESTING.md).
 
-Pause propose Reprendre, Options (vitesse du texte et aide), Sauvegarder / Charger (désactivé en exploration libre) et Quitter avec confirmation. La clé ouvre Développement pour la variante du joueur, l’introduction ainsi que le combat et les [statistiques de test](../gameplay/EQUIPE.md).
+Le menu Pause propose Inventaire, Groupe, Journal, Reprendre, Options (vitesse du texte et aide), Sauvegarder / Charger (désactivé en exploration libre) et Quitter avec confirmation. La clé ouvre Développement pour la variante du joueur, l’introduction ainsi que le combat et les [statistiques de test](../gameplay/EQUIPE.md).
 
 En exploration, les deux bandeaux passent à 65 % d’opacité après 15 secondes d’arrêt puis disparaissent progressivement en 12 secondes. Un appui sur les commandes les réaffiche pendant 15 secondes. La marche les réactive immédiatement. Le rendu peut continuer sous le panneau inférieur sans modifier le repère des clics, qui reste celui de la scène.

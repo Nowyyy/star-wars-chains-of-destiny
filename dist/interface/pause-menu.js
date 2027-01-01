@@ -3,12 +3,12 @@
 let dialogueDelay=18;
 function menu(){
  if(locked||paused||scene!=='walk'||transition)return;
- stop();paused=true;
+ stop();paused=true;document.body.classList.add('menu-seen');
  const {view,close}=createGameOverlay(()=>{paused=false;stop()});
  const dialog=view.closest('dialog');dialog.classList.add('pause-window');dialog.setAttribute('aria-label','Pause');
  view.className='pause-layout';
  view.innerHTML=`<section class="pause-card"><div class="pause-heading"><div><small>Chains of Destiny</small><h2>Pause</h2></div>
- <button aria-label="Développement" aria-expanded="false" class="pause-tool"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="M22 5.3a6 6 0 0 1-7.7 7.6L6 21.2a2.5 2.5 0 1 1-3.5-3.5l8.4-8.3A6 6 0 0 1 18.6 2l-4.1 4.1 3.3 3.3Z"/></svg></button></div><div class="pause-buttons"></div></section><section class="pause-card pause-side" hidden></section>`;
+ <button aria-label="Développement" aria-expanded="false" class="pause-tool"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="M22 5.3a6 6 0 0 1-7.7 7.6L6 21.2a2.5 2.5 0 1 1-3.5-3.5l8.4-8.3A6 6 0 0 1 18.6 2l-4.1 4.1 3.3 3.3Z"/></svg></button></div><div class="pause-tiles"></div><div class="pause-buttons"></div></section><section class="pause-card pause-side" hidden></section>`;
  const tool=view.querySelector('.pause-tool'),list=view.querySelector('.pause-buttons'),side=view.querySelector('.pause-side');
  function hide(){
   side.hidden=true;side.replaceChildren();tool.setAttribute('aria-expanded','false');
@@ -32,7 +32,7 @@ function menu(){
   const speed=btn('',()=>{dialogueDelay=speeds[(speeds.findIndex(a=>a[1]===dialogueDelay)+1)%speeds.length][1];label()});
   function label(){speed.textContent='Texte · '+speeds.find(a=>a[1]===dialogueDelay)[0]}
   label();side.append(speed);
-  note('Flèches, ZQSD ou croix tactile pour marcher. E pour interagir, I pour l’inventaire. Entrée pour avancer dans un dialogue.');
+  note('Flèches, ZQSD ou joystick pour marcher. E pour interagir, I pour l’inventaire. Entrée pour avancer dans un dialogue.');
   note('En combat, attends que ta jauge ATB soit pleine. Les pastilles permettent les attaques spéciales. La couverture réduit les chances de toucher.')
  }
  function development(){
@@ -44,8 +44,8 @@ function menu(){
   });
   function update(){gender.textContent='Personnage · '+(s.gender==='fille'?'Fille':'Garçon')}
   update();
+  if(!introSession)side.append(btn('Combat rapide',()=>{close();startTestFight()},'pause-main'));
   side.append(gender,btn('Revoir l’intro',()=>{close();if(introSession)returnFromIntro();startIntroPreview()}),btn('Modifier les stats',stats));
-  if(!introSession)side.append(btn('Essai de combat',()=>{close();startTestFight()}))
  }
  function stats(){
   open('Statistiques');
@@ -73,7 +73,12 @@ function menu(){
  if(FREE_EXPLORE||introSession){
   saves.disabled=true;const tag=document.createElement('span');tag.textContent='À venir';saves.append(tag)
  }
- list.append(btn('Reprendre',close),btn('Options',options),saves,btn('Quitter',()=>{
+ const tiles=view.querySelector('.pause-tiles');
+ for(const [label,name,run] of [['Inventaire','bag',inventory],['Groupe','group',openTeamFromExploration],['Journal','journal',openJournal]]){
+  const tile=btn('',()=>{close();run()});tile.innerHTML=ICONS[name]+'<span>'+label+'</span>';
+  tile.disabled=name==='group'&&!!introSession;tiles.append(tile)
+ }
+ list.append(btn('Reprendre',close,'pause-main'),btn('Options',options),saves,btn('Quitter',()=>{
   open('Quitter');
   note(introSession?'Terminer l’essai et revenir à la partie ?':'Revenir à l’accueil ? La progression non sauvegardée sera perdue.');
   side.append(btn('Annuler',hide),btn('Confirmer',()=>{

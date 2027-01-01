@@ -36,5 +36,4 @@ function restore(){
 }
 function stop(){
  goal=null;keys={};padKeys={};padPointer=null;velocity.x=velocity.y=0;walking=false;
- document.querySelectorAll('#pad button').forEach(button=>button.classList.remove('pad-held'))
 }

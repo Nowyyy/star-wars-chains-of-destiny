@@ -1,5 +1,6 @@
 # Journal des modifications
 
+- Interface d’exploration refaite : décor en plein écran, bandeau flottant, joystick, bouton d’action contextuel et nom du personnage à portée. Inventaire, Groupe et Journal passent dans le Menu, redessiné. « Essai de combat » devient « Combat rapide », en tête du menu Développement.
 - Équipement : fenêtre « Déséquiper » quand l’objet choisi est porté par un autre personnage ; il lui est retiré, sans échange. Un personnage peut combattre sans arme.
 - Groupe : bouton « Retirer Aurek des essais » supprimé, Aurek participe toujours aux essais.
 - Armes : fiches dépliables avec tableau des dégâts, précisions et coûts en pastilles.
