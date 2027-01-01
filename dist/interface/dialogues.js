@@ -17,10 +17,12 @@ function framePlayer(el,gender,emotion){
 }
 function dialogueUI(actor=0,helmet=false){
  init('story');$('#menu').disabled=true;
- panel.innerHTML='<div class="dialogue-head"><div class="face" role="img"></div><small></small></div><p class="dialogue-copy" aria-live="polite"></p><div class="stack"></div>';
- const face=panel.querySelector('.face'),speaker=panel.querySelector('small'),copy=panel.querySelector('.dialogue-copy'),stack=panel.querySelector('.stack');
- const measure=copy.cloneNode();measure.removeAttribute('aria-live');measure.classList.add('dialogue-measure');panel.append(measure);
- const next=btn('Afficher tout',()=>dialogueController?.advance());stack.append(next);
+ panel.innerHTML='<article class="surface oct talk"><div class="face" role="img"></div><h2 class="talk-name"></h2><p class="dialogue-copy" aria-live="polite"></p><div class="answers"></div></article>';
+ const card=panel.firstChild,face=card.querySelector('.face'),speaker=card.querySelector('.talk-name'),copy=card.querySelector('.dialogue-copy'),answers=card.querySelector('.answers');
+ const measure=copy.cloneNode();measure.removeAttribute('aria-live');measure.classList.add('dialogue-measure');card.append(measure);
+ const next=btn('',()=>dialogueController?.advance(),'talk-next');next.innerHTML=ICONS.down;card.append(next);
+ const LINES=4,lineHeight=()=>parseFloat(getComputedStyle(copy).lineHeight);
+ const heightOf=text=>{measure.style.width=copy.getBoundingClientRect().width+'px';measure.textContent=text;return measure.scrollHeight};
  const emotions=['neutre','sourire','inquietude','tristesse','colere'];
  let previous;
  function portrait(state){
@@ -29,6 +31,7 @@ function dialogueUI(actor=0,helmet=false){
   const key=JSON.stringify([who,emotion,s.gender]);if(previous===key)return;previous=key;
   face.className='face';face.removeAttribute('style');
   if(who==='joueur'){
+   face.classList.add('player-face');
    const gender=s.gender==='fille'?'fille':'garcon';
    framePlayer(face,gender,emotion);
    if(emotion!=='neutre'){
@@ -49,20 +52,20 @@ function dialogueUI(actor=0,helmet=false){
   face.setAttribute('aria-label',state.speaker+' · '+emotion)
  }
  const ui={
-  measure(text){
-   measure.style.width=copy.getBoundingClientRect().width+'px';measure.textContent=text;
-   return measure.scrollHeight<=copy.clientHeight
-  },
+  measure(text){return heightOf(text)<=lineHeight()*LINES+1},
   render(state){
    speaker.textContent=state.speaker;portrait(state);copy.textContent=state.text;
-   const end=state.last&&!state.typing;
-   next.textContent=state.typing?'Afficher tout':end?'Fermer':'Continuer';
-   next.classList.toggle('dialogue-end',end)
+   // La place de la page entière est réservée : la carte ne bouge pas pendant la frappe.
+   copy.style.minHeight=Math.max(heightOf(state.page),lineHeight()*(state.choicesVisible?1:2))+'px';
+   next.setAttribute('aria-label',state.typing?'Afficher tout':state.last?'Fermer':'Continuer');next.classList.toggle('waiting',!state.typing)
   },
   choices(options){
-   stack.replaceChildren();stack.classList.add('answers');
-   for(const [label,fn] of options)stack.append(btn(label,()=>{dialogueController?.cancel();dialogueController=null;ui.close();fn()}));
-   stack.scrollTop=0;stack.firstChild?.focus({preventScroll:true})
+   next.hidden=true;copy.style.minHeight='';
+   for(const [label,fn] of options){
+    const answer=btn('',()=>{dialogueController?.cancel();dialogueController=null;ui.close();fn()},'oct answer');
+    answer.append(node('strong','',label),symbol('next'));answers.append(answer)
+   }
+   answers.firstChild?.focus({preventScroll:true})
   },
   close(){panel.onclick=null;measure.remove()}
  };
@@ -82,7 +85,7 @@ async function playDialogue(id,{onComplete=null,choices=[],actor=0,helmet=false,
   scene=previousScene;document.querySelector('main').className=previousClass;revealHud();panel.replaceChildren(...previousNodes);panel.onclick=null;$('#menu').disabled=locked||returning;
  };
  onComplete=onComplete||(()=>{resumePrevious();afterClose?.()});
- const request=++dialogueRequest;stop();init('story');$('#menu').disabled=true;panel.innerHTML='<p>Chargement…</p>';
+ const request=++dialogueRequest;stop();init('story');$('#menu').disabled=true;
  try{const lines=await dialogueCatalog.get(id);if(request!==dialogueRequest)return;showDialogueLines(lines,{onComplete,choices,actor,helmet})}
  catch(error){console.warn('[Dialogue]',error.message);if(request!==dialogueRequest)return;if(fallback)showDialogueLines(fallback,{onComplete,choices,actor,helmet});else{flash('Dialogue indisponible.');onComplete()}}
 }

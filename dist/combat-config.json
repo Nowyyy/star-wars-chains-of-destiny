@@ -56,6 +56,42 @@
       }
     }
   ],
+  "allies": [
+    {
+      "id": "mara",
+      "speed": 104,
+      "name": "Mara",
+      "side": "player",
+      "maxHp": 75,
+      "initiative": 3,
+      "weapon": {
+        "id": "blaster_mara",
+        "actions": [
+          "shoot",
+          "cover_shot",
+          "burst"
+        ]
+      },
+      "appearance": "mara"
+    },
+    {
+      "id": "clone",
+      "speed": 94,
+      "name": "Clone",
+      "side": "player",
+      "maxHp": 110,
+      "initiative": 2,
+      "weapon": {
+        "id": "blaster_clone",
+        "actions": [
+          "shoot",
+          "cover_shot",
+          "burst"
+        ]
+      },
+      "appearance": "clone"
+    }
+  ],
   "flankers": [
     {
       "id": "third",

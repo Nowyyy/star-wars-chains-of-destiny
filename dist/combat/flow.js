@@ -15,7 +15,7 @@ const simulationAttributes=CharacterAttributes.createStore(simulationStorage,id=
 const simulationTeam=TeamManagement.createStore(simulationStorage);
 // Aurek ne peut plus être retiré depuis la fiche : rétablir les anciens choix enregistrés.
 if(!simulationTeam.get().includeAurek)simulationTeam.setIncluded(true);
-const combatView={returnState:null,config:null,loading:false,anim:null,enemyAt:null,lastLog:'',encounter:null};
+const combatView={returnState:null,config:null,loading:false,anim:null,enemyAt:null,history:[],target:null,commands:[],encounter:null};
 function startTestFight(retry=false,team=retry?combatView.team:{players:simulationTeam.get().includeAurek?2:1,enemies:1,layout:'auto'}){
  if(combatView.encounter)return;
  return startBattle(retry,team,null)
@@ -76,7 +76,7 @@ async function startBattle(retry,team,encounter){
  combatView.encounter=encounter;
  if(retry){
   testBattle=null;
-  for(const id of ['#tempo','#squad','#flank']){const el=$(id);if(el)el.disabled=true}
+  clearFoeTags()
  }else combatView.returnState={scene,zone,heading,tag:$('#tag').textContent,title:$('header h1').textContent,nodes:[...panel.childNodes]};
  stop();locked=true;init('fight');
  const {classList}=document.querySelector('main');
@@ -90,9 +90,8 @@ async function startBattle(retry,team,encounter){
   const clock=performance.now(),slots=formation(cfg.units,Math.random,encounter?.layout??team?.layout);
   const {ring}=Object.values(slots)[0];
   Object.assign(combatView,{team,clock,slots,ring,config:cfg,intro:chooseIntro(cfg,ring,clock),
-   barriers:new Map(),look:new Map(),hitBoxes:[],pick:null,itemsOpen:false,resultData:null,anim:null,enemyAt:null});
+   barriers:new Map(),look:new Map(),hitBoxes:[],pick:null,target:null,history:[],itemsOpen:false,resultData:null,anim:null,enemyAt:null});
   testBattle=CombatCore.makeBattle(cfg);
-  combatView.lastLog=testBattle.snapshot().phase!=='enemy'?'Jauge ATB pleine · Choix de l’action':team?'Initiative des droïdes':'Initiative du droïde';
   combatView.loading=false;syncTestBattle();return true
  }catch(error){
   testBattle=null;Object.assign(combatView,{anim:null,enemyAt:null,loading:false});
@@ -108,7 +107,7 @@ function finishIntro(){
 function leaveTestFight(error=null){
  combatView.intro=null;
  if(!combatView.returnState)return;
- for(const id of ['#numbers','#squad','#flank']){const el=$(id);if(el)el.hidden=false}
+ clearFoeTags();
  const {returnState:old,encounter}=combatView,result=testBattle?.snapshot();
  testBattle=null;Object.assign(combatView,{anim:null,enemyAt:null,loading:false,encounter:null,returnState:null});
  ({scene,zone,heading}=old);locked=paused=false;
@@ -117,13 +116,26 @@ function leaveTestFight(error=null){
  if(!encounter)return;
  if(result?.result)encounter.onComplete(result);else if(error)encounter.onError?.(error)
 }
+// Depuis l'interface : une action dirigée passe par le choix de la cible.
+function chooseAction(key){
+ if(!testBattle||combatView.intro||combatView.anim||combatView.loading)return;
+ const st=testBattle.snapshot();if(st.phase!=='player')return;
+ const ids=testBattle.targets(st.current,key);if(!ids.length)return;
+ if(CombatCore.actions[key].self){testBattleAction(key);return}
+ combatView.pick=key;combatView.target=ids.includes(combatView.target)?combatView.target:ids[0];syncTestBattle()
+}
+function selectTarget(id){
+ if(!combatView.pick||!testBattle.targets(testBattle.snapshot().current,combatView.pick).includes(id))return;
+ combatView.target=id;syncTestBattle()
+}
+function confirmTarget(){if(combatView.pick)testBattleAction(combatView.pick,combatView.target)}
 function testBattleAction(key,id,ai=false){
  if(!testBattle||combatView.intro||combatView.anim||combatView.loading)return;
  const st=testBattle.snapshot(),actor=st.units.find(u=>u.id===st.current);
  if(st.phase!==(ai?'enemy':'player'))return;
  const ids=testBattle.targets(actor.id,key);
  if(!ids.length)return;
- if(!ai&&!id&&ids.length>1){combatView.pick=combatView.pick===key?null:key;syncTestBattle();return}
+ if(!ai&&!id&&ids.length>1){chooseAction(key);return}
  const action=testBattle.queue(actor.id,key,id??ids[ai&&ids.length>1?Math.floor(Math.random()*ids.length):0]);if(!action)return;
  combatView.pick=null;combatView.itemsOpen=false;
  const live=combatView.config.atb;
@@ -132,24 +144,31 @@ function testBattleAction(key,id,ai=false){
  const impacts=shots.map(t=>t+.12);
  const impactAt=key==='cover'?.48:live&&CombatCore.actions[key].attack?impacts.at(-1):.62;
  combatView.enemyAt=null;combatView.anim={...action,take:nextTake('action/'+actor.id+'/'+action.targetId),start:performance.now(),duration,shots,impacts,impactAt,hitApplied:false};
- combatView.lastLog=actor.name+' · '+CombatCore.actions[key].label+'…';syncTestBattle();
+ combatView.history.push(historyEntry(action,st));syncTestBattle();
 }
-function impactMessage(a,impact,st){
- const attacker=st.units.find(u=>u.id===a.actorId),target=st.units.find(u=>u.id===a.targetId);
- const effect=a.action==='flee'?(impact.escaped?'Fuite réussie':'Fuite impossible · Action consommée'):(a.action==='heal'||a.action==='medpack')?'+'+a.healing+' PV':
-  a.action==='shield'?'Bouclier actif':a.action==='cover'?'Abri en place':a.action==='leave_cover'?'À découvert':
-  a.coverHit?'Abri −'+a.absorbed+(a.broken?' · Détruit':''):
-  !a.hit?'Échec':'−'+a.damage+' PV'+(impact.shieldBlock?' · Protection active':'');
- return CombatCore.actions[a.action].label+' · '+(a.hit===false&&!a.coverHit?attacker.name:target.name)+' · '+effect
+const withArticle=name=>/^Droïde/.test(name)?'le '+lowerFirst(name):name;
+const possessive=name=>/^Droïde/.test(name)?'du '+lowerFirst(name):ofName(name);
+// Chaque ligne suit un personnage du groupe : ce qu'il fait ou ce qu'il subit.
+function historyEntry(a,st){
+ const actor=st.units.find(u=>u.id===a.actorId),target=st.units.find(u=>u.id===a.targetId),{label,self,attack}=CombatCore.actions[a.action];
+ if(actor.side==='enemy')return {icon:'dodge',name:target.name,text:label+' '+possessive(actor.name),result:'…',tone:''};
+ return {icon:attack?(a.action.startsWith('staff_')?'sword':'target'):a.action==='heal'||a.action==='medpack'?'heart':a.action==='flee'?'leave':'shield',
+  name:actor.name,text:label+(self||target.id===actor.id?'':' sur '+withArticle(target.name)),result:'…',tone:''}
+}
+function impactResult(a,impact){
+ if(a.action==='flee')return impact.escaped?['Réussie','good']:['Échec',''];
+ if(a.action==='heal'||a.action==='medpack')return ['+'+a.healing+' PV','good'];
+ if(!CombatCore.actions[a.action].attack)return [a.action==='leave_cover'?'À découvert':'En place','good'];
+ if(a.coverHit)return ['Abri −'+a.absorbed+(a.broken?', détruit':''),''];
+ return a.hit?['−'+a.damage+' PV','bad']:['Raté','']
 }
 function applyImpact(a){
  const impact=testBattle.impact(),{hit,damage,healing,absorbed,broken}=impact;
  Object.assign(a,{hitApplied:true,hit,damage,healing,absorbed,broken});
- combatView.lastLog=impactMessage(a,impact,testBattle.snapshot());syncTestBattle()
+ const entry=combatView.history.at(-1);if(entry)[entry.result,entry.tone]=impactResult(a,impact);
+ syncTestBattle()
 }
 function finishAction(a){
- const actor=testBattle.snapshot().units.find(u=>u.id===a.actorId);
- if(actor.coverTurns===1&&a.action!=='cover')combatView.lastLog+=' · Fin de couverture';
  combatView.anim=null;testBattle.complete();syncTestBattle()
 }
 function tickTestBattle(now){

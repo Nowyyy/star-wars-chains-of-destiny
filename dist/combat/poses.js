@@ -114,7 +114,7 @@ function poseUnit(u,view){
  if(reaction&&!u.hp)combatView.look.get(u.id).angle=facing;
  const rest=battleHeading({...slot,rest:facing},hold?poses[previousCover.target]:null,hold);
  const heading=viewHeading(battleHeading({...slot,rest},pivot?poses[a.targetId]:null,pivot),slot,opening,w);
- const model=actor3d(bot?6:(u.appearance==='aurek'||u.id==='medic')?8:back?1:(typeof s!=='undefined'&&s.gender==='fille'?7:0),heading,0,true,pose);
+ const model=actor3d(bot?6:{aurek:8,mara:1,clone:4}[u.appearance]??(u.id==='medic'?8:back?1:typeof s!=='undefined'&&s.gender==='fille'?7:0),heading,0,true,pose);
  poses[u.id]={...slot,model,x,y,bot,sign,size,pose,fall,hit,duck,back,
    chest:y-(bot?19:18-duck*7)*size,top:y-height*size,
    muzzle:[x+model.muzzle[0]*size,y+model.muzzle[1]*size]};

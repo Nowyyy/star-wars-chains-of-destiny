@@ -120,7 +120,7 @@ function drawImpacts({a,q},{s,hitX,hitY}){
   c.restore()
  })
 }
-function drawOutcome({a,q,offensive},{to,s,hitX,hitY}){
+function drawOutcome({a,q,offensive,w},{from,to,s}){
  const f=clamp01((q-a.impactAt)/(1-a.impactAt)),support=!offensive;
  c.globalAlpha=1-easeBattle((f-.72)/.28);
  c.shadowBlur=9;c.shadowColor=support?'#48ffba':'#ff922b';
@@ -129,16 +129,22 @@ function drawOutcome({a,q,offensive},{to,s,hitX,hitY}){
   const X=to.x+Math.cos(angle)*r,Y=to.chest+Math.sin(angle)*r+(support?-9:9)*s*f*f;
   beam(X,Y,X+Math.cos(angle)*s,Y+Math.sin(angle)*s,support?'#88ffce':k%2?'#fffbdc':'#ffac34',s*.57)
  }
- c.textAlign='center';c.font='700 '+Math.max(15,6.6*s)+'px system-ui';
- c.shadowColor='#080c18';c.shadowBlur=4;c.fillStyle=support?'#84ffd1':a.hit?'#effcff':'#a6e9ff';
- const label=support?((a.action==='heal'||a.action==='medpack')?'+'+a.healing+' PV':'PROTÉGÉ'):a.hit?'−'+a.damage+' PV':a.coverHit?'À COUVERT':'RATÉ';
- const top=Math.max(92,to.top-(2+4*f)*s);
- c.lineWidth=3;c.strokeStyle='#151324';c.strokeText(label,to.x,top);c.fillText(label,to.x,top)
- if(a.absorbed){
-  const text=a.broken?'Abri détruit −'+a.absorbed:'Abri −'+a.absorbed;
-  c.font='bold '+Math.max(12,4.7*s)+'px system-ui';c.fillStyle=a.broken?'#ffb093':'#92fbff';
-  c.strokeText(text,hitX,hitY-(10+5*f)*s);c.fillText(text,hitX,hitY-(10+5*f)*s)
- }
+ const text=support?((a.action==='heal'||a.action==='medpack')?'+'+a.healing:'Protégé'):a.hit?'−'+a.damage:a.coverHit?'Abri −'+a.absorbed:'Raté';
+ const color=support?'#7df2b4':a.hit?'#ffb3a8':'#ffffff';
+ // Beside an opponent, whose tag already sits above the head; above an ally.
+ const side=to.bot?to.x+(from.x<to.x?-24:24)*s:to.x,y=to.bot?to.chest-10*s-4*f*s:to.top-(6+4*f)*s;
+ drawChip(text,side,y,color,a.hit?'#ff8d80':support?'#4fbf8f':'#9fc4dc',w)
+}
+// Small cut-corner label drawn over the scene.
+function drawChip(text,x,y,color,edge,w){
+ // Taille constante à l'écran, quel que soit le zoom de la caméra.
+ const at=onScreen(x,y),density=canvas.width/canvas.clientWidth||1;({x,y}=at);
+ c.save();c.setTransform(density,0,0,density,0,0);c.shadowBlur=0;c.font="600 17px 'IBM Plex Sans',system-ui,sans-serif";c.textAlign='center';
+ const half=c.measureText(text).width/2+13,H=15,cut=6,X=Math.max(half+4,Math.min(w-half-4,x)),Y=Math.max(H+4,y);
+ c.beginPath();
+ for(const [u,v] of [[-half+cut,-H],[half-cut,-H],[half,-H+cut],[half,H-cut],[half-cut,H],[-half+cut,H],[-half,H-cut],[-half,-H+cut]])c.lineTo(X+u,Y+v);
+ c.closePath();c.fillStyle='#04152af2';c.fill();c.strokeStyle=edge;c.lineWidth=1.5;c.stroke();
+ c.fillStyle=color;c.fillText(text,X,Y+6);c.restore()
 }
 function drawEffects(view){
  const {a,q,offensive,melee,poses}=view,from=poses[a.actorId],to=poses[a.targetId],s=to.size;

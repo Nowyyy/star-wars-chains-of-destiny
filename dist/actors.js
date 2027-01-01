@@ -223,6 +223,7 @@ function actor3d(id,angle,step,armed,pose=null){
   plate(1,17.1,7.12,3,.43,.09,0x35384a);
   plate(-7.3,17,5.96,2.24,.75,.73,0x20232b);
   plate(-9.8,17,5.96,.79,.96,.93,joint);
+  muzzle(-10.6,17+lift,5.96);
   plate(5.96,16.84,5.85,1.35,1.42,.84,0x262934);
   plate(.5,18.3,6,.86,.48,.54,steel);
   plate(.5,19,6,2.51,.64,.65,joint);

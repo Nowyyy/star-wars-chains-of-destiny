@@ -21,15 +21,15 @@ Valeurs de référence : [combat-config.json](../../dist/combat-config.json), mo
 |---|---:|---:|---|
 | Tir | 85 % | 24 | Arme compatible, à découvert |
 | Tir à couvert | 65 % | 24 | Arme compatible, à couvert |
-| Rafale | 55 % | 40 | Arme compatible, 2 pastilles, à découvert |
+| Rafale | 55 % | 40 | Arme compatible, 2 charges, à découvert |
 | Tir ennemi | 75 % | 18 | Arme compatible |
-| Rafale ennemie | 55 % | 28 | Arme compatible, 2 pastilles |
+| Rafale ennemie | 55 % | 28 | Arme compatible, 2 charges |
 | Coup de bâton | 90 % | 22 | Arme compatible |
-| Coup puissant | 70 % | 34 | Bâton, 2 pastilles |
+| Coup puissant | 70 % | 34 | Bâton, 2 charges |
 
 Les coups de bâton conservent leurs règles et dégâts ; leur animation vise avec l’extrémité du bâton, dont la pointe claire est distincte de la prise.
 
-La rafale représente trois projectiles animés mais un seul jet et une seule application des dégâts, pas trois jets ou dégâts distincts. La réserve de pastilles est individuelle : départ 0, plafond 2 (surcharge `momentumMax` possible), +1 après action non payante et +1 après dégâts réellement subis si vivant ; les capacités coûteuses dépensent 2 lors de la mise en file, sans regagner une pastille à leur fin.
+La rafale représente trois projectiles animés mais un seul jet et une seule application des dégâts, pas trois jets ou dégâts distincts. La réserve de charges est individuelle : départ 0, plafond 2 (surcharge `momentumMax` possible), +1 après action non payante et +1 après dégâts réellement subis si vivant ; les capacités coûteuses dépensent 2 lors de la mise en file, sans regagner une charge à leur fin.
 
 ### Protection
 
@@ -53,11 +53,15 @@ La rafale représente trois projectiles animés mais un seul jet et une seule ap
 
 ## Équipes, interface et présentation
 
-Le bouton Effectifs configure 1–4 alliés et 1–4 ennemis. Les raccourcis « Équipe 2 × 2 » et « Encerclement » restent accessibles. Aurek remplace le Medic dans le simulateur (80 PV, V102) et conserve provisoirement son bâton, son soin et sa protection. Les unités supplémentaires réutilisent des modèles. Aurek apparaît à côté du joueur pendant les dialogues avec les PNJ du quai ; il ne suit pas encore le joueur librement.
+Le bouton de réglages configure 1–4 alliés et 1–4 ennemis. Aurek remplace le Medic dans le simulateur (80 PV, V102) et conserve provisoirement son bâton, son soin et sa protection. Mara et le Clone occupent les places trois et quatre. Aurek apparaît à côté du joueur pendant les dialogues avec les PNJ du quai ; il ne suit pas encore le joueur librement.
 
 Disposition automatique encerclante avec 3 adversaires ou plus, option Face à face désactive l'anneau ; l'option encerclement ne contourne pas cette limite. Positions légèrement variables, rangées pour grandes équipes.
 
-Fiches alliés/ennemis, PV, jauges et pastilles. Le joueur choisit une action puis une cible (une seule cible éligible = automatique). Changer d'action remplace le choix ; même action/Échap annule. Les cibles sont cliquables sur la scène et sur les fiches ; Tab puis Entrée sur une fiche. Les touches numériques suivent l'ordre des boutons d'action visibles, pas un raccourci direct de cible garanti. Voir [commandes](../technical/CONTROLS.md).
+Les fiches du groupe (portrait, PV, ATB, abri, charges) sont dans le panneau ; chaque droïde porte une étiquette au-dessus de la tête, aux pieds pour celui de devant en encerclement. Toute action dirigée ouvre « Choisir une cible », même s'il n'y en a qu'une : une cible est présélectionnée, avec chance de toucher et dégâts calculés par `preview()`, la même formule que le tir. Toucher l'étiquette, le personnage ou une fiche alliée change la cible ; le bouton doré ou Entrée confirme, Annuler ou Échap revient. Le temps est suspendu pendant ce choix. Hors du tour du joueur, le panneau liste les trois dernières actions ; un tir ennemi est rattaché à l'allié visé.
+
+À trois ou quatre, les combattants se placent en deux colonnes en quinconce. Mara (75 PV) et le Clone (110 PV) complètent le groupe des essais ; leurs valeurs sont provisoires. Le bouton de réglages en haut à droite change effectifs, disposition et mode ATB ; il est absent des rencontres narratives.
+
+Fin de combat : victoire avec expérience par personnage, défaite (Réessayer) ou fuite. Aucun coup critique ni butin n'existe ; ces deux éléments de la maquette ne sont pas affichés.
 
 Les effets et caméras sont décrits dans [Art](../art/ART_DIRECTION.md).
 
@@ -65,7 +69,7 @@ Les effets et caméras sont décrits dans [Art](../art/ART_DIRECTION.md).
 
 L'ancien combat narratif a été supprimé. `startTestFight()` est l'entrée simulation ; `startEncounter({units,items,layout,escapeChance,onComplete,onError})` utilise le même `startBattle`, le même CombatCore, les mêmes animations et rendu. Une rencontre doit fournir sa composition et un callback : pas de stock de test offert par défaut, pas de changement arbitraire des effectifs, relance ni encerclement depuis les menus de simulation. Le callback `onComplete(snapshot)` reçoit victoire/défaite/fuite une fois après restitution de l'exploration, lorsque le joueur confirme Continuer ; `onError` est facultatif. L'appel se fait depuis l'exploration, hors transition et pause.
 
-📋 Le nouveau scénario doit débuter avec un duel joueur/droïde et acquisition de blasters, puis déblocage de Rafale par arme plus puissante (décision D04). Les capacités du fusil de simulation sont déjà toutes ouvertes en fonction des pastilles : ce n'est pas encore une acquisition dans le scénario. Lier les déclencheurs narratifs, butin, équipement et progression sans changer les règles validées.
+📋 Le nouveau scénario doit débuter avec un duel joueur/droïde et acquisition de blasters, puis déblocage de Rafale par arme plus puissante (décision D04). Les capacités du fusil de simulation sont déjà toutes ouvertes en fonction des charges : ce n'est pas encore une acquisition dans le scénario. Lier les déclencheurs narratifs, butin, équipement et progression sans changer les règles validées.
 
 ## Sources et dépendances
 

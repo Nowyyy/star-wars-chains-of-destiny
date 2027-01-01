@@ -29,3 +29,5 @@ Ajouter un dialogue dans un fichier déjà référencé en respectant le préfix
 Modifier le JSON dans les sources, tester via HTTP et lancer `node tests/dialogue-engine.test.js`. Pour présenter les textes modifiés aux joueurs, republier le site (pas uniquement sauvegarder les fichiers). Les fichiers sont chargés à la demande ; recharger une session pour voir une modification après mise en cache.
 
 Sources : [dialogue-engine.js](../../dist/dialogue-engine.js), [interface/dialogues.js](../../dist/interface/dialogues.js), [index.html](../../dist/index.html). Voir [prologue](PROLOGUE.md) et [monde](../world/GEBOTH.md).
+
+Affichage : carte en bas de la scène, quatre lignes au plus par page. La hauteur de la page entière est réservée dès le début, la carte ne bouge donc pas pendant la frappe. Les choix s’affichent sous le texte.

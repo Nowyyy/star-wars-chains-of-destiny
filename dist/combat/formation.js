@@ -1,18 +1,19 @@
 // Effectifs, placement au sol et orientation des combattants.
 function buildRoster(cfg,team){
+ let units;
  if(typeof team!=='object'||!team){
-  if(team){cfg.units[1].name='B1-01';cfg.units.push(...cfg.reinforcements)}
-  if(team==='flank')cfg.units.push(...cfg.flankers);
-  return cfg.units
+  units=[...cfg.units,...(team?cfg.reinforcements:[]),...(team==='flank'?cfg.flankers:[])]
+ }else{
+  if(![team.players,team.enemies].every(n=>Number.isInteger(n)&&n>=1&&n<=4))throw Error("Effectifs hors limites");
+  const list=[...cfg.units,...cfg.reinforcements,...(cfg.allies||[]),...cfg.flankers];units=[];
+  for(const side of ['player','enemy']){
+   const pool=list.filter(u=>u.side===side),count=side==='player'?team.players:team.enemies;
+   for(let i=0;i<count;i++)units.push({...pool[Math.min(i,pool.length-1)],id:pool[i]?.id??side+i,name:pool[i]?.name??'Allié '+(i+1)})
+  }
  }
- if(![team.players,team.enemies].every(n=>Number.isInteger(n)&&n>=1&&n<=4))throw Error("Effectifs hors limites");
- const list=[...cfg.units,...cfg.reinforcements,...cfg.flankers],out=[];
- for(const side of ['player','enemy']){
-  const pool=list.filter(u=>u.side===side),count=side==='player'?team.players:team.enemies;
-  for(let i=0;i<count;i++)out.push({...pool[Math.min(i,pool.length-1)],
-   id:pool[i]?.id??side+i,name:pool[i]?.name??(side==='player'?'Allié ':'B1-')+(i+1)})
- }
- return out
+ // Plusieurs droïdes se distinguent par une lettre.
+ const foes=units.filter(u=>u.side==='enemy');
+ return units.map(u=>u.side==='enemy'&&foes.length>1?{...u,name:'Droïde '+'ABCD'[foes.indexOf(u)]}:u)
 }
 const clamp01=n=>Math.min(1,Math.max(0,n));
 const easeBattle=n=>{const t=clamp01(n);return t*t*(3-2*t)};
@@ -36,10 +37,11 @@ function formation(units,random=Math.random,layout='auto'){
    laneY=.626+(count===1?0:count===2?.12:.092)*Math.sin(angle);
    rest=Math.atan2(Math.cos(angle),Math.sin(angle))
   }else{
-   const rows=Math.min(3,count),cols=Math.ceil(count/rows),col=Math.floor(back/rows);
+   // À partir de trois, deux colonnes en quinconce : chacun garde sa place et son étiquette.
+   const rows=Math.min(2,count),cols=Math.ceil(count/rows),col=Math.floor(back/rows);
    const inCol=Math.min(rows,count-col*rows),row=back%rows-(inCol-1)/2;
    laneX=(bot?.792:.208)+sign*(col-(cols-1)/2)*.185;
-   laneY=.651+flip*row*(inCol===3?.168:.284)-sign*slope/2;
+   laneY=count>2?.66+row*.33+(count===4?(col?.05:-.05):0):.651+flip*row*.284-sign*slope/2;
   }
   slots[u.id]={laneX:laneX+(random()-.5)*.008,laneY:laneY+(random()-.5)*.01,
    bot,back,ring,sign:ring?(laneX>.5?-1:1)*(bot?1:-1):sign,rest}

@@ -94,18 +94,34 @@
    if(!u?.hp||!available(id).includes(key))return [];
    return roster.filter(v=>v.hp>0&&(key!=='medpack'||v.hp<v.maxHp)&&(actions[key].self?v.id===id:actions[key].ally?v.side===u.side:v.side!==u.side)).map(v=>v.id)
   }
+  // Chance to hit and raw damage, shared by the roll and by the preview.
+  function odds(a,key,target){
+   if(!actions[key].attack)return null;
+   if(key==='grenade')return {accuracy:1,baseDamage:config.items.grenade.damage};
+   const foe=a.side==='enemy',name=foe&&key==='shoot'?'enemy_shot':foe&&key==='burst'&&config.attacks.enemy_burst?'enemy_burst':actions[key].attack,spec=config.attacks[name];
+   const aim=a.accuracy!=null?a.accuracy/100:Math.min(1,spec.accuracy+(a.accuracyBonus||0)/100);
+   return {accuracy:Math.max(0,aim-(target.evasion??0)/100-(target.covered?config.coverAccuracyPenalty:0)),baseDamage:a.attack??spec.damage}
+  }
+  function damageAfterDefense(base,target){
+   const raw=Math.max(0,base-(target.defense??0));
+   return target.shielded?Math.round(raw*(1-config.shieldReduction)):raw
+  }
+  function preview(id,key,targetId){
+   if(!targets(id,key).includes(targetId))return null;
+   const target=byId(targetId),attack=odds(byId(id),key,target);
+   if(attack)return {accuracy:attack.accuracy,damage:Math.min(target.hp,damageAfterDefense(attack.baseDamage,target))};
+   if(key==='heal'||key==='medpack')return {healing:Math.min(actions[key].item?config.items.medpack.healing:config.healing,target.maxHp-target.hp)};
+   return {}
+  }
   function queue(id,key,targetId){
    if(pending||result||!['player','enemy'].includes(phase)||actor().id!==id||!available(id).includes(key))return null;
    const a=actions[key],target=a.self?byId(id):byId(targetId);
    if(!target||!targets(id,key).includes(target.id))return null;
-   const spec=key==='grenade'?{accuracy:1,damage:config.items.grenade.damage}:a.attack?config.attacks[actor().side==='enemy'&&key==='shoot'?'enemy_shot':actor().side==='enemy'&&key==='burst'&&config.attacks.enemy_burst?'enemy_burst':a.attack]:null;
+   const attack=odds(actor(),key,target),accuracy=attack?.accuracy??null;
    // One roll per attack, including bursts. The animation needs its destination now.
-   const override=key!=='grenade'&&actor().accuracy!=null;
-   const aim=key==='grenade'?spec?.accuracy:override?actor().accuracy/100:Math.min(1,(spec?.accuracy??0)+(actor().accuracyBonus||0)/100);
-   const accuracy=spec?Math.max(0,aim-(key==='grenade'?0:(target.evasion??0)/100)-(target.covered&&key!=='grenade'?config.coverAccuracyPenalty:0)):null;
-   const hit=spec?random()<accuracy:null;
+   const hit=attack?random()<accuracy:null;
    pending={actorId:id,targetId:target.id,action:key,accuracy,hit,coverHit:hit===false&&target.covered,
-    baseDamage:spec?(key==='grenade'?spec.damage:actor().attack??spec.damage):0,damage:null,committed:false};
+    baseDamage:attack?.baseDamage??0,damage:null,committed:false};
    actor().momentum-=momentum.costs?.[key]||0;
    phase='animating';return {...pending};
   }
@@ -128,7 +144,7 @@
     // A missed shot ends at the barrier, even when it destroys it.
     pending.absorbed=pending.coverHit?Math.min(target.coverHp,pending.baseDamage):0;
     target.coverHp-=pending.absorbed;
-    pending.shieldBlock=target.shielded?raw-Math.round(raw*(1-config.shieldReduction)):0;
+    pending.shieldBlock=pending.hit?raw-damageAfterDefense(pending.baseDamage,target):0;
     pending.damage=raw-pending.shieldBlock;
     target.hp=Math.max(0,target.hp-pending.damage);
     if(pending.damage>0&&target.hp>0)target.momentum=Math.min(target.momentumMax,target.momentum+momentum.onDamage);
@@ -151,7 +167,7 @@
    return true;
   }
   function snapshot(){return {inventory:{...stock},units:roster.map(u=>({...u,weapon:{...u.weapon,actions:[...u.weapon.actions]}})),order:upcoming(),active,current:waiting()?null:actor()?.id,turn,phase,result,pending:pending?{...pending}:null}}
-  beginTurn();return {advance,setActive,snapshot,available,targets,queue,impact,complete};
+  beginTurn();return {advance,setActive,snapshot,available,targets,preview,queue,impact,complete};
  }
  root.CombatCore={makeBattle,actions};if(typeof module!=='undefined')module.exports=root.CombatCore;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -1,6 +1,6 @@
 /* Menu de jeu plein écran et fenêtre Déséquiper. Variables et polices : hud.css. */
-.game-menu,.team-confirm{--edge:#2a5b7c;--fill:#04152a;--soft:#a9c3dc;--mint:#7df2b4;--coral:#ff9384;--panel:linear-gradient(#124a78,#08263f 58%,#0c375e);color:#f3fbff;font:400 15px/1.35 'IBM Plex Sans',system-ui,sans-serif;box-sizing:border-box}
-.game-menu *,.team-confirm *{box-sizing:border-box}
+.game-menu,.team-confirm,.surface{--edge:#2a5b7c;--fill:#04152a;--soft:#a9c3dc;--mint:#7df2b4;--coral:#ff9384;--panel:linear-gradient(#124a78,#08263f 58%,#0c375e);color:#f3fbff;font:400 15px/1.35 'IBM Plex Sans',system-ui,sans-serif;box-sizing:border-box}
+.game-menu *,.team-confirm *,.surface *{box-sizing:border-box}
 .game-menu{position:fixed;inset:0;display:none;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);width:min(100vw,68vh,620px);max-width:none;height:100dvh;max-height:none;margin:0 auto;padding:0;border:0;overflow:hidden;
  background:repeating-linear-gradient(90deg,#3f9fd014 0 1px,transparent 1px 6px),radial-gradient(ellipse at 28% 14%,#0b3a5f,#04182c 62%,#020d1c)}
 .game-menu[open]{display:grid}
@@ -8,24 +8,24 @@
 @media(max-height:500px){.game-menu{width:100vw}}
 .game-menu::backdrop{background:#020811d9}
 .icon{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-:is(.game-menu,.team-confirm) :is(h2,h3,p,dl,dd,ol,ul){margin:0;padding:0;text-shadow:none}
-:is(.game-menu,.team-confirm) :is(ol,ul){list-style:none}
-:is(.game-menu,.team-confirm) :is(strong,b){font-weight:600}
+:is(.game-menu,.team-confirm,.surface) :is(h2,h3,p,dl,dd,ol,ul){margin:0;padding:0;text-shadow:none}
+:is(.game-menu,.team-confirm,.surface) :is(ol,ul){list-style:none}
+:is(.game-menu,.team-confirm,.surface) :is(strong,b){font-weight:600}
 .game-menu i{height:auto;margin:0;background:none}
-.game-menu button,.team-confirm button{min-height:0;padding:0;border:0;border-radius:0;clip-path:none;background:none;color:inherit;font:inherit;letter-spacing:0;text-align:inherit}
+.game-menu button,.team-confirm button,.surface button{min-height:0;padding:0;border:0;border-radius:0;clip-path:none;background:none;color:inherit;font:inherit;letter-spacing:0;text-align:inherit}
 /* Cadre à coins coupés : bord puis fond, sans rogner la lueur de l'élément. */
 .oct{--cut:9px;--octagon:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut));position:relative;isolation:isolate}
 .oct:before,.oct:after{content:'';position:absolute;inset:0;z-index:-1;clip-path:var(--octagon);background:var(--edge);pointer-events:none}
 .oct:after{inset:1px;background:var(--fill)}
-:is(.game-menu,.team-confirm) button.oct{--edge:#2f6488}
-:is(.game-menu,.team-confirm) button.oct:focus-visible:enabled{--edge:#d9fbff;outline:none}
-@media(hover:hover){:is(.game-menu,.team-confirm) button.oct:hover:enabled{--edge:#d9fbff}}
-:is(.game-menu,.team-confirm) :is(.oct[aria-pressed=true],.bright){--edge:#7fe9ff;--fill:var(--panel);filter:drop-shadow(0 0 4px #49d5ff88)}
-:is(.game-menu,.team-confirm) button.gold-button{--edge:#fff0c0;--fill:linear-gradient(#ffdb8c,#f7b74c);width:100%;min-height:52px;color:#2a1a05;font-weight:600;font-size:17px;text-align:center}
+:is(.game-menu,.team-confirm,.surface) button.oct{--edge:#2f6488}
+:is(.game-menu,.team-confirm,.surface) button.oct:focus-visible:enabled{--edge:#d9fbff;outline:none}
+@media(hover:hover){:is(.game-menu,.team-confirm,.surface) button.oct:hover:enabled{--edge:#d9fbff}}
+:is(.game-menu,.team-confirm,.surface) :is(.oct[aria-pressed=true],.bright){--edge:#7fe9ff;--fill:var(--panel);filter:drop-shadow(0 0 4px #49d5ff88)}
+:is(.game-menu,.team-confirm,.surface) button.gold-button{--edge:#fff0c0;--fill:linear-gradient(#ffdb8c,#f7b74c);width:100%;min-height:52px;color:#2a1a05;font-weight:600;font-size:17px;text-align:center}
 .game-menu button.gold-button:focus-visible:enabled{--fill:linear-gradient(#ffe8b4,#ffc866)}
 .game-menu button.danger{--edge:#b06670;--fill:#2a1c2b;color:#ff9a8d;text-align:center}
-.game-menu button:disabled{opacity:1;cursor:default;color:#7f99b1}
-.game-menu button.gold-button:disabled{--edge:#5f5740;--fill:#2b2a27;color:#a79c80}
+.game-menu button:disabled,.surface button:disabled{opacity:1;cursor:default;color:#7f99b1}
+:is(.game-menu,.surface) button.gold-button:disabled{--edge:#5f5740;--fill:#2b2a27;color:#a79c80}
 .square{display:grid;place-items:center;width:46px;height:46px}
 .game-menu .rule{position:relative;flex:1;height:1px;min-width:24px;background:#2a5b7c}
 .rule:before{content:'';position:absolute;left:0;top:-1px;width:30px;height:2px;background:#6fe3ff}
@@ -90,7 +90,7 @@
 .force-meter{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
 .game-menu .force-meter i{height:10px;border-radius:2px;background:#4b2f73}.game-menu .force-meter i.on{background:#d5a6ff}
 .choice-buttons{display:grid;grid-template-columns:4fr 5fr;gap:9px}
-:is(.game-menu,.team-confirm) .choice-buttons button{--edge:#4aa3cf;min-height:49px;font-weight:600;font-size:16px;text-align:center}
+:is(.game-menu,.team-confirm,.surface) .choice-buttons button{--edge:#4aa3cf;min-height:49px;font-weight:600;font-size:16px;text-align:center}
 .choice-buttons button:not(.gold-button,.danger,.bright){--fill:var(--panel)}
 .game-menu .choice-buttons .gold-button{--edge:#fff0c0}.game-menu .choice-buttons .danger{--edge:#b06670}
 .game-menu .choice-buttons button:disabled:not(.gold-button){--edge:#234560;--fill:#071c30}
@@ -173,6 +173,5 @@
 .unequip-picture{--edge:#3fb8f5;--fill:linear-gradient(90deg,#05365f,#000e22);display:grid;height:62px;padding:6px 9px}
 .unequip-picture img{width:100%;height:100%;min-height:0;object-fit:contain}
 .team-confirm p{font-size:16px}.team-confirm .muted{margin-top:-7px;font-size:14px}
-body[data-text=grande] .story .dialogue-copy{font-size:clamp(18px,4.8vw,21px)}
 @media(max-height:500px){.menu-head{padding-block:8px 4px}.game-menu .menu-nav button{display:flex;justify-content:center;align-items:center;min-height:46px}.menu-nav{padding-bottom:env(safe-area-inset-bottom)}}
 @media(max-width:350px){.menu-head,.menu-body{padding-inline:11px}.stat-grid dt{gap:5px;font-size:13px}.stat-grid dd{font-size:16px}.item-top{gap:10px}.compare div:has(b){grid-template-columns:auto minmax(0,1fr) auto 16px 70px;gap:7px;font-size:15px}.compare strong{font-size:17px}}

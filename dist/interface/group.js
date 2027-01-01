@@ -107,7 +107,7 @@ function skillList(id){
    const spec=menuConfig.attacks[action.attack],cost=menuConfig.momentum?.costs?.[key]||0;
    const facts=key==='heal'?['+'+menuConfig.healing+' PV']:key==='shield'?['−'+Math.round(menuConfig.shieldReduction*100)+' % de dégâts']:key==='cover'?['Dure '+menuConfig.coverTurns+' actions','Absorbe '+menuConfig.coverCapacity+' dégâts']:
     [(unit.attack??spec.damage)+' dégâts','Précision '+(unit.accuracy??Math.min(100,Math.round(spec.accuracy*100)+unit.accuracyBonus))+' %'];
-   if(cost)facts.push(cost+' pastilles');
+   if(cost)facts.push(cost+' charges');
    detail.replaceChildren(node('strong','',action.label),node('p','',note),node('p','facts',facts.join('  ·  ')));
    detail.scrollIntoView({block:'nearest'})
   },'oct');

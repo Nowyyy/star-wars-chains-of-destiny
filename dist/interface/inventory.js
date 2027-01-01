@@ -14,8 +14,6 @@ function ownedItems(){
    action:['Examiner',()=>{gameMenu.close();playDialogue('maison.billet',{actor:0})}]}
  ]
 }
-const ofName=name=>(/^[aeiouyhàâéèêëîïôœùûü]/i.test(name)?'d’':'de ')+name;
-const lowerFirst=text=>text[0].toLowerCase()+text.slice(1);
 const BAG_COLUMNS=4,BAG_ROWS=4;
 menuTabs.inventaire=async({filter=null}={})=>{
  const shell=gameMenu;
