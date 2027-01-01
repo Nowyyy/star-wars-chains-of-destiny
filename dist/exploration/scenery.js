@@ -15,7 +15,7 @@ function atmosphere(){
  c.beginPath();for(let [u,v] of [[-52,-6],[-20,-47],[2,-42],[-5,-12],[63,-6],[63,6],[-5,12],[2,42],[-20,47],[-52,6]])c.lineTo(u,v);c.closePath();c.fill();c.restore()}
 }
 
-const town=new Image();town.src='town.webp?v=landing2';
+const town=new Image();
 function haze(w,h){
  let mist=c.createLinearGradient(0,0,0,h*.56);
  mist.addColorStop(0,'#c7add16b');mist.addColorStop(.65,'#bf9cca19');mist.addColorStop(1,'#cbb8ea00');box(0,0,w,h*.56,mist);
@@ -60,9 +60,10 @@ function alleySmoke(ctx,time){
  }
  ctx.restore();
 }
-const zoneArt={};
-for(const [name,file] of Object.entries({corridor:'corridor.webp?v=alley152',home:'home.webp?v=room143',upstairs:'upstairs.webp?v=room142',
- mine:'mine.webp?v=road3',residential:'residential.webp?v=street150'})){zoneArt[name]=new Image();zoneArt[name].src=file}
+// Décors chargés par accueil/ressources.js, avant la partie.
+const zoneFiles={corridor:'corridor.webp?v=alley152',home:'home.webp?v=room143',upstairs:'upstairs.webp?v=room142',mine:'mine.webp?v=road3',residential:'residential.webp?v=street150'},zoneArt={};
+for(const name in zoneFiles)zoneArt[name]=new Image();
+const sceneryImages=()=>[[town,'town.webp?v=landing2'],...Object.entries(zoneFiles).map(([name,file])=>[zoneArt[name],file])];
 function drawZone(w,h){
  if(zone==='port')drawPort(w,h);else if(inHouse())drawRoom(w,h);else drawStreet(w,h)
 }

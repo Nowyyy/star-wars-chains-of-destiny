@@ -32,3 +32,17 @@
  .title-screen .title-logo{top:5%;width:74%;z-index:1}
  .title-actions{left:auto;right:5%;bottom:auto;top:50%;width:39%;gap:7px;transform:translateY(-50%)}
 }
+/* Chargement */
+.loading-logo{position:absolute;top:36%;left:50%;width:min(66%,330px);transform:translate(-50%,-50%);opacity:.9}
+.interrupted :is(.loading-bar,.loading-status strong){visibility:hidden}
+.loading-screen{position:absolute;inset:0;z-index:210;display:grid;align-content:end;gap:12px;padding:0 max(7%,24px) max(13%,calc(env(safe-area-inset-bottom) + 30px));background:radial-gradient(ellipse at 50% 38%,#241a55,#0f0f2e 58%,#07061a);color:#f5f7ff}
+.loading-status{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.loading-screen .loading-status h2{font:600 clamp(23px,6.4vw,30px)/1.1 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.loading-status strong{color:#7fe9ff;font-size:17px;font-variant-numeric:tabular-nums}
+.loading-bar{height:8px;padding:2px;border:1px solid #35cdf0;background:#0a0c2c;overflow:hidden}
+.loading-bar span{display:block;height:100%;background:linear-gradient(90deg,#35cdf0,#b6f5ff);transform:scaleX(0);transform-origin:left;transition:transform .25s ease-out}
+.loading-screen .loading-tip{min-height:3em;color:#b9c6e6;font-size:15.5px;line-height:1.5}
+.loading-actions{display:grid;gap:10px;width:min(100%,430px);margin:0 auto}
+.loading-screen .loading-actions button.title-button{--edge:#35cdf0;--fill:linear-gradient(#141a4c,#0c1038);min-height:50px;font-weight:600;font-size:17px;text-align:center}
+@media(max-height:500px){.loading-logo{top:30%;width:min(44%,260px)}.loading-screen{padding-bottom:30px}.loading-actions{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.loading-bar span{transition:none}}

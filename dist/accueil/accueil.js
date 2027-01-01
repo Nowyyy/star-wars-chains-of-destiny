@@ -38,9 +38,9 @@ function showTitle({studio=false}={}){
  };
  const canContinue=FREE_EXPLORE||hasSave();
  function home(){
-  const go=button('Continuer',()=>leave(()=>{if(FREE_EXPLORE||!restore())restart();else explore()}),'gold-button'),load=button('Charger une partie',null,'title-button','À venir');
+  const go=button('Continuer',()=>leave(()=>{if(FREE_EXPLORE||!restore())restart();else explore()}),'gold-button'),load=button('Charger une partie',()=>leave(()=>{if(restore())explore();else showTitle()}),'title-button','À venir');
   go.disabled=!canContinue;load.disabled=true;
-  actions.replaceChildren(go,button('Nouvelle partie',()=>leave(startNewGame,true),'title-button'),load,button('Options',()=>openMenu('systeme'),'title-button'),button('Quitter',quit,'title-button'))
+  actions.replaceChildren(go,button('Nouvelle partie',()=>leave(startNewGame,{intro:true}),'title-button'),load,button('Options',()=>openMenu('systeme'),'title-button'),button('Quitter',quit,'title-button'))
  }
  // Une page web ne peut se fermer que si elle a été ouverte par un script : sinon, on le dit.
  function quit(){
@@ -49,13 +49,8 @@ function showTitle({studio=false}={}){
   const back=button('Revenir au menu',()=>{home();actions.lastChild.focus({preventScroll:true})},'title-button');
   actions.replaceChildren(text,back);back.focus({preventScroll:true})
  }
- // Quitte l'écran titre : fondu vers le jeu, ou passage au noir avant la cinématique.
- function leave(next,black=false){
-  if(!running)return;running=false;root.inert=true;
-  if(!black)next();
-  const fade=root.animate(black?[{filter:'brightness(1)'},{filter:'brightness(0)'}]:[{opacity:1},{opacity:0}],{duration:still?1:black?700:450,easing:'ease-in-out',fill:'forwards'});
-  fade.onfinish=()=>{root.remove();if(titleScreen===screen)titleScreen=null;if(black)next()}
- }
+ // Toute entrée dans le jeu passe par l'écran de chargement, qui ferme celui-ci une fois couvert.
+ function leave(next,options){if(running&&!root.inert){root.inert=true;showLoading(next,options)}}
  function close(){running=false;root.remove();if(titleScreen===screen)titleScreen=null}
  function paint(now){
   if(!running)return;

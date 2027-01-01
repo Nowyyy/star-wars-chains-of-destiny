@@ -95,6 +95,7 @@ function syncNameTag(){
  nameTag.style.setProperty('--tip',(x-left)+'px')
 }
 function explore(){
+ ensureGameAssets();
  init('walk');shownAction='';
  panel.innerHTML='<h2 hidden></h2><div id="pad" role="group" aria-label="Joystick de déplacement"><i></i></div><button id="use" hidden></button>';
  $('#use').onclick=use;

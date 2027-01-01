@@ -33,6 +33,8 @@
  }
  class DialogueCatalog{
   constructor(files,fetcher){this.files=files;this.fetcher=fetcher;this.cache=new Map()}
+  // Télécharge tous les fichiers d'avance ; un échec sera retenté à la demande.
+  preload(){return Promise.all(this.files.map(f=>this.get(f.prefix+'.').catch(()=>{})))}
   async get(id){const match=this.files.find(f=>id.startsWith(f.prefix+'.'));if(!match)throw Error('Identifiant inconnu : '+id);
    if(!this.cache.has(match.path)){const pending=this.fetcher(match.path).then(r=>{if(!r.ok)throw Error('Fichier inaccessible : '+match.path);return r.json()}).then(validate).catch(e=>{this.cache.delete(match.path);throw e});this.cache.set(match.path,pending)}
    const doc=await this.cache.get(match.path);if(!doc[id])throw Error('Dialogue absent : '+id);return doc[id];

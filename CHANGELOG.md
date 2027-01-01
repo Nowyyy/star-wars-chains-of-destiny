@@ -1,5 +1,6 @@
 # Journal des modifications
 
+- Écran de chargement entre le menu principal et le jeu ; le menu ne télécharge plus les décors de la partie.
 - Exploration : nouvelle marche et nouvelle attente du héros, de l’héroïne et d’Aurek ; pieds qui ne glissent plus, gestes d’attente variés.
 - Menu principal : vaisseau plus lointain et plus haut dans le ciel, à l’angle naturel ; les deux amis reposent vraiment sur le muret.
 - Menu principal animé : le héros et Aurek face à Geboth, passages de vaisseaux, emplacement pour le logo du studio. « Quitter » y ramène, « Nouvelle partie » lance la cinématique.
