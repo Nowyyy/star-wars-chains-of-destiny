@@ -12,7 +12,6 @@ Lancement de la page → logo du studio (5,1 s d'animation, puis 3 s ; passé d'
 | Nouvelle partie | Cinématique, puis réveil dans la chambre. « Retour au menu » pendant la cinématique. |
 | Charger une partie | Désactivé, à venir |
 | Options | Texte et commandes ; son à venir |
-| Quitter | Tente de fermer l'onglet. Un navigateur le refuse en général : un message invite alors à le fermer. |
 
 ## Écran de chargement
 
