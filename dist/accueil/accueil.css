@@ -13,7 +13,6 @@
 @media(hover:hover){.title-screen .title-actions button.title-button:hover:enabled{--edge:#d9fbff;--fill:linear-gradient(#1f2a6c,#121850)}}
 .title-screen .title-actions button:disabled{--edge:#3a5a7c;color:#8394b8;filter:none;cursor:default}
 .title-screen .title-actions small{color:inherit;font:400 13px/1.2 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:0;text-transform:none}
-.title-screen .title-goodbye{margin:0 0 10px;color:#f5f7ff;font-size:17px;line-height:1.45;text-align:center;text-shadow:0 1px 6px #07041c}
 /* Studio */
 .studio{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 46%,#4a4b57,#24252e 52%,#0d0d13);cursor:pointer}
 /* L'image couvre tout l'écran : la plaque reste centrée, le sabre entre et sort par les vrais bords. */

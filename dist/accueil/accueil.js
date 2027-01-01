@@ -40,14 +40,7 @@ function showTitle({studio=false}={}){
  function home(){
   const go=button('Continuer',()=>leave(()=>{if(FREE_EXPLORE||!restore())restart();else explore()}),'gold-button'),load=button('Charger une partie',()=>leave(()=>{if(restore())explore();else showTitle()}),'title-button','À venir');
   go.disabled=!canContinue;load.disabled=true;
-  actions.replaceChildren(go,button('Nouvelle partie',()=>leave(startNewGame,{intro:true}),'title-button'),load,button('Options',()=>openMenu('systeme'),'title-button'),button('Quitter',quit,'title-button'))
- }
- // Une page web ne peut se fermer que si elle a été ouverte par un script : sinon, on le dit.
- function quit(){
-  window.close();
-  const text=node('p','title-goodbye','À bientôt sur Geboth. Tu peux fermer cet onglet.');text.setAttribute('role','status');
-  const back=button('Revenir au menu',()=>{home();actions.lastChild.focus({preventScroll:true})},'title-button');
-  actions.replaceChildren(text,back);back.focus({preventScroll:true})
+  actions.replaceChildren(go,button('Nouvelle partie',()=>leave(startNewGame,{intro:true}),'title-button'),load,button('Options',()=>openMenu('systeme'),'title-button'))
  }
  // Toute entrée dans le jeu passe par l'écran de chargement, qui ferme celui-ci une fois couvert.
  function leave(next,options){if(running&&!root.inert){root.inert=true;showLoading(next,options)}}
