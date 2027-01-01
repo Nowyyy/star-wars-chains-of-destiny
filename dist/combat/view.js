@@ -42,13 +42,13 @@ function drawBarrier(u,st,poses,a,q,now,amount){
 // Glowing ring under the active fighter and the chosen target.
 function drawRing(s,now){
  const r=(14+Math.sin(now/220)*.6)*s;
- c.save();c.strokeStyle='#8ff4ff';c.shadowColor='#37d8ff';c.shadowBlur=12;
+ c.save();c.strokeStyle='#8ff4ff';c.shadowColor='#37d8ff';c.shadowBlur=12*gameView.glow;
  c.lineWidth=2.6;c.beginPath();c.ellipse(0,0,r,r*.31,0,0,7);c.stroke();
  c.lineWidth=1;c.globalAlpha=.6;c.beginPath();c.ellipse(0,0,r*.8,r*.24,0,0,7);c.stroke();c.restore()
 }
 function drawBrackets(s){
  const x=13*s,top=-37*s,bottom=-4*s,arm=4*s;
- c.save();c.strokeStyle='#8ff4ff';c.lineWidth=2.2;c.shadowColor='#37d8ff';c.shadowBlur=8;c.beginPath();
+ c.save();c.strokeStyle='#8ff4ff';c.lineWidth=2.2;c.shadowColor='#37d8ff';c.shadowBlur=8*gameView.glow;c.beginPath();
  for(const side of [-1,1])for(const [y,way] of [[top,1],[bottom,-1]]){c.moveTo(side*(x-arm),y);c.lineTo(side*x,y);c.lineTo(side*x,y+way*arm)}
  c.stroke();c.restore()
 }
@@ -70,7 +70,7 @@ function drawUnit(u,view){
  c.save();
  c.globalAlpha=1-.2*fall;
  c.shadowColor=hit?'#ffb24c':bot?'#ffb668aa':'#ffa95199';
- c.shadowBlur=hit?18:5;c.shadowOffsetX=sign*1.6;c.shadowOffsetY=-1.5;
+ c.shadowBlur=(hit?18:5)*gameView.glow;c.shadowOffsetX=sign*1.6*gameView.glow;c.shadowOffsetY=-1.5*gameView.glow;
  c.drawImage(model,left*s,-(41.25+model.top)*s,span*s,(49+model.top)*s);c.restore();
  if(!behind)drawBarrier(u,st,poses,a,q,now,fall?0:cover);
  if(selectable)combatView.hitBoxes.push({id:u.id,x,y,s});
@@ -90,7 +90,7 @@ function drawTestBattle(w,h,now){
  combatView.hitBoxes=[];
  BattleStage.begin(c,w,h,now,a,q,poses,opening);
  placeFoeTags(poses,w,h);
- c.save();c.imageSmoothingEnabled=false;
+ c.save();c.imageSmoothingEnabled=gameView.low;
  for(const u of [...st.units].sort((a,b)=>poses[a.id].y-poses[b.id].y))drawUnit(u,view);
  for(const pose of Object.values(poses))if(pose.death?.style==='blast')drawBlast(pose);
  if(a)drawEffects(view);

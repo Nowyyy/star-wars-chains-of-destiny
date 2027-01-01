@@ -76,10 +76,10 @@ function drawPerson(id,x,y,scale,facing,moving){
  // À l'arrêt, vingt images par seconde suffisent.
  if(!still||!memory.pose||clock-memory.drawn>=48||memory.x!==x||memory.y!==y||memory.facing!==facing){
   memory.pose=Gait.update(memory,{x,y,scale,heading:facing,moving,time:clock/1000,calm:calmWalk.matches});memory.drawn=clock;memory.facing=facing;
-  memory.model=actor3d(id===0&&s.gender==='fille'?7:id,memory.angle,0,false,{rig:Rig.solve(memory.pose),unarmed:true,blink:!calmWalk.matches&&(clock/1000+id)%4.7<.13,key:JSON.stringify(memory.pose,(k,v)=>typeof v==='number'?Math.round(v*200)/200:v)+(calmWalk.matches?'':(clock/1000+id)%4.7<.13)})
+  memory.model=actor3d(id===0&&s.gender==='fille'?7:id,memory.angle,0,false,{rig:Rig.solve(memory.pose),moving,unarmed:true,blink:!calmWalk.matches&&(clock/1000+id)%4.7<.13,key:JSON.stringify(memory.pose,(k,v)=>typeof v==='number'?Math.round(v*200)/200:v)+(calmWalk.matches?'':(clock/1000+id)%4.7<.13)})
  }
  const {model}=memory;
- c.save();c.translate(x,y);c.scale(scale,scale);
+ c.save();c.translate(x,y);gameView.align(c);c.scale(scale,scale);
  c.fillStyle='#140d2299';c.beginPath();c.ellipse(0,0,9,3.1,0,0,7);c.fill();
  c.drawImage(model,-model.width/8,-41.25-model.top,model.width/4,49+model.top);c.restore()
 }
@@ -105,7 +105,7 @@ function drawStreet(w,h){
  const scale=Math.max(w/(w>h?length:560),h/height),viewW=w/scale,viewH=h/scale;
  const camX=Math.max(0,Math.min(length-viewW,worldX-viewW/2));
  const camY=zone==='mine'?0:Math.max(0,Math.min(height-viewH,footY-viewH*(alley?.76:.8)));
- c.save();c.scale(scale,scale);c.translate(-camX,-camY);
+ c.save();c.scale(scale,scale);c.translate(-camX,-camY);gameView.align(c);
  box(0,0,length,height,'#332637');
  const art=zoneArt[zone];if(art.naturalWidth){c.drawImage(art,0,0,length,height);groundBelow(art,length,height)}
  if(alley&&camY<51)alleySmoke(c,clock);
@@ -119,7 +119,7 @@ function drawRoom(w,h){
  const viewW=w/scale,viewH=h/scale;
  const camX=Math.max(0,Math.min(1536-viewW,x-viewW*(.5+.34*(x/1536-.5))));
  const camY=Math.max(0,Math.min(1024-viewH,Math.min(960-viewH,y-Math.min(310,viewH*.65))));
- box(0,0,w,canvas.clientHeight,'#000');c.save();c.scale(scale,scale);c.translate(-camX,-camY);
+ box(0,0,w,canvas.clientHeight,'#000');c.save();c.scale(scale,scale);c.translate(-camX,-camY);gameView.align(c);
  if(art.naturalWidth)c.drawImage(art,0,0)
  explorationGlow(zone);drawPlayer(x,y);c.restore()
 }
@@ -156,7 +156,7 @@ function drawTown(foreground=false){
 }
 function drawPort(w,h){
  const camera=portCamera(w,h),companion=companionActor();
- c.save();c.translate(w/2,h*.58);c.scale(camera.scale,camera.scale);c.translate(-camera.x,-camera.y);
+ c.save();c.translate(w/2,h*.58);c.scale(camera.scale,camera.scale);c.translate(-camera.x,-camera.y);gameView.align(c);
  drawTown();explorationGlow('port');atmosphere();
  const actors=[{x:s.x,y:s.y,id:0,walk:walking},...locals];
  if(companion)actors.push(companion);

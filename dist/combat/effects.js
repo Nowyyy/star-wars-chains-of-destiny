@@ -34,7 +34,7 @@ function drawCharge({q},{from,color},charge){
  const [x,y]=from.muzzle;
  const rgb=from.bot?'255,75,37':'51,216,255',r=from.size;
  BattleStage.light(c,x,y,(5+10*charge)*r,rgb,.82*charge);
- c.save();c.globalAlpha=charge;c.shadowColor=color;c.shadowBlur=10;
+ c.save();c.globalAlpha=charge;c.shadowColor=color;c.shadowBlur=10*gameView.glow;
  for(let n=0;n<7;n++){
   const phase=(n*.37+q*3)%1,angle=n*2.4+q*4;
   const dx=Math.cos(angle)*r,dy=Math.sin(angle)*r,d=1+phase*6;
@@ -57,7 +57,7 @@ function drawProjectile(view,fx,start,k){
  const rgb=from.bot?'255,68,31':'44,211,255';
  BattleStage.light(c,X,Y,3*s,rgb,.28);
  BattleStage.light(c,x,y,8*s,rgb,.55*(1-t));
- c.shadowColor=color;c.shadowBlur=3;
+ c.shadowColor=color;c.shadowBlur=3*gameView.glow;
  if(t<.45)for(let n=0;n<8;n++){
   const angle=n*Math.PI/4,r=s*(1-t*2)*(n%2?2:4);
   beam(x,y,x+r*Math.cos(angle),y+r*Math.sin(angle),'#fff4cd',s*.69)
@@ -116,7 +116,7 @@ function drawImpacts({a,q},{s,hitX,hitY}){
   const x=hitX+ox*s,y=hitY+oy*s;
   c.save();c.globalAlpha=1-f;
   BattleStage.light(c,x,y,13*s,'255,140,51',.86);
-  c.shadowBlur=6;c.shadowColor='#ffad3d';
+  c.shadowBlur=6*gameView.glow;c.shadowColor='#ffad3d';
   for(let n=0;n<14;n++){
    const angle=n*2.4+index*1.73,r=s*(1+Math.sqrt(f)*(4+n%7));
    const dx=Math.cos(angle),dy=Math.sin(angle);
@@ -147,7 +147,7 @@ function drawBlast({x,chest,size:s,death}){
 function drawOutcome({a,q,offensive,melee,w},{from,to,s}){
  const f=clamp01((q-a.impactAt)/(1-a.impactAt)),support=!offensive;
  c.globalAlpha=1-easeBattle((f-.72)/.28);
- c.shadowBlur=9;c.shadowColor=support?'#48ffba':'#ff922b';
+ c.shadowBlur=9*gameView.glow;c.shadowColor=support?'#48ffba':'#ff922b';
  if(support)for(let k=0;k<15;k++){
   const angle=k*2.4,r=s*(1+Math.sqrt(f)*(6+k%6));
   const X=to.x+Math.cos(angle)*r,Y=to.chest+Math.sin(angle)*r+(support?-9:9)*s*f*f;
@@ -164,26 +164,27 @@ function drawOutcome({a,q,offensive,melee,w},{from,to,s}){
 }
 // Larger golden label, with a short pop on impact.
 function drawCritical(label,text,x,y,f,w,way=0){
- const at=onScreen(x,y),density=canvas.width/canvas.clientWidth||1,pop=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1+.35*(1-easeBattle(f/.18));
- c.save();c.setTransform(density,0,0,density,0,0);c.shadowBlur=0;c.textAlign='center';
- c.font="600 30px 'IBM Plex Sans',system-ui,sans-serif";const big=c.measureText(text).width;
- c.font="600 16px 'Barlow Condensed',system-ui,sans-serif";const half=Math.max(big,c.measureText(label).width)/2+14,H=31,cut=8;
- c.translate(Math.max(half+4,Math.min(w-half-4,at.x+way*half)),Math.max(H+6,at.y));c.scale(pop,pop);
- c.beginPath();for(const [u,v] of [[-half+cut,-H],[half-cut,-H],[half,-H+cut],[half,H-cut],[half-cut,H],[-half+cut,H],[-half,H-cut],[-half,-H+cut]])c.lineTo(u,v);
- c.closePath();c.fillStyle='#1d1405f2';c.fill();c.strokeStyle='#ffcf6b';c.shadowColor='#ffb62e';c.shadowBlur=12;c.lineWidth=2;c.stroke();c.shadowBlur=0;
- c.fillStyle='#ffe3a3';c.fillText(label.toUpperCase(),0,-11);
- c.font="600 30px 'IBM Plex Sans',system-ui,sans-serif";c.fillStyle='#ffc94d';c.fillText(text,0,20);c.restore()
+ const at=onScreen(x,y),[pen,density]=gameView.ink(c),pop=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1+.35*(1-easeBattle(f/.18));
+ pen.save();pen.setTransform(density,0,0,density,0,0);pen.shadowBlur=0;pen.textAlign='center';
+ pen.font="600 30px 'IBM Plex Sans',system-ui,sans-serif";const big=pen.measureText(text).width;
+ pen.font="600 16px 'Barlow Condensed',system-ui,sans-serif";const half=Math.max(big,pen.measureText(label).width)/2+14,H=31,cut=8;
+ const X=Math.max(half+4,Math.min(w-half-4,at.x+way*half));
+ pen.translate(X,clearOfTags(X,Math.max(H+6,at.y),half,H));pen.scale(pop,pop);
+ pen.beginPath();for(const [u,v] of [[-half+cut,-H],[half-cut,-H],[half,-H+cut],[half,H-cut],[half-cut,H],[-half+cut,H],[-half,H-cut],[-half,-H+cut]])pen.lineTo(u,v);
+ pen.closePath();pen.fillStyle='#1d1405f2';pen.fill();pen.strokeStyle='#ffcf6b';pen.shadowColor='#ffb62e';pen.shadowBlur=6*density;pen.lineWidth=2;pen.stroke();pen.shadowBlur=0;
+ pen.fillStyle='#ffe3a3';pen.fillText(label.toUpperCase(),0,-11);
+ pen.font="600 30px 'IBM Plex Sans',system-ui,sans-serif";pen.fillStyle='#ffc94d';pen.fillText(text,0,20);pen.restore()
 }
 // Small cut-corner label drawn over the scene.
 function drawChip(text,x,y,color,edge,w){
  // Taille constante à l'écran, quel que soit le zoom de la caméra.
- const at=onScreen(x,y),density=canvas.width/canvas.clientWidth||1;({x,y}=at);
- c.save();c.setTransform(density,0,0,density,0,0);c.shadowBlur=0;c.font="600 17px 'IBM Plex Sans',system-ui,sans-serif";c.textAlign='center';
- const half=c.measureText(text).width/2+13,H=15,cut=6,X=Math.max(half+4,Math.min(w-half-4,x)),Y=Math.max(H+4,y);
- c.beginPath();
- for(const [u,v] of [[-half+cut,-H],[half-cut,-H],[half,-H+cut],[half,H-cut],[half-cut,H],[-half+cut,H],[-half,H-cut],[-half,-H+cut]])c.lineTo(X+u,Y+v);
- c.closePath();c.fillStyle='#04152af2';c.fill();c.strokeStyle=edge;c.lineWidth=1.5;c.stroke();
- c.fillStyle=color;c.fillText(text,X,Y+6);c.restore()
+ const at=onScreen(x,y),[pen,density]=gameView.ink(c);({x,y}=at);
+ pen.save();pen.setTransform(density,0,0,density,0,0);pen.shadowBlur=0;pen.font="600 17px 'IBM Plex Sans',system-ui,sans-serif";pen.textAlign='center';
+ const half=pen.measureText(text).width/2+13,H=15,cut=6,X=Math.max(half+4,Math.min(w-half-4,x)),Y=clearOfTags(X,Math.max(H+4,y),half,H);
+ pen.beginPath();
+ for(const [u,v] of [[-half+cut,-H],[half-cut,-H],[half,-H+cut],[half,H-cut],[half-cut,H],[-half+cut,H],[-half,H-cut],[-half,-H+cut]])pen.lineTo(X+u,Y+v);
+ pen.closePath();pen.fillStyle='#04152af2';pen.fill();pen.strokeStyle=edge;pen.lineWidth=1.5;pen.stroke();
+ pen.fillStyle=color;pen.fillText(text,X,Y+6);pen.restore()
 }
 function drawEffects(view){
  const {a,q,offensive,melee,poses}=view,from=poses[a.actorId],to=poses[a.targetId],s=to.size;

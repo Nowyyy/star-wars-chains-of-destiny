@@ -6,7 +6,9 @@ let heading=.45;
 const idleModels=new Map();
 function actor3d(id,angle,step,armed,pose=null){
  if(pose)step=0; // Combat never samples the walking cycle.
- const key=[id,angle,step,armed,pose?.key].join('/');
+ // Tremblement rétro : sommets arrondis sur une grille, seulement en mouvement. La tête reste stable.
+ const snap=pose?.moving&&globalThis.Retro?Retro.snapStep():0,hold=v=>snap>.2&&!head?Math.round(v/snap)*snap:v;let head=false;
+ const key=[id,angle,step,armed,snap,pose?.key].join('/');
  const cache=pose?.loop?idleModels:models;
  if(cache.has(key))return cache.get(key);
  function remember(){
@@ -20,13 +22,12 @@ function actor3d(id,angle,step,armed,pose=null){
  const pen=out.getContext('2d'),img=pen.createImageData(W3,H3),pixels=img.data;
  depth.fill(-999);
  const yaw=Math.sin(angle),front=Math.cos(angle),pitch=armed?.15:.34,cp=Math.cos(pitch),sp=Math.sin(pitch);
- let head=false;
  // En combat, toutes les pièces suivent le squelette. « limb » dessine en coordonnées directes, ou avec sa propre transformation.
  const rig=pose?.rig||(id===6?Rig.solve(Motion.pose({body:'droid',weapon:'carbine'})):null),originX=W3/2-4*(rig?.shift||0);let limb=null;
  function project(x,y,z){
   if(rig&&limb!==true)[x,y,z]=(limb||(head?rig.head:rig.torso))([x,y,z]);
   const d=z*front-x*yaw;
-  return [originX+4*(x*front+z*yaw),165+top-4*(y*cp-d*sp),y*sp+d*cp]
+  return [hold(originX+4*(x*front+z*yaw)),hold(165+top-4*(y*cp-d*sp)),y*sp+d*cp]
  }
  function muzzle(...xyz){
   const [x,y]=project(...xyz);
@@ -535,7 +536,7 @@ function sprite(x,y,id,scale,flip=false,walk=false,customAngle=null){
  let phase=walk?Math.sin(clock/115):0;
  const model=actor3d(id,angle,phase,false);
  let breath=1+.009*Math.sin(clock/420+id);
- c.save();c.translate(x,y);c.scale(scale,scale);
+ c.save();c.translate(x,y);gameView.align(c);c.scale(scale,scale);
  c.fillStyle='#140d2299';c.beginPath();c.ellipse(0,0,9,3.1,0,0,7);c.fill();
  c.scale(1,breath);
  c.drawImage(model,-26,-41.25,52,49);c.restore()

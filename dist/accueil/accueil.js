@@ -1,7 +1,7 @@
 'use strict';
 // Écran titre : logo du studio au lancement, puis menu principal animé.
 // Logo du studio, animé : « lasts » est la durée de son animation, « hold » le temps où il reste ensuite, en millisecondes.
-const STUDIO={logo:'accueil/studio.svg?v=1',name:'No Way Studio',lasts:5120,hold:3000};
+const STUDIO={logo:'accueil/studio.svg?v=2',name:'No Way Studio',lasts:5120,hold:3000};
 const TITLE_ART={width:852,height:1846,wall:972,horizon:520,lantern:[776,1066]};
 let titleScreen=null,titleAssets=null;
 function loadTitleAssets(){
@@ -31,8 +31,8 @@ function showTitle({studio=false}={}){
  root.setAttribute('aria-label','Menu principal');actions.setAttribute('aria-label','Menu principal');
  image.src='accueil/logo.webp?v=1';image.alt='Star Wars : Chains of Destiny';brand.append(image);view.append(stage,brand);root.append(view,actions);
  document.querySelector('main').append(root);
- const pen=stage.getContext('2d'),director=TitleScene.createDirector();
- let running=true,before=0,drawn=-1,turn=0,mood=null;
+ const pen=stage.getContext('2d'),director=TitleScene.createDirector(),retro=Retro.screen(stage);
+ let running=true,seen=-1,before=0,drawn=-1,turn=0,mood=null;
  const button=(label,run,cls='',note='')=>{
   const b=btn('',run,'oct '+cls);b.append(node('strong','',label));if(note)b.append(node('small','',note));return b
  };
@@ -57,13 +57,13 @@ function showTitle({studio=false}={}){
   requestAnimationFrame(paint);
   const w=view.clientWidth,h=view.clientHeight,dt=Math.min(.1,Math.max(0,(now-before)/1000));before=now;
   if(!w||!h||!assets.decor.naturalWidth)return;
-  const density=Math.min(2,devicePixelRatio||1),W=Math.round(w*density),H=Math.round(h*density),resized=stage.width!==W||stage.height!==H;
+  // Nouveau réglage rétro : à redessiner, même si l'écran est immobile.
+  const resized=retro.fit(w,h)||seen!==retro.version;seen=retro.version;
   if(still&&mood&&!resized)return;
-  if(resized){stage.width=W;stage.height=H}
   // Les amis bougent lentement : chacun est redessiné une fois sur deux, à tour de rôle.
   mood=director.update(still?0:dt);let fresh=-1;
   if(resized)fresh=2;else if(now-drawn>=30){drawn=now;fresh=turn^=1}
-  drawTitleScene(pen,W,H,mood,assets,now,fresh,still,(brand.offsetTop+brand.offsetHeight)*density)
+  drawTitleScene(pen,stage.width,stage.height,mood,assets,now,fresh,still,(brand.offsetTop+brand.offsetHeight)*retro.density);retro.present()
  }
  const screen=titleScreen={root,director,close,leave,home};
  home();actions.addEventListener('keydown',event=>{
