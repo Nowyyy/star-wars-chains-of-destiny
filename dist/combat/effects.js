@@ -133,7 +133,22 @@ function drawOutcome({a,q,offensive,w},{from,to,s}){
  const color=support?'#7df2b4':a.hit?'#ffb3a8':'#ffffff';
  // Beside an opponent, whose tag already sits above the head; above an ally.
  const side=to.bot?to.x+(from.x<to.x?-24:24)*s:to.x,y=to.bot?to.chest-10*s-4*f*s:to.top-(6+4*f)*s;
+ if(a.hit&&a.criticals){
+  // Près d'un droïde, le cadre s'arrête au bord du corps : l'étiquette reste lisible.
+  const way=to.bot?(from.x<to.x?-1:1):0;drawCritical(criticalLabel(a),text,to.x+way*11*s,to.bot?to.chest+2*s:y,f,w,way);return}
  drawChip(text,side,y,color,a.hit?'#ff8d80':support?'#4fbf8f':'#9fc4dc',w)
+}
+// Larger golden label, with a short pop on impact.
+function drawCritical(label,text,x,y,f,w,way=0){
+ const at=onScreen(x,y),density=canvas.width/canvas.clientWidth||1,pop=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1+.35*(1-easeBattle(f/.18));
+ c.save();c.setTransform(density,0,0,density,0,0);c.shadowBlur=0;c.textAlign='center';
+ c.font="600 30px 'IBM Plex Sans',system-ui,sans-serif";const big=c.measureText(text).width;
+ c.font="600 16px 'Barlow Condensed',system-ui,sans-serif";const half=Math.max(big,c.measureText(label).width)/2+14,H=31,cut=8;
+ c.translate(Math.max(half+4,Math.min(w-half-4,at.x+way*half)),Math.max(H+6,at.y));c.scale(pop,pop);
+ c.beginPath();for(const [u,v] of [[-half+cut,-H],[half-cut,-H],[half,-H+cut],[half,H-cut],[half-cut,H],[-half+cut,H],[-half,H-cut],[-half,-H+cut]])c.lineTo(u,v);
+ c.closePath();c.fillStyle='#1d1405f2';c.fill();c.strokeStyle='#ffcf6b';c.shadowColor='#ffb62e';c.shadowBlur=12;c.lineWidth=2;c.stroke();c.shadowBlur=0;
+ c.fillStyle='#ffe3a3';c.fillText(label.toUpperCase(),0,-11);
+ c.font="600 30px 'IBM Plex Sans',system-ui,sans-serif";c.fillStyle='#ffc94d';c.fillText(text,0,20);c.restore()
 }
 // Small cut-corner label drawn over the scene.
 function drawChip(text,x,y,color,edge,w){

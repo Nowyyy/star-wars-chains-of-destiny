@@ -82,8 +82,8 @@ function itemView(st){
 function targetView(st){
  const key=combatView.pick,{label,ally}=CombatCore.actions[key],target=st.units.find(u=>u.id===combatView.target),odds=testBattle.preview(st.current,key,target.id)||{};
  const name=node('span','target-name');name.append(symbol(ally?'heart':'target'),node('span','',target.name));
- const facts=node('dl','oct odds'),fact=(term,value)=>{const cell=node('div');cell.append(node('dt','',term),node('dd','',value));facts.append(cell)};
- if(odds.accuracy!=null){fact('Chance de toucher',Math.round(odds.accuracy*100)+' %');fact('Dégâts estimés',String(odds.damage))}
+ const facts=node('dl','oct odds'),fact=(term,value,extra)=>{const cell=node('div'),detail=node('dd','',value);if(extra)detail.append(node('span','crit-chance',extra));cell.append(node('dt','',term),detail);facts.append(cell)};
+ if(odds.accuracy!=null){fact('Chance de toucher',Math.round(odds.accuracy*100)+' %',key==='grenade'?'':'Critique '+Math.round(testBattle.criticalChance(st.current,key,target.id)*100)+' %');fact('Dégâts estimés',String(odds.damage))}
  else if(odds.healing!=null){fact('Soin estimé','+'+odds.healing+' PV');fact('PV après soin',target.hp+odds.healing+' / '+target.maxHp)}
  else{fact('Effet','−'+Math.round(combatView.config.shieldReduction*100)+' % de dégâts');fact('Durée','Jusqu’à son tour')}
  const actions=node('div','choice-buttons'),cancel=commandButton('','Annuler',cancelTarget),confirm=commandButton('',label,confirmTarget,{cls:'gold-button'});

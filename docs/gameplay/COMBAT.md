@@ -31,6 +31,15 @@ Les coups de bâton conservent leurs règles et dégâts ; leur animation vise a
 
 La rafale représente trois projectiles animés mais un seul jet et une seule application des dégâts, pas trois jets ou dégâts distincts. La réserve de charges est individuelle : départ 0, plafond 2 (surcharge `momentumMax` possible), +1 après action non payante et +1 après dégâts réellement subis si vivant ; les capacités coûteuses dépensent 2 lors de la mise en file, sans regagner une charge à leur fin.
 
+### Coups critiques
+
+- Tirés seulement si l'attaque touche, jamais contre une cible à couvert, jamais avec un objet ou un soin.
+- Alliés : 5 % + 1 % par point de Technique (valeur affichée, 2 au départ, donc 7 %) + `critBonus` de l'arme (absent = 0), plafond 40 %. Ennemis : 5 % fixe.
+- Dégâts × 1,5 après la Défense, arrondis une fois ; la Protection s'applique ensuite. L'estimation du choix de cible reste celle d'un coup normal.
+- Rafale : un seul jet de précision, puis un tirage de critique par tir. Chaque tir porte un tiers des dégâts : 40 devient 47, 53 ou 60 pour un, deux ou trois critiques.
+- Réglages réunis dans `critical` de [combat-config.json](../../dist/combat-config.json) ; une seule fonction, `criticalChance()`, pour les deux camps. Sans ce bloc, aucun critique.
+- Affichage doré agrandi et légère secousse, supprimée si le système demande de réduire les animations.
+
 ### Protection
 
 - Couverture : action du joueur autorisée hors abri et sans bâton métallique. Abri de 30 points de résistance, couvre les 3 actions suivantes du propriétaire. La pose ne compte pas ; la troisième action suivante met fin à l'abri. Quitter la couverture consomme une action. Tir normal/rafale imposent la sortie ; soins/objets/protection restent possibles.
@@ -61,7 +70,7 @@ Les fiches du groupe (portrait, PV, ATB, abri, charges) sont dans le panneau ; c
 
 À trois ou quatre, les combattants se placent en deux colonnes en quinconce. Mara (75 PV) et le Clone (110 PV) complètent le groupe des essais ; leurs valeurs sont provisoires. Le bouton de réglages en haut à droite change effectifs, disposition et mode ATB ; il est absent des rencontres narratives.
 
-Fin de combat : victoire avec expérience par personnage, défaite (Réessayer) ou fuite. Aucun coup critique ni butin n'existe ; ces deux éléments de la maquette ne sont pas affichés.
+Fin de combat : victoire avec expérience par personnage, défaite (Réessayer) ou fuite. Aucun butin n'existe encore.
 
 Les effets et caméras sont décrits dans [Art](../art/ART_DIRECTION.md).
 

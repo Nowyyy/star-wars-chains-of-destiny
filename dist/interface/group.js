@@ -75,10 +75,12 @@ function skillsView(draft,render){
  const unit=memberUnit(id),table=node('div','attributes');
  for(const a of CharacterAttributes.attributes){
   const added=draft[a.id]||0,row=node('div',added?'changed':''),now=a.stat==='accuracy'?null:unit[a.stat];
-  const effect=!added?a.statLabel+' +'+a.step+a.unit:now==null?a.statLabel+' +'+added*a.step+a.unit:a.statLabel+' '+now+' → '+(now+added*a.step)+a.unit;
+  const effect=!added?a.statLabel+' +'+a.step+a.unit:now==null?a.statLabel+' +'+added*a.step+a.unit:a.statLabel+' '+now+' → '+(now+added*a.step)+a.unit,
+   // Le gain de critique vient des réglages de combat, pas d'une seconde valeur ici.
+   critical=a.id==='technique'&&menuConfig.critical?' · Critique\u00a0+'+Math.round(menuConfig.critical.perTechnique*100*(added||1))+'\u00a0%':'';
   const more=iconButton('plus','Ajouter un point en '+a.label,()=>{draft[a.id]=added+1;render(true);gameMenu.body.querySelector('[data-attribute='+a.id+']:enabled')?.focus({preventScroll:true})});
   more.dataset.attribute=a.id;more.disabled=left<1;
-  row.append(node('strong','',a.label),node('b','',a.base+spent[a.id]+added),node('span','',effect),more);table.append(row)
+  row.append(node('strong','',a.label),node('b','',a.base+spent[a.id]+added),node('span','',effect+critical),more);table.append(row)
  }
  // Rien ne doit laisser deviner cette ligne avant que l'histoire ne renseigne s.force.
  const force=id==='hero'&&s.force,line=node('div','oct force');

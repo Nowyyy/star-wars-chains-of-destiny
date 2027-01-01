@@ -44,7 +44,7 @@ function applyEncounter(cfg,encounter){
 // Level, attributes, then the development overrides of the hero.
 function trainedUnit(u){
  const bonus=simulationAttributes.bonus(u.id);
- return {...u,maxHp:u.maxHp+(simulationProgress.get(u.id).level-1)*5+bonus.maxHp,accuracyBonus:bonus.accuracy,
+ return {...u,maxHp:u.maxHp+(simulationProgress.get(u.id).level-1)*5+bonus.maxHp,accuracyBonus:bonus.accuracy,technique:simulationAttributes.value(u.id,'technique'),
   evasion:(u.evasion??0)+bonus.evasion,defense:(u.defense??0)+bonus.defense,...(u.id==='hero'?heroTestStats:{})}
 }
 // Simulator only: equipment, levels and the development overrides of the hero.
@@ -160,13 +160,21 @@ function impactResult(a,impact){
  if(a.action==='heal'||a.action==='medpack')return ['+'+a.healing+' PV','good'];
  if(!CombatCore.actions[a.action].attack)return [a.action==='leave_cover'?'À découvert':'En place','good'];
  if(a.coverHit)return ['Abri −'+a.absorbed+(a.broken?', détruit':''),''];
- return a.hit?['−'+a.damage+' PV','bad']:['Raté','']
+ if(!a.hit)return ['Raté',''];
+ return a.criticals?[criticalLabel(a)+' −'+a.damage+' PV','critical']:['−'+a.damage+' PV','bad']
+}
+// « Critique », ou le nombre de tirs critiques d'une rafale.
+const criticalLabel=a=>'Critique'+(a.criticals>1?' × '+a.criticals:'');
+function shakeScreen(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ document.querySelector('main').animate?.([0,-5,4,-3,2,0].map((x,i)=>({transform:'translate('+x+'px,'+(i%2?2:-1)*Math.abs(x)/5+'px)'})),{duration:280,easing:'ease-out'})
 }
 function applyImpact(a){
- const impact=testBattle.impact(),{hit,damage,healing,absorbed,broken}=impact;
- Object.assign(a,{hitApplied:true,hit,damage,healing,absorbed,broken});
+ const impact=testBattle.impact(),{hit,damage,healing,absorbed,broken,criticals}=impact;
+ Object.assign(a,{hitApplied:true,hit,damage,healing,absorbed,broken,criticals});
  const entry=combatView.history.at(-1);if(entry)[entry.result,entry.tone]=impactResult(a,impact);
- syncTestBattle()
+ syncTestBattle();
+ if(a.criticals&&a.damage)shakeScreen()
 }
 function finishAction(a){
  combatView.anim=null;testBattle.complete();syncTestBattle()
