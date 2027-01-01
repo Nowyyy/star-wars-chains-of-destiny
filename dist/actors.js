@@ -531,10 +531,9 @@ function prop3d(type,angle=0){
  pen.putImageData(im,0,0);if(models.size>120)models.delete(models.keys().next().value);models.set(key,out);return out
 }
 function sprite(x,y,id,scale,flip=false,walk=false,customAngle=null){
- const player=id===0;
- let angle=customAngle??(player?heading:id===4?-.36:(flip?-1:1)*.55);
+ const angle=customAngle??(id===4?-.36:(flip?-1:1)*.55);
  let phase=walk?Math.sin(clock/115):0;
- const model=actor3d(player&&typeof s!=='undefined'&&s.gender==='fille'?7:id,angle,phase,false);
+ const model=actor3d(id,angle,phase,false);
  let breath=1+.009*Math.sin(clock/420+id);
  c.save();c.translate(x,y);c.scale(scale,scale);
  c.fillStyle='#140d2299';c.beginPath();c.ellipse(0,0,9,3.1,0,0,7);c.fill();

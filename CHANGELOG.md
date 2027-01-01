@@ -1,5 +1,7 @@
 # Journal des modifications
 
+- Exploration : nouvelle marche et nouvelle attente du héros, de l’héroïne et d’Aurek ; pieds qui ne glissent plus, gestes d’attente variés.
+- Menu principal : vaisseau plus lointain et plus haut dans le ciel, à l’angle naturel ; les deux amis reposent vraiment sur le muret.
 - Menu principal animé : le héros et Aurek face à Geboth, passages de vaisseaux, emplacement pour le logo du studio. « Quitter » y ramène, « Nouvelle partie » lance la cinématique.
 - Nouvelles coiffures du héros garçon et d’Aurek en jeu. Poses assises pour le futur menu principal rangées dans `reserve/menu-principal/`.
 - Bâton : tenue à deux mains en diagonale, squelette avec coudes et genoux, course vers la cible, frappe en arc et retour sans pieds qui glissent. Page de test des animations.

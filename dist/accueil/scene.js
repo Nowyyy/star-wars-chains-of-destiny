@@ -4,9 +4,9 @@
  const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
  // Position des deux amis, en fraction de la largeur.
  const SEATS={hero:.345,aurek:.645};
- const EVERY=[45,90],FIRST=[9,16],SHIP=17,ACT_EVERY=[13,26];
+ const EVERY=[45,90],FIRST=[9,16],SHIP=24,ACT_EVERY=[13,26];
  // Instants d'un passage, comptés depuis l'apparition du vaisseau.
- const CUES={aurek:1.3,hero:2.5,point:[4.2,8.2],glance:[12,14.9],answer:[13,15.5],end:17};
+ const CUES={aurek:2,hero:3.3,point:[5.5,10.5],glance:[18,21],answer:[19,21.7],end:24};
  const ACTS={jambes:7,appui:8,regard:5.5};
  // Va vers sa cible en accélérant puis en ralentissant, sans dépasser ni s'arrêter net.
  function ease(memory,target,dt,time){

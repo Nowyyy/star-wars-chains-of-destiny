@@ -1,4 +1,4 @@
-# Animations de combat
+# Animations
 
 ✅ Attente, tir, rafale, touché, à couvert, tir à couvert, mort, grenade, soutien et attaques au bâton, pour tous les combattants. Essai sur un téléphone réel à faire.
 
@@ -20,7 +20,17 @@ Les personnages sont des volumes 3D recalculés à chaque image par [actors.js](
 - Le mouvement part des hanches, puis le buste, puis les bras.
 - Vers la gauche, la garde est en miroir, pour que le buste reste visible. Ce sens est choisi une fois par combat.
 
-## Gestes
+## Hors combat
+
+Le héros, l'héroïne et Aurek utilisent le même squelette en exploration, avec [exploration/gait.js](../../dist/exploration/gait.js). Mara, Venn et le clone de garde gardent leur pose fixe.
+
+- **Marche** : chaque pied posé reste à un point fixe du décor. La longueur du pas suit la vitesse réelle, donc l'allure est plus calme dans la maison qu'au quai. Bras opposés aux jambes, bassin et buste en sens contraires, demi-tour vif mais progressif.
+- **Arrêt** : le pied en l'air se pose, puis chacun reprend sa place d'un petit pas.
+- **Attente** : respiration, poids d'une jambe sur l'autre, clignement, et un geste toutes les 5 à 10 secondes, jamais deux fois le même de suite : regarder autour de soi, réajuster les bretelles du sac, se gratter la nuque, se reposer sur une jambe. Immobile si le système demande de réduire les animations ; la marche reste.
+
+La vitesse de déplacement et les collisions ne changent pas. Contrôle : [gait.test.js](../../tests/gait.test.js).
+
+## Gestes de combat
 
 - **Attente** : respiration lente, décalée d'un personnage à l'autre ; le droïde tourne seulement la tête. Supprimée si le système demande de réduire les animations, comme la secousse et la caméra.
 - **Tir et rafale** : mise en joue, canon dirigé vers la cible à l'écran, recul de 35 ms puis retour plus lent ; en rafale, l'arme remonte à chaque tir.

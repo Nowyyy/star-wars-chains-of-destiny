@@ -28,8 +28,8 @@ for(const right of [true,false]){
  const log=[];for(let i=0;i<(SHIP+3)/DT;i++)log.push({at:i*DT,m:s.update(DT)});
  const first=(test,from=0)=>log.find(({at,m})=>at>=from&&test(m))?.at??Infinity,near=(at)=>log.find(l=>l.at>=at).m;
  const aurek=first(m=>m.aurek.pitch>.15),hero=first(m=>m.hero.pitch>.15);
- assert(aurek<hero-.6,'Aurek lève la tête le premier');assert(hero<5);
- const way=right?1:-1;assert(way*(near(11).aurek.yaw-near(4.5).aurek.yaw)>.4&&way*(near(11.5).hero.yaw-near(4.5).hero.yaw)>.4,'ils suivent la trajectoire');
+ assert(aurek<hero-.6,'Aurek lève la tête le premier');assert(hero<6);
+ const way=right?1:-1;assert(way*(near(16.5).aurek.yaw-near(5.5).aurek.yaw)>.4&&way*(near(17).hero.yaw-near(6).hero.yaw)>.4,'ils suivent la trajectoire');
  const turned=first(m=>m.aurek.yaw<-.95,CUES.glance[0]),back=first(m=>m.hero.yaw>.95,CUES.glance[0]);
  assert(turned<back&&back<CUES.end,'Aurek se tourne, puis le héros lui répond');
  const end=near(SHIP+2.5);assert(Math.abs(end.aurek.yaw)<.4&&Math.abs(end.hero.yaw)<.4&&end.ship===null,'retour à l’horizon')

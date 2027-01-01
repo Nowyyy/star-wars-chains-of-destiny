@@ -13,6 +13,9 @@
  const BODIES={
   human:{upper:5.3,fore:5.3,thigh:5,shin:5,ankle:1.9,hip:[2.4,10.4,0],shoulder:[5.1,18.9,0],waist:11,twist:8,neck:22,
    stance:{L:{x:2.7,z:4.4,yaw:.05},R:{x:-3.1,z:-3.7,yaw:-.85}}},
+  // Hors combat : jambes presque tendues au repos.
+  walker:{upper:5.1,fore:5.1,thigh:4.75,shin:4.75,ankle:1.9,hip:[2.3,10.4,0],shoulder:[5.1,18.9,0],waist:11,twist:8,neck:22,
+   stance:{L:{x:2.35,z:.9,yaw:.14},R:{x:-2.35,z:-.5,yaw:-.16}}},
   droid:{upper:6.2,fore:6.4,thigh:5.9,shin:5.9,ankle:1.7,hip:[2.65,12,0],shoulder:[4.2,20.6,1],waist:12,twist:6,neck:23,
    stance:{L:{x:2.8,z:3.1,yaw:.05},R:{x:-2.9,z:-2.8,yaw:-.4}}}
  };
@@ -78,7 +81,7 @@
    const gap=sub(to,shoulders[k]),d=Math.hypot(...gap);hands[k]=d>arm?add(shoulders[k],gap,arm/d):to
   }
   for(const [k,side] of [['R',-1],['L',1]]){
-   elbows[k]=joint(shoulders[k],hands[k],B.upper,B.fore,axis(blend([side*.75,-1,-.25],[side,-.35,-.7],loose[k])));
+   elbows[k]=joint(shoulders[k],hands[k],B.upper,B.fore,axis(blend([side*.75,-1,-.25],p.elbow?[side*p.elbow[0],p.elbow[1],p.elbow[2]]:[side,-.35,-.7],loose[k])));
    const f=feet[k];hips[k]=hipOf(side);ankles[k]=ankleOf(f);
    knees[k]=joint(hips[k],ankles[k],B.thigh,B.shin,turn([side*.12,p.kneeY??.15,1],mix(0,f.yaw,.6)))
   }
@@ -89,9 +92,9 @@
    dir,normal:up,side:cross(up,dir),main,tip:add(main,dir,W.front),butt:add(main,dir,W.rear)}
  }
  // Écran, en unités du modèle : x vers la droite, y vers le bas.
- function screen([x,y,z],angle){
+ function screen([x,y,z],angle,pitch=PITCH){
   const d=z*Math.cos(angle)-x*Math.sin(angle);
-  return [x*Math.cos(angle)+z*Math.sin(angle),d*Math.sin(PITCH)-y*Math.cos(PITCH)]
+  return [x*Math.cos(angle)+z*Math.sin(angle),d*Math.sin(pitch)-y*Math.cos(pitch)]
  }
  root.Rig={PITCH,BODIES,WEAPONS,standing,solve,screen,clamp,mix,smooth,blend,turn,turnTo};if(typeof module!=='undefined')module.exports=root.Rig;
 })(typeof globalThis!=='undefined'?globalThis:this);

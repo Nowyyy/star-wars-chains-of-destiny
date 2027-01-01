@@ -1,0 +1,55 @@
+'use strict';
+const assert=require('node:assert/strict');
+const Gait=require('../dist/exploration/gait.js'),Rig=require('../dist/combat/rig.js'),B=Rig.BODIES.walker;
+const len=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i])),near=(a,b,eps,text)=>assert(Math.abs(a-b)<eps,text+' : '+a+' / '+b);
+// Fait avancer un personnage : route(t) donne sa vitesse à l'écran et son orientation.
+function play({route,scale=3.3,seconds=3,fps=60,calm=false,x=500,y=600}){
+ const memory=Gait.create(),log=[];
+ for(let i=0;i<=seconds*fps;i++){
+  const t=i/fps,{vx=0,vy=0,heading}=route(t),moving=!!(vx||vy);x+=vx/fps;y+=vy/fps;
+  const pose=Gait.update(memory,{x,y,scale,heading,moving,time:t+1,calm}),rig=Rig.solve(pose),at=p=>{const [X,Y]=Rig.screen(p,memory.angle,Gait.PITCH);return [x+X*scale,y+Y*scale]};
+  const feet={};for(const k of ['L','R']){const f=pose.feet[k],[X,Y]=at([f.x,f.y,f.z]);feet[k]={X,Y,down:f.planted,lift:f.y}}
+  log.push({t,x,y,pose,rig,feet,memory:{...memory},points:[...['hands','elbows','knees','ankles'].flatMap(k=>[rig[k].L,rig[k].R]),rig.head([0,27,0])].map(at),moving})
+ }
+ return log
+}
+function verify(log,name,scale=3.3,top=165){
+ let steps=0;
+ for(let i=1;i<log.length;i++){
+  const a=log[i-1],b=log[i];
+  for(const k of ['L','R']){
+   near(len(b.rig.hips[k],b.rig.knees[k]),B.thigh,.01,name+' cuisse');near(len(b.rig.knees[k],b.rig.ankles[k]),B.shin,.01,name+' tibia '+b.t.toFixed(2));
+   near(len(b.rig.shoulders[k],b.rig.elbows[k]),B.upper,.01,name+' bras');near(len(b.rig.elbows[k],b.rig.hands[k]),B.fore,.01,name+' avant-bras');
+   // Pied posé : fixe dans le décor, à la levée du talon près
+   if(a.feet[k].down&&b.feet[k].down){assert(Math.abs(b.feet[k].X-a.feet[k].X)<1e-6,name+' : pied qui glisse à '+b.t.toFixed(2));assert(Math.abs(b.feet[k].Y-a.feet[k].Y)<.4*scale,name+' : pied qui glisse en hauteur à '+b.t.toFixed(2))}
+   if(a.feet[k].down&&!b.feet[k].down)steps++
+  }
+  b.points.forEach((p,j)=>assert(len([p[0]-b.x,p[1]-b.y],[a.points[j][0]-a.x,a.points[j][1]-a.y])<(top*(b.t-a.t)+.1)*scale,name+' : saut du point '+j+' à '+b.t.toFixed(2)))
+ }
+ return steps
+}
+const walks={droite:[140,0],gauche:[-140,0],haut:[0,-140],bas:[0,140],diagonale:[99,99],'diagonale haute':[-99,-99]};
+for(const [name,[vx,vy]] of Object.entries(walks))for(const fps of [60,30,120]){
+ const heading=Math.atan2(vx,vy),log=play({fps,route:t=>t>.4&&t<2.4?{vx,vy,heading}:{heading:t<=.4?.45:heading}}),steps=verify(log,name+' '+fps+' i/s');
+ assert(steps>=7&&steps<=17,name+' : '+steps+' pas en deux secondes');
+ // Arrêt : les deux pieds reprennent leur place, le corps ne court plus
+ const end=log.at(-1);assert(end.feet.L.down&&end.feet.R.down&&end.memory.run<.02,name+' : arrêt');
+ const home=Rig.standing('walker');for(const k of ['L','R'])assert(len([end.pose.feet[k].x,end.pose.feet[k].z],[home[k].x,home[k].z])<.5,name+' : pied '+k+' au repos');
+ // La tête ne sautille pas
+ {const bob=log.filter(l=>l.t>1&&l.t<2.3).map(l=>l.points.at(-1)[1]-l.y),range=(Math.max(...bob)-Math.min(...bob))/3.3;assert(range>.3&&range<3.2,name+' : rebond de la tête '+range.toFixed(2))}
+ // Bras opposés aux jambes
+ if(fps===60){const mid=log.filter(l=>l.t>1&&l.t<2.3);const match=mid.reduce((sum,l)=>sum+(l.rig.hands.L[2]-l.rig.hands.R[2])*(l.rig.ankles.L[2]-l.rig.ankles.R[2]),0);if(name==='droite'||name==='gauche')assert(match<0,name+' : bras opposés aux jambes');assert(mid.some(l=>!l.feet.L.down)&&mid.some(l=>!l.feet.R.down))}
+}
+// Maison : grande échelle, allure lente ; demi-tours et virages rapides
+verify(play({scale:7.9,route:t=>({vx:t%1<.9?220:0,vy:-29,heading:1.95})}),'maison',7.9);
+verify(play({seconds:6,route:t=>{const a=Math.floor(t/.35)*2.1;return {vx:Math.sin(a)*140,vy:Math.cos(a)*140,heading:a}}}),'virages',3.3,230);
+// Changement de lieu : aucun étirement
+{const m=Gait.create();Gait.update(m,{x:0,y:0,scale:3,heading:0,moving:true,time:1});const p=Gait.update(m,{x:900,y:500,scale:8,heading:1,moving:false,time:1.02});assert(Math.abs(p.feet.L.x)<4&&Math.abs(p.feet.L.z)<4)}
+// Attente : respire, varie ses gestes, pieds immobiles
+{const log=play({seconds:150,fps:20,route:()=>({heading:.45})}),names=[];let last=null;
+ for(const l of log){const n=l.memory.gesture?.name||null;if(n&&n!==last)names.push(n);last=n}
+ assert(new Set(names).size===Object.keys(Gait.GESTURES).length,'tous les gestes');assert(names.every((n,i)=>!i||n!==names[i-1]),'jamais deux fois le même');assert(names.length>=9&&names.length<=22,names.length+' gestes');
+ assert(log.every(l=>l.feet.L.down&&l.feet.R.down));assert(Math.max(...log.map(l=>l.pose.breath))>.15);verify(log,'attente')}
+// Animations réduites : attente immobile, marche conservée
+{const log=play({calm:true,seconds:20,fps:20,route:()=>({heading:.45})});assert.equal(new Set(log.slice(20).map(l=>JSON.stringify(l.pose))).size,1);verify(play({calm:true,route:()=>({vx:140,heading:1.57})}),'marche réduite')}
+console.log('OK marche et attente : pieds fixes au sol, aucun saut, arrêts, virages, gestes variés et mouvement réduit');

@@ -21,6 +21,7 @@ Déposer l'image (fond transparent ou noir) dans `dist/accueil/`, puis renseigne
 ## Scène
 
 - Le héros à gauche, Aurek à droite, de dos. Respiration désynchronisée, regard, épaules, posture et mèches au vent.
+- Le vaisseau passe au loin, au-dessus de l'horizon, vu de côté et légèrement par-dessous ; il s'incline comme sa trajectoire. Les corps s'aplatissent sur le muret et y portent une ombre de contact.
 - Un vaisseau tous les 45 à 90 secondes, le premier entre 9 et 16 secondes. Aurek le remarque, le héros suit, tous deux l'accompagnent, échangent un regard, puis reviennent à l'horizon. Une fois sur deux, Aurek le montre du doigt.
 - Entre deux vaisseaux, un geste toutes les 13 à 26 secondes, jamais deux fois le même de suite : Aurek balance ses jambes, le héros se redresse sur ses mains, ou un regard complice. Le muret cache les mollets : on voit surtout les cuisses et le léger balancement du buste.
 - Animations réduites demandées par le système : scène fixe, sans vaisseau.

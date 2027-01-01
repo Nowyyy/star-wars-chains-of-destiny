@@ -66,7 +66,22 @@ for(const [name,file] of Object.entries({corridor:'corridor.webp?v=alley152',hom
 function drawZone(w,h){
  if(zone==='port')drawPort(w,h);else if(inHouse())drawRoom(w,h);else drawStreet(w,h)
 }
-function drawPlayer(x,y){sprite(x,y,0,ZoneTransitions.actorScale(zone,corridorX,corridorY),false,walking)}
+function drawPlayer(x,y){drawPerson(0,x,y,ZoneTransitions.actorScale(zone,corridorX,corridorY),heading,walking)}
+// Le joueur et Aurek : attente et marche articulées, une mémoire par personnage et par lieu.
+const gaits=new Map(),calmWalk=matchMedia('(prefers-reduced-motion: reduce)');
+function drawPerson(id,x,y,scale,facing,moving){
+ const key=id+zone;if(!gaits.has(key)){for(const old of gaits.keys())if(!old.endsWith(zone))gaits.delete(old);gaits.set(key,Gait.create())}
+ const memory=gaits.get(key),still=!moving&&memory.still>.4;
+ // À l'arrêt, vingt images par seconde suffisent.
+ if(!still||!memory.pose||clock-memory.drawn>=48||memory.x!==x||memory.y!==y||memory.facing!==facing){
+  memory.pose=Gait.update(memory,{x,y,scale,heading:facing,moving,time:clock/1000,calm:calmWalk.matches});memory.drawn=clock;memory.facing=facing;
+  memory.model=actor3d(id===0&&s.gender==='fille'?7:id,memory.angle,0,false,{rig:Rig.solve(memory.pose),unarmed:true,blink:!calmWalk.matches&&(clock/1000+id)%4.7<.13,key:JSON.stringify(memory.pose,(k,v)=>typeof v==='number'?Math.round(v*200)/200:v)+(calmWalk.matches?'':(clock/1000+id)%4.7<.13)})
+ }
+ const {model}=memory;
+ c.save();c.translate(x,y);c.scale(scale,scale);
+ c.fillStyle='#140d2299';c.beginPath();c.ellipse(0,0,9,3.1,0,0,7);c.fill();
+ c.drawImage(model,-model.width/8,-41.25-model.top,model.width/4,49+model.top);c.restore()
+}
 // Subtle dust in the lamplight, behind the character.
 function alleyDust(length,height){
  for(let i=0;i<32;i++){
@@ -145,7 +160,8 @@ function drawPort(w,h){
  const actors=[{x:s.x,y:s.y,id:0,walk:walking},...locals];
  if(companion)actors.push(companion);
  for(const {x,y,id,walk=false,facing} of actors.sort((a,b)=>a.y-b.y))
-  sprite(x*10,y*10,id,ZoneTransitions.actorScale('port',x,y),id===1,walk,facing);
+  if(id===0||id===8)drawPerson(id,x*10,y*10,ZoneTransitions.actorScale('port',x,y),facing??heading,walk);
+  else sprite(x*10,y*10,id,ZoneTransitions.actorScale('port',x,y),id===1,walk,facing);
  drawTown(true);
  c.restore();haze(w,h);
 }

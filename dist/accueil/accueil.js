@@ -2,7 +2,7 @@
 // Écran titre : logo du studio au lancement, puis menu principal animé.
 // Logo du studio : déposer l'image dans accueil/ et l'indiquer ici ; sans image, le nom s'affiche.
 const STUDIO={logo:null,name:'Nom du studio',note:'présente'};
-const TITLE_ART={width:852,height:1846,wall:972,lantern:[776,1066]};
+const TITLE_ART={width:852,height:1846,wall:972,horizon:520,lantern:[776,1066]};
 let titleScreen=null,titleAssets=null;
 function loadTitleAssets(){
  if(titleAssets)return titleAssets;
@@ -11,13 +11,16 @@ function loadTitleAssets(){
  fetch('venator.json?v=130').then(r=>r.json()).then(data=>{titleAssets.ship=renderTitleShip(data)}).catch(()=>{});
  return titleAssets
 }
-// Le Venator de la cinématique, vu de trois quarts, proue vers la droite.
+// Le Venator de la cinématique, au loin : vu de côté et légèrement par-dessous, proue vers la droite.
 function renderTitleShip(data){
- const sprite=node('canvas'),turn=.5,rise=.42;sprite.width=300;sprite.height=130;
- const points=data[0].concat(data[2]),flat=([x,y,z])=>[y*Math.cos(turn)+x*Math.sin(turn),z*Math.cos(rise)+(x*Math.cos(turn)-y*Math.sin(turn))*Math.sin(rise)*-1],seen=points.map(flat);
- const box=[0,1].map(i=>[Math.min(...seen.map(p=>p[i])),Math.max(...seen.map(p=>p[i]))]),k=Math.min(236/(box[0][1]-box[0][0]),100/(box[1][1]-box[1][0]));
- const middle=box.map(([a,b])=>(a+b)/2);
- shipRenderer(sprite,data,point=>{const [X,Y]=flat(point),near=-(point[0]*Math.cos(turn)-point[1]*Math.sin(turn))*Math.cos(rise)+point[2]*Math.sin(rise);return [158+(X-middle[0])*k,65-(Y-middle[1])*k,k*4+near*.4]})(0);
+ const sprite=node('canvas'),turn=.34,below=.2;sprite.width=300;sprite.height=110;
+ const flat=([x,y,z])=>{const side=x*Math.cos(turn)-y*Math.sin(turn);return [y*Math.cos(turn)+x*Math.sin(turn),z*Math.cos(below)+side*Math.sin(below),side*Math.cos(below)-z*Math.sin(below)]};
+ const seen=data[0].concat(data[2]).map(flat),box=[0,1].map(i=>[Math.min(...seen.map(p=>p[i])),Math.max(...seen.map(p=>p[i]))]),middle=box.map(([a,b])=>(a+b)/2),k=Math.min(280/(box[0][1]-box[0][0]),96/(box[1][1]-box[1][0]));
+ const place=point=>{const [X,Y,near]=flat(point);return [150+(X-middle[0])*k,55-(Y-middle[1])*k,k*3+near*.4]};
+ shipRenderer(sprite,data,place)(0);
+ const engines=data[2].map(place);sprite.stern=[0,1].map(i=>engines.reduce((sum,p)=>sum+p[i],0)/engines.length);
+ // Voile du soir : la distance adoucit les couleurs.
+ const pen=sprite.getContext('2d');pen.globalCompositeOperation='source-atop';pen.fillStyle='rgba(112,74,138,.4)';pen.fillRect(0,0,300,110);
  return sprite
 }
 function showTitle({studio=false}={}){
@@ -103,25 +106,27 @@ function drawTitleScene(g,w,h,mood,{decor,ship},now,fresh,still,logoEnd){
   glow.addColorStop(0,'rgba(255,190,80,'+power+')');glow.addColorStop(1,'rgba(255,150,50,0)');
   g.globalAlpha=1;g.globalCompositeOperation='lighter';g.fillStyle=glow;g.fillRect(x-r,y-r,2*r,2*r);g.globalCompositeOperation='source-over'
  }
- if(mood.ship&&ship)drawTitleShip(g,w,[logoEnd,at(0,wall-250)[1]],k,mood.ship,ship,now);
+ if(mood.ship&&ship)drawTitleShip(g,w,[logoEnd,Math.max(logoEnd+40*k,at(0,TITLE_ART.horizon)[1])],k,mood.ship,ship,now);
  for(const [id,who,center,order] of [[0,'hero',TitleScene.SEATS.hero,0],[8,'aurek',TitleScene.SEATS.aurek,1]]){
-  const canvas=SeatedFriends[fresh===2||fresh===order?'draw':'last'](id,mood[who]),size=k*.97,[x,y]=at(center*width,wall+27);
-  const shade=g.createRadialGradient(x,y-14*k,0,x,y-14*k,128*k);shade.addColorStop(0,'rgba(24,10,34,.55)');shade.addColorStop(1,'rgba(24,10,34,0)');
-  g.save();g.translate(x,y-14*k);g.scale(1,.16);g.translate(-x,-(y-14*k));g.globalAlpha=1;g.fillStyle=shade;g.beginPath();g.arc(x,y-14*k,128*k,0,7);g.fill();g.restore();
+  const canvas=SeatedFriends[fresh===2||fresh===order?'draw':'last'](id,mood[who]),size=k*.97,[x,seat]=at(center*width,wall+26),y=seat+(SeatedFriends.GROUND-SeatedFriends.SEAT)*size;
+  const contact=(cx,cy,rx,ry,power)=>{
+   const shade=g.createRadialGradient(0,0,0,0,0,1);shade.addColorStop(0,'rgba(20,7,26,'+power+')');shade.addColorStop(.55,'rgba(20,7,26,'+power*.72+')');shade.addColorStop(1,'rgba(20,7,26,0)');
+   g.save();g.translate(x+cx*k,seat+cy*k);g.scale(rx*k,ry*k);g.fillStyle=shade;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()
+  };
+  // Ombre étalée vers nous, puis ombres de contact sous le corps et sous la main d'appui.
+  contact(0,12,122,24,.5);contact(id?6:-6,2,74,11,.85);contact(id?106:-106,1,34,7,.7);
   g.drawImage(canvas,x-SeatedFriends.WIDTH/2*size,y-SeatedFriends.GROUND*size,SeatedFriends.WIDTH*size,SeatedFriends.HEIGHT*size)
  }
 }
-// Le vaisseau traverse le ciel en montant, entre le logo et les têtes.
-function drawTitleShip(g,w,[above,below],k,{x,right,height,climb},sprite,now){
- if(x<-.3||x>1.3)return;
- const travel=right?x:1-x,X=x*w,room=Math.max(0,below-above),Y=above+room*(.66-.18*height-.2*climb*travel),size=(.72+.1*height)*Math.min(k,room/120)*(1-.12*travel),dir=right?1:-1;
- if(size<=0)return;
- g.save();g.translate(X,Y);g.scale(dir,1);g.rotate(-.1-.05*climb);
- const length=(170+10*Math.sin(now/70))*size,trail=g.createLinearGradient(-118*size-length,0,-96*size,0);
- trail.addColorStop(0,'rgba(50,110,255,0)');trail.addColorStop(1,'rgba(80,170,255,.8)');
- g.globalCompositeOperation='lighter';g.fillStyle=trail;
- for(const [dy,t] of [[-9,5],[3,7],[14,5]]){g.beginPath();g.moveTo(-96*size,(dy-t)*size);g.lineTo(-118*size-length*(t===7?1:.75),dy*size);g.lineTo(-96*size,(dy+t)*size);g.fill()}
- g.globalCompositeOperation='source-over';g.drawImage(sprite,-158*size,-65*size,300*size,130*size);g.restore()
+// Le vaisseau traverse le ciel au loin, au-dessus de l'horizon, incliné comme sa trajectoire.
+function drawTitleShip(g,w,[above,horizon],k,{x,right,height,climb},sprite,now){
+ if(x<-.2||x>1.2)return;
+ const room=Math.max(24*k,horizon-above),size=Math.min(.34*k,room/150)*(.9+.2*height),travel=right?x:1-x,rise=room*(.16+.16*climb),X=x*w,Y=above+room*(.66-.2*height)-rise*(travel-.5),dir=right?1:-1;
+ g.save();g.translate(X,Y);g.scale(dir,1);g.rotate(-Math.atan2(rise,w));
+ const [sx,sy]=sprite.stern,ex=(sx-150)*size,ey=(sy-55)*size,length=(150+8*Math.sin(now/80))*size,trail=g.createLinearGradient(ex-length,0,ex,0);
+ trail.addColorStop(0,'rgba(90,150,255,0)');trail.addColorStop(1,'rgba(150,205,255,.7)');
+ g.globalCompositeOperation='lighter';g.fillStyle=trail;g.beginPath();g.moveTo(ex,ey-7*size);g.lineTo(ex-length,ey);g.lineTo(ex,ey+7*size);g.fill();
+ g.globalCompositeOperation='source-over';g.globalAlpha=.92;g.drawImage(sprite,-150*size,-55*size,300*size,110*size);g.restore()
 }
 // Nouvelle partie : la cinématique, puis le réveil dans la chambre.
 function startNewGame(){
