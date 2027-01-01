@@ -31,6 +31,24 @@ Le héros, l'héroïne et Aurek utilisent le même squelette en exploration, ave
 
 La vitesse de déplacement et les collisions ne changent pas. Contrôle : [gait.test.js](../../tests/gait.test.js).
 
+## Lancement des combats
+
+Tirage au hasard dans [combat/flow.js](../../dist/combat/flow.js) (`INTROS`) : toutes les variantes passent avant qu'une seule revienne, jamais deux fois de suite la même. Coupé avec les animations réduites ; un bouton permet de passer.
+
+- **Plans de caméra** (numéros 0 à 7), dans [battle-stage.js](../../dist/battle-stage.js).
+- **Scènes jouées**, dans [combat/openings.js](../../dist/combat/openings.js), durées dans `LENGTH` :
+
+| N° | Scène | Face à face | Encerclement |
+|---|---|---|---|
+| 10 | Entrée en courant : jambes de la marche d'exploration, arme levée au freinage | oui | non |
+| 11 | Écran partagé : une caméra par moitié, réunies sur le plan d'ensemble | oui | non |
+| 12 | Vue du droïde : viseur rouge, cibles verrouillées l'une après l'autre | oui | oui |
+| 13 | Réveil des droïdes : scène sombre, yeux allumés un par un | oui | oui |
+| 14 | Plongée du ciel : des vaisseaux jusqu'au quai | oui | oui |
+| 15 | Tir de sommation : un tir au ralenti passe au-dessus du héros | oui | oui |
+
+Chaque scène finit exactement sur le plan et les poses du combat. Contrôle : [opening.test.js](../../tests/opening.test.js).
+
 ## Gestes de combat
 
 - **Attente** : respiration lente, décalée d'un personnage à l'autre ; le droïde tourne seulement la tête. Supprimée si le système demande de réduire les animations, comme la secousse et la caméra.

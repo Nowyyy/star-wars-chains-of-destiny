@@ -9,8 +9,9 @@ function nextTake(key,count=3){
  takes.set(key,index);
  return index
 }
+// Numéros 10 et plus : openings.js ; les autres : battle-stage.js.
 // Mises en scène du lancement, tirées au hasard comme un paquet de cartes : toutes passent avant qu'une seule revienne.
-const INTROS={cercle:[0,1,2,3,4,5,6,7],duel:[0,1,2,4,5,6],groupe:[0,1,2,3,4,5,6]},introDecks=new Map();
+const INTROS={cercle:[0,1,2,3,4,5,6,7,12,13,14,15],duel:[0,1,2,4,5,6,10,11,12,13,14,15],groupe:[0,1,2,3,4,5,6,10,11,12,13,14,15]},introDecks=new Map();
 let lastIntro='';
 function drawIntro(kind){
  // Jamais deux fois de suite la même, même d'un duel à un combat de groupe.
@@ -72,7 +73,7 @@ function applySimulation(cfg,team){
 }
 function chooseIntro(cfg,ring,clock){
  const take=drawIntro(ring?'cercle':cfg.units.length===2?'duel':'groupe');
- const duration=cfg.atb&&(ring?cfg.orbitMs??6800:take>=3?5200:cfg.introMs);
+ const duration=cfg.atb&&(Openings.LENGTH[take]??(ring?cfg.orbitMs??6800:take>=3?5200:cfg.introMs));
  return duration>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches?{start:clock,duration,take}:null
 }
 function showBattleError(encounter,error){

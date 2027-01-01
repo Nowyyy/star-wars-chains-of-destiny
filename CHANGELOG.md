@@ -1,5 +1,6 @@
 # Journal des modifications
 
+- Combat : six nouvelles scènes de lancement, entrée en courant, écran partagé, vue du droïde, réveil des droïdes, plongée du ciel et tir de sommation.
 - Combat : mise en scène du lancement tirée au hasard, sans revoir la même avant d’avoir vu les autres.
 - Menu principal : bouton « Quitter » retiré.
 - Images sans brisures dans tout le jeu : modèles 3D avec anti-aliasing, décors réduits proprement, densité réelle des téléphones, sol de l'intro encerclée et vaisseau de la cinématique plus nets ; qualité ajustée automatiquement si le jeu ralentit.
