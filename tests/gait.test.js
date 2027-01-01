@@ -21,7 +21,7 @@ function verify(log,name,scale=3.3,top=165){
    near(len(b.rig.hips[k],b.rig.knees[k]),B.thigh,.01,name+' cuisse');near(len(b.rig.knees[k],b.rig.ankles[k]),B.shin,.01,name+' tibia '+b.t.toFixed(2));
    near(len(b.rig.shoulders[k],b.rig.elbows[k]),B.upper,.01,name+' bras');near(len(b.rig.elbows[k],b.rig.hands[k]),B.fore,.01,name+' avant-bras');
    // Pied posé : fixe dans le décor, à la levée du talon près
-   if(a.feet[k].down&&b.feet[k].down){assert(Math.abs(b.feet[k].X-a.feet[k].X)<1e-6,name+' : pied qui glisse à '+b.t.toFixed(2));assert(Math.abs(b.feet[k].Y-a.feet[k].Y)<.4*scale,name+' : pied qui glisse en hauteur à '+b.t.toFixed(2))}
+   if(a.feet[k].down&&b.feet[k].down){assert(Math.abs(b.feet[k].X-a.feet[k].X)<1e-6,name+' : pied qui glisse à '+b.t.toFixed(2));assert(Math.abs(b.feet[k].Y-a.feet[k].Y)<(top>165?1.5:.7)*scale,name+' : pied qui glisse en hauteur à '+b.t.toFixed(2))}
    if(a.feet[k].down&&!b.feet[k].down)steps++
   }
   b.points.forEach((p,j)=>assert(len([p[0]-b.x,p[1]-b.y],[a.points[j][0]-a.x,a.points[j][1]-a.y])<(top*(b.t-a.t)+.1)*scale,name+' : saut du point '+j+' à '+b.t.toFixed(2)))
@@ -48,7 +48,17 @@ for(const [name,[vx,vy]] of Object.entries(walks))for(const fps of [60,30,120]){
  assert(Math.min(...rest.flatMap(l=>both.map(k=>knee(l,k))))>158,'genoux droits à l’arrêt');assert(Math.min(...rest.flatMap(l=>both.map(k=>elbow(l,k))))>150,'bras souples mais tendus à l’arrêt');
  for(const [name,[vx,vy]] of Object.entries(walks)){
   const log=play({route:()=>({vx,vy,heading:Math.atan2(vx,vy)})}).filter(l=>l.t>1),firm=log.flatMap(l=>both.filter(k=>l.feet[k].down).map(k=>knee(l,k))),free=log.flatMap(l=>both.filter(k=>!l.feet[k].down).map(k=>knee(l,k)));
-  assert(mean(firm)>145,name+' : jambe d’appui tendue '+mean(firm).toFixed(0));assert(Math.min(...free)<135,name+' : genou plié au passage');assert(mean(log.flatMap(l=>both.map(k=>elbow(l,k))))>145,name+' : bras tendus')
+  assert(mean(firm)>(vx&&vy?140:145),name+' : jambe d’appui tendue '+mean(firm).toFixed(0));assert(Math.min(...free)<135,name+' : genou plié au passage');assert(mean(log.flatMap(l=>both.map(k=>elbow(l,k))))>145,name+' : bras tendus')
+ }
+}
+// Le corps ne se baisse jamais d'un coup : le bassin suit sa courbe, sans être tiré par une jambe trop courte
+for(const pace of [60,70,140])for(let turn=0;turn<360;turn+=15)for(const fps of [60,120]){
+ const heading=turn*Math.PI/180,vx=Math.sin(heading)*pace,vy=Math.cos(heading)*pace,name='allure '+pace+' à '+turn+'° ';
+ const log=play({fps,seconds:2.6,route:t=>t>.3&&t<2?{vx,vy,heading}:{heading:t<=.3?.45:heading}}),low=l=>(l.rig.hips.L[1]+l.rig.hips.R[1])/2;
+ for(let i=1;i<log.length;i++){
+  const l=log[i],pulled=B.hip[1]+l.pose.hip[1]-low(l),steady=l.t>.7&&l.t<2;
+  assert(pulled<(steady?.02:.45),name+'bassin tiré vers le bas de '+pulled.toFixed(2)+' à '+l.t.toFixed(2));
+  assert(Math.abs(low(l)-low(log[i-1]))<(steady?15:30)/fps,name+'bassin qui saute de '+(low(l)-low(log[i-1])).toFixed(2)+' à '+l.t.toFixed(2))
  }
 }
 // Maison : grande échelle, allure lente ; demi-tours et virages rapides

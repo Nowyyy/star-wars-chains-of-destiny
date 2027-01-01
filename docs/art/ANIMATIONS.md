@@ -24,7 +24,7 @@ Les personnages sont des volumes 3D recalculés à chaque image par [actors.js](
 
 Le héros, l'héroïne et Aurek utilisent le même squelette en exploration, avec [exploration/gait.js](../../dist/exploration/gait.js). Mara, Venn et le clone de garde gardent leur pose fixe.
 
-- **Marche** : chaque pied posé reste à un point fixe du décor. La longueur du pas suit la vitesse réelle, donc l'allure est plus calme dans la maison qu'au quai. Jambe d'appui tendue, genou plié seulement au passage, bras presque droits qui balancent depuis l'épaule à l'opposé des jambes, demi-tour vif mais progressif.
+- **Marche** : chaque pied posé reste à un point fixe du décor. La longueur du pas suit la vitesse réelle, donc l'allure est plus calme dans la maison qu'au quai. Le bassin suit une oscillation régulière, à portée des jambes : un pied trop loin se décolle, il ne tire jamais le corps vers le bas. Jambe d'appui tendue, genou plié seulement au passage, bras presque droits qui balancent depuis l'épaule à l'opposé des jambes, demi-tour vif mais progressif.
 - **Arrêt** : le pied en l'air se pose, puis chacun reprend sa place d'un petit pas.
 - **Attente** : respiration, poids d'une jambe sur l'autre, clignement, et un geste toutes les 5 à 10 secondes, jamais deux fois le même de suite : regarder autour de soi, réajuster les bretelles du sac, se gratter la nuque, se reposer sur une jambe. Immobile si le système demande de réduire les animations ; la marche reste.
 
