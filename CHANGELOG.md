@@ -1,7 +1,7 @@
 # Journal des modifications
 
 - Logo animé de No Way Studio au lancement.
-- Exploration : le corps ne se baisse plus par à-coups à la marche ; le bassin suit une courbe régulière.
+- Exploration : le corps ne se baisse plus par à-coups à la marche, ni au départ quand le décor recale le personnage ; le bassin suit une courbe régulière.
 - Exploration : jambes et bras tendus à la marche et à l’arrêt, pour une allure naturelle.
 - Écran de chargement entre le menu principal et le jeu ; le menu ne télécharge plus les décors de la partie.
 - Exploration : nouvelle marche et nouvelle attente du héros, de l’héroïne et d’Aurek ; pieds qui ne glissent plus, gestes d’attente variés.

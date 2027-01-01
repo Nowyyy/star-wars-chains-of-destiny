@@ -28,14 +28,16 @@
  /* o : x, y (dans le décor), scale, heading, moving, time, calm (sans mouvement d'attente). */
  function update(m,o){
   const gap=m.feet?Math.hypot(o.x-m.x,o.y-m.y)/o.scale:0;
-  if(!m.feet||gap>30||o.time-m.time>.6||o.time<m.time)reset(m,o);
+  // Replacé d'un coup (bord de zone, obstacle) : ce n'est pas un pas, l'animation repart d'ici.
+  if(m.feet&&gap>2+90*Math.max(0,o.time-m.time)){const {angle}=m;reset(m,o);m.angle=angle}
+  else if(!m.feet||o.time-m.time>.6||o.time<m.time)reset(m,o);
   else if(m.held&&o.time-m.time<.003)return m.held;
   const dt=Math.max(0,Math.min(.1,o.time-m.time)),dx=(o.x-m.x)/o.scale,dy=(o.y-m.y)/o.scale,far=Math.hypot(dx,dy);
   Object.assign(m,{x:o.x,y:o.y,time:o.time});
   // Demi-tour vif, mais jamais instantané.
   const left=()=>Math.atan2(Math.sin(o.heading-m.angle),Math.cos(o.heading-m.angle));
   m.angle+=clamp(left()*lag(15,dt),-14*dt,14*dt);m.turn=mix(m.turn,clamp(left(),-1,1),lag(10,dt));
-  const going=o.moving&&far>1e-4,speed=dt?far/dt:0;
+  const going=o.moving&&far>1e-4,speed=dt?Math.min(80,far/dt):0;
   // Au départ, la cadence est tout de suite celle de la marche : pas de premier pas précipité.
   if(dt)m.speed=going&&!m.moving?Math.max(m.speed,speed):mix(m.speed,going?speed:0,lag(going?12:16,dt));
   m.run=mix(m.run,going?clamp(speed/60):0,lag(going?7:10,dt));
@@ -69,7 +71,7 @@
    const swing=u=>{
     const e=smooth(u),fall=roll(1,walking(m));
     f.rel={ox:mix(f.from.ox,land.ox,e),oy:mix(f.from.oy,land.oy,e),d:mix(f.from.d,land.d,e)};
-    f.lift=(.8+.9*m.run)*bell(u**.62)+mix(f.high0,fall.lift,e);f.pitch=mix(f.tip0,fall.pitch,smooth(u/.9))+.3*m.run*bell(u/.6);f.world=turnTo(f.yaw,m.angle+.06*SIDE[k],e);f.timer=null
+    f.lift=(.8+.9*m.run)*(1-.35*m.ey*m.ey)*bell(u**.62)+mix(f.high0,fall.lift,e);f.pitch=mix(f.tip0,fall.pitch,smooth(u/.9))+.3*m.run*bell(u/.6);f.world=turnTo(f.yaw,m.angle+.06*SIDE[k],e);f.timer=null
    };
    if(at<duty){
     // Après un virage brusque, un pied resté trop loin fait un pas de rattrapage.

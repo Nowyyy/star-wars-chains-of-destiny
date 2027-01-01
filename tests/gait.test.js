@@ -61,6 +61,17 @@ for(const pace of [60,70,140])for(let turn=0;turn<360;turn+=15)for(const fps of 
   assert(Math.abs(low(l)-low(log[i-1]))<(steady?15:30)/fps,name+'bassin qui saute de '+(low(l)-low(log[i-1])).toFixed(2)+' à '+l.t.toFixed(2))
  }
 }
+// Départ progressif comme en jeu, avec ou sans recalage du personnage par le décor : il reste debout, pieds sous lui
+for(const jump of [0,43])for(let turn=0;turn<360;turn+=15)for(const fps of [30,60]){
+ const heading=turn*Math.PI/180,log=play({fps,seconds:2.5,route:t=>{
+  if(t<=.3||t>=2)return {heading:t<=.3?.45:heading};
+  const v=Math.min(140,(t-.3)*780),first=t-1/fps<=.3;return {vx:Math.sin(heading)*v,vy:Math.cos(heading)*v-(first?jump*fps:0),heading}
+ }}),name='départ à '+turn+'°, recalage '+jump+' : ';
+ for(const l of log){
+  assert((l.rig.hips.L[1]+l.rig.hips.R[1])/2>9.5,name+'corps affaissé à '+l.t.toFixed(2));
+  for(const k of ['L','R'])assert(l.pose.feet[k].y<4.2&&Math.abs(l.pose.feet[k].z)<7,name+'pied '+k+' mal placé à '+l.t.toFixed(2)+' : '+l.pose.feet[k].y.toFixed(1)+' / '+l.pose.feet[k].z.toFixed(1))
+ }
+}
 // Maison : grande échelle, allure lente ; demi-tours et virages rapides
 verify(play({scale:7.9,route:t=>({vx:t%1<.9?220:0,vy:-29,heading:1.95})}),'maison',7.9);
 verify(play({seconds:6,route:t=>{const a=Math.floor(t/.35)*2.1;return {vx:Math.sin(a)*140,vy:Math.cos(a)*140,heading:a}}}),'virages',3.3,230);
