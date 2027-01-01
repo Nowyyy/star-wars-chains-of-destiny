@@ -1,7 +1,7 @@
 /* Le héros et Aurek assis de dos sur le muret du menu principal. Volumes et coiffures : reserve/menu-principal/Assis.mjs. */
 const SeatedFriends=(()=>{
  'use strict';
- const W=368,H=364,UNIT=11,GROUND=343,depth=new Float32Array(W*H),screens=new Map();
+ const W=368,H=364,UNIT=11,GROUND=343,SEAT=10.3,depth=new Float32Array(W*H),screens=new Map();
  const mix=(a,b,t)=>a+(b-a)*t,blend=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
  // Orientation du corps, en radians : chacun est tourné d'un rien vers l'autre.
  const FACING={0:.26,8:-.23};
@@ -24,6 +24,8 @@ const SeatedFriends=(()=>{
    // Le buste penche et se balance autour du bassin.
    const lift=y-11;x=mix(x,x*csway-lift*sway,upper);y=mix(y,11+lift*csway+x*sway,upper);
    z+=upper*p.lean*(1+Math.max(0,y-17)*.045);y+=upper*(p.breath+.75*p.prop);
+   // Assis : ce qui touche le muret s'y aplatit.
+   if(!head&&y<SEAT)y=SEAT+(y-SEAT)*.06;
    const d=z*front-x*yaw;
    return [W/2+UNIT*(x*front+z*yaw),GROUND-UNIT*((y-8)*cp-d*sp),y*sp+d*cp]
   }
@@ -168,5 +170,5 @@ const SeatedFriends=(()=>{
  }
  // Dernière image dessinée, pour les images intermédiaires.
  const last=(id,p)=>screens.get(id)?.canvas||draw(id,p);
- return {draw,last,WIDTH:W,HEIGHT:H,UNIT,GROUND}
+ return {draw,last,WIDTH:W,HEIGHT:H,UNIT,GROUND,SEAT:GROUND-UNIT*(SEAT-8)}
 })();

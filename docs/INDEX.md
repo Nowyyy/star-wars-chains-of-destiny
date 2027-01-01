@@ -31,7 +31,7 @@ Commencer par [STATUS](STATUS.md) en reprise. Ouvrir seulement les documents uti
 | Commandes et adaptation mobile | [technical/CONTROLS](technical/CONTROLS.md) |
 | Tests, vérifications et lancement | [technical/TESTING](technical/TESTING.md) |
 | Graphismes, modèles, animations, interface, audio | [art/ART_DIRECTION](art/ART_DIRECTION.md) |
-| Animations de combat et page de test | [art/ANIMATIONS](art/ANIMATIONS.md) |
+| Animations de combat et d'exploration, page de test | [art/ANIMATIONS](art/ANIMATIONS.md) |
 | Sources des personnages du menu principal, non chargées par le jeu | [reserve/menu-principal](../reserve/menu-principal/README.md) |
 | Menu principal, logo du studio | [technical/MENU_PRINCIPAL](technical/MENU_PRINCIPAL.md) |
 | Conventions techniques | [CONVENTIONS](CONVENTIONS.md) |
