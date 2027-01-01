@@ -54,6 +54,7 @@ function drawBrackets(s){
  c.stroke();c.restore()
 }
 function drawUnit(u,view){
+ if(view.opening?.hide?.(combatView.slots[u.id]))return;
  const {st,a,q,now,w,intro,poses,targets}=view;
  const {x,y,bot,sign,size:s,model,fall,hit,duck}=poses[u.id];
  const selectable=targets.includes(u.id);
@@ -89,11 +90,19 @@ function drawTestBattle(w,h,now){
   offensive:a&&CombatCore.actions[a.action].attack,melee:a?.action?.startsWith('staff_')};
  poseUnits(view);
  combatView.hitBoxes=[];
- BattleStage.begin(c,w,h,now,a,q,poses,opening);
- placeFoeTags(poses,w,h);
- c.save();c.imageSmoothingEnabled=true;
- for(const u of [...st.units].sort((a,b)=>poses[a.id].y-poses[b.id].y))drawUnit(u,view);
- for(const pose of Object.values(poses))if(pose.death?.style==='blast')drawBlast(pose);
- if(a)drawEffects(view);
- c.restore();BattleStage.end(c,w,h)
+ // Une seule caméra, ou une par moitié d'écran pendant l'écran partagé.
+ const cams=opening?.split||[opening];
+ if(opening?.split)box(0,0,w,h+2,'#05070f');
+ for(const cam of cams){
+  c.save();cam?.clip?.(c);
+  BattleStage.begin(c,w,h,now,a,q,poses,cam);
+  placeFoeTags(poses,w,h);
+  c.save();c.imageSmoothingEnabled=true;
+  for(const u of [...st.units].sort((a,b)=>poses[a.id].y-poses[b.id].y))drawUnit(u,view);
+  for(const pose of Object.values(poses))if(pose.death?.style==='blast')drawBlast(pose);
+  if(a)drawEffects(view);
+  if(opening?.special)Openings.world(view);
+  c.restore();BattleStage.end(c,w,h);c.restore()
+ }
+ if(opening?.special)Openings.screen(view,cams)
 }

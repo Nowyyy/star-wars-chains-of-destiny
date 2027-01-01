@@ -163,6 +163,7 @@ const BattleStage=(()=>{
   return {x:0,y:0,yaw:0,zoom:1,project,take,t,angle,blend,matrix:[a,b,c,d,x,y]}
  }
  function opening(w,h,t,slots,take=0){
+  if(take>=10)return Openings.camera(w,h,t,slots,take);
   const units=Object.values(slots);
   const allies=units.filter(u=>!u.bot),enemies=units.filter(u=>u.bot);
   if(units[0].ring??enemies.length>2)return orbit(t,w,h,allies,take,slots);

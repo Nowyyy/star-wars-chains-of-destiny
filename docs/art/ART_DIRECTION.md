@@ -37,7 +37,7 @@ Les modèles/animations provisoires peuvent être remplacés indépendamment des
 - Durées : [combat-config.json](../../dist/combat-config.json) définit notamment 2650 ms tir, 3050 couvert, 3450 rafale, bâton 2200 ms ([animations](ANIMATIONS.md)), 4200 intro et 6800 orbite. Certaines variantes d'introduction durent 5200 ms dans le code.
 - Les appuis et les ancres suivent le sol/rendu ; tests de posture et cadrage disponibles.
 
-[battle-stage.js](../../dist/battle-stage.js) : zoom, caméra, projection, rotations, plan individuel/rangs, plan d'ensemble et panorama. Les trois anciennes introductions coexistent avec de nouvelles variantes ; cycles par composition et par couple acteur/cible. L'encerclement inclut deux rotations basses en sens opposés avec sol projeté et décor panoramique ; ce n'est pas une ville entièrement modélisée en 3D. Réduction de mouvement utilisée pour les zooms/secousses et le passage des introductions.
+[battle-stage.js](../../dist/battle-stage.js) : zoom, caméra, projection, rotations, plan individuel/rangs, plan d'ensemble et panorama. Les trois anciennes introductions coexistent avec de nouvelles variantes ; lancement tiré au hasard, chaque variante passant une fois avant de revenir ; cycles par couple acteur/cible pendant les actions. L'encerclement inclut deux rotations basses en sens opposés avec sol projeté et décor panoramique ; ce n'est pas une ville entièrement modélisée en 3D. Réduction de mouvement utilisée pour les zooms/secousses et le passage des introductions.
 
 ## Interface et audio
 

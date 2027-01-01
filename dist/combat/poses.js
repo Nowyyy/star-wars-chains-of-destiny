@@ -83,6 +83,7 @@ function poseUnit(u,view){
  // Sens de la garde choisi une fois par combat, pour ne jamais changer de mains en cours de route.
  home.mirror??=Math.sin(gaze)<0;
  const move=acting&&melee?staffFrame(u,a,q,view,ground):null,motion=move?{}:actionMotion(u,view,ground);
+ const scripted=opening?.special?Openings.motion(u,view,home,ground):null,running=opening?.special===Openings.RUN&&!bot;if(scripted)Object.assign(motion,scripted);
  const heading=move?move.angle:viewHeading(ground,slot,opening,w);
  // Mort : style fixé par le coup fatal, puis joué jusqu'au bout même si l'action est finie.
  if(u.hp)home.death=null;
@@ -98,14 +99,15 @@ function poseUnit(u,view){
  let steps=null;
  if(move)home.steps={last:move.angle,L:{at:ground},R:{at:ground}};
  else if(u.hp)steps=Motion.stepFeet(home.steps,ground,now,home.mirror?k=>k==='L'?'R':'L':undefined);
- const busy=!!(motion.raise||motion.free||duck||taking||hit||death&&fall<1);
+ const busy=!!(motion.raise||motion.free||duck||taking||hit||scripted||running||death&&fall<1);
  // Attente en images mises en cache, décalée d'un personnage à l'autre.
  const period=bot?4.2:3.4,index=st.units.indexOf(u),beat=Math.floor(now/1000/period*IDLE_FRAMES)/IDLE_FRAMES*period;
  const idle=calmMotion?.matches?{}:Motion.idleAt(beat,index*.37,body);
  const pose=move?move.pose:Motion.pose({body,weapon:weaponOf(u,bot),mirror:home.mirror,idle:death?{}:idle,duck,steps,...motion});
+ if(opening?.special)Openings.pose(pose,u,view,home,home,{x,y,size,ground});
  const debris=death?.style==='blast'?Motion.debrisAt(Math.min(dying,1.6)):null;
  // Un personnage en action suit le zoom de la caméra ; les autres gardent leur précision, et leurs images en cache.
- setModelDetail(gameView.density*size*(busy||move?Math.max(1,BattleStage.zoom):1));
+ setModelDetail(gameView.density*size*(busy||move||opening?Math.max(1,BattleStage.zoom):1));
  const model=actor3d(bot?6:{aurek:8,mara:1,clone:4}[u.appearance]??(u.id==='medic'?8:back?1:typeof s!=='undefined'&&s.gender==='fille'?7:0),heading,0,true,
   {rig:rigFrame(pose,heading),debris,unarmed:u.weapon.id===null,blink:idle.blink,loop:!busy&&!move,moving:!!move||busy&&!(death&&fall>=1)&&!(duck===1&&u.covered&&!acting&&!taking),key:JSON.stringify([debris?{debris:Math.min(dying,1.6),mirror:home.mirror}:pose,u.weapon.id,idle.blink],(k,v)=>typeof v==='number'?Math.round(v*200)/200:v)});
  // Corps projeté : il quitte sa place, à l'opposé du coup.
@@ -117,7 +119,7 @@ function poseUnit(u,view){
   const hand=point(Rig.screen(Rig.solve(pose).hands[home.mirror?'R':'L'],heading));
   if(q<.18)a.origin=hand;muzzle=a.origin??=hand
  }
- poses[u.id]={...slot,model,x,y,bot,sign,size,pose,fall,hit,duck,back,
+ poses[u.id]={...slot,model,x,y,bot,sign,size,pose,heading,fall,hit,duck,back,
    chest:slot.y-(bot?19:18-duck*7)*size,top:slot.y-height*size,muzzle,death:death&&{...death,t:dying}};
 }
 function poseUnits(view){

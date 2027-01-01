@@ -41,6 +41,38 @@ for(const key of ['intro/2','intro/4','intro/6','action/hero/second','action/sec
  assert.equal(new Set(sequence.slice(0,3)).size,3);
  assert.deepEqual(sequence.slice(0,3),sequence.slice(3))
 }
+// Mises en scène jouées : caméra toujours dans le décor, sans saut hors des coupes, et fin exacte sur le plan de combat
+for(let players=1;players<=4;players++)for(let enemies=1;enemies<=4;enemies++)for(const layout of enemies>=3?['line','ring']:['line']){
+ const slots=ctx.formation(ctx.buildRoster(cfg,{players,enemies}),()=>.36,layout);
+ for(const [w,h] of [[320,390],[390,541],[620,660],[450,320]])for(const take of layout==='ring'?[12,13,14,15]:[10,11,12,13,14,15]){
+  let before=null;const name=[take,players,enemies,layout,w].join(' ');
+  for(let i=0;i<=200;i++){
+   const t=i/200,v=cam(w,h,t,slots,take),views=v.split||[v];
+   views.forEach((c,k)=>{
+    assert([c.x,c.y,c.zoom].every(Number.isFinite)&&c.zoom>=1,name);
+    if(!c.street)assert(c.x<=1e-6&&c.y<=1e-6&&c.x>=w*(1-c.zoom)-1e-6&&c.y>=h*(1-c.zoom)-1e-6,name+' : hors du décor à '+t);
+    if(before&&!c.street&&!before[k]?.street)assert(Math.hypot(c.x-before[k].x,c.y-before[k].y)<.09*(w+h)&&Math.abs(c.zoom-before[k].zoom)<.06,name+' : caméra qui saute à '+t)
+   });
+   for(const u of Object.values(slots)){const q=v.project(u);assert(Number.isFinite(q.x+q.y))}
+   before=views
+  }
+  const end=cam(w,h,1,slots,take);for(const c of end.split||[end])assert(Math.abs(c.zoom-1)<1e-9&&Math.abs(c.x)<1e-6&&Math.abs(c.y)<1e-6,name+' : plan final');
+  for(const u of Object.values(slots)){const q=end.project(u);assert(Math.abs(q.x-u.laneX*w)<1e-6&&Math.abs(q.y-u.laneY*h)<1e-6,name+' : place finale')}
+ }
+}
+// Lancement : ordre au hasard, toutes les variantes avant une répétition, jamais deux fois de suite la même
+{
+ const intro=(ring,units)=>ctx.chooseIntro({atb:{},introMs:4200,orbitMs:6800,units:Array.from({length:units},(_,i)=>({side:i?'enemy':'player'}))},ring,0),orders=new Set();
+ for(const [ring,units,all] of [[true,6,[0,1,2,3,4,5,6,7,12,13,14,15]],[false,2,[0,1,2,4,5,6,10,11,12,13,14,15]],[false,4,[0,1,2,3,4,5,6,10,11,12,13,14,15]]]){
+  let last=null;orders.clear();
+  for(let round=0;round<40;round++){
+   const seen=all.map(()=>intro(ring,units).take);assert.deepEqual([...seen].sort((a,b)=>a-b),all,'toutes les variantes');orders.add(seen.join());
+   for(const take of seen){assert.notEqual(take,last);last=take}
+  }
+  assert(orders.size>20,'ordre au hasard');
+ }
+ let last=null;for(let i=0;i<300;i++){const {take,duration}=intro(false,i%3?4:2);assert.notEqual(take,last);assert.equal(duration,take>=10?run('Openings.LENGTH')[take]:take>=3?5200:4200);last=take}
+}
 assert.deepEqual(Object.values(ctx.CombatCore.actions).map(a=>a.label),['Bacta','Gros bacta','Grenade','Soin','Protection','Coup de bâton','Coup puissant','Tir','Couverture','Tir à couvert','Quitter la couverture','Rafale','Tentative de fuite'])
 console.log('OK alternance des variantes et libellés des six actions');
 // Each team shot must include both members. During the orbit all six stay in frame.
