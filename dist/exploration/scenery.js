@@ -123,16 +123,18 @@ const BEACON_TURN=3000;
 function drawBeacons({beacons,lamps}){
  const turn=calmWalk.matches?.9:clock/BEACON_TURN*Math.PI*2,breath=.5+.5*Math.sin(turn/2);
  for(const [x,y,r] of lamps)BattleStage.light(c,x,y,r,'255,52,34',.2+.12*breath);
- beacons.forEach(([x,y],i)=>{
+ beacons.forEach(([x,y,slope,lean,size],i)=>{
   const angle=turn*(i%2?-1:1)+i*1.1,side=Math.cos(angle),face=Math.abs(Math.sin(angle));
+  // Le socle suit la pente de son support, le dôme reste dans l'axe des verticales de la salle.
+  c.save();c.translate(x,y);c.transform(size,slope*size,-Math.sin(lean)*size,Math.cos(lean)*size,0,0);
   // Le halo glisse de part et d'autre de la lampe et s'avive quand le réflecteur nous fait face.
-  BattleStage.light(c,x,y-16,135,'255,44,30',.3);
-  BattleStage.light(c,x+side*34,y-16,80+20*face,'255,74,44',.3+.25*face);
-  // Socle, dôme rouge, réflecteur.
-  c.fillStyle='#1d1218';c.fillRect(x-27,y-5,54,12);c.fillStyle='#4a2a30';c.fillRect(x-23,y-8,46,5);
-  c.fillStyle='#b3121c';c.beginPath();c.ellipse(x,y-8,19,29,0,Math.PI,0);c.fill();
-  c.fillStyle='rgba(255,196,150,'+(.35+.6*face)+')';c.beginPath();c.ellipse(x+side*10,y-19,4+6*face,11,0,0,7);c.fill();
-  BattleStage.light(c,x+side*8,y-19,40,'255,120,80',.3+.35*face)
+  BattleStage.light(c,0,-20,135,'255,44,30',.3);
+  BattleStage.light(c,side*34,-20,80+20*face,'255,74,44',.3+.25*face);
+  // Socle posé sur le support, dôme rouge, réflecteur.
+  c.fillStyle='#120a0e';c.fillRect(-28,-3,56,6);c.fillStyle='#2b1a20';c.fillRect(-26,-9,52,9);c.fillStyle='#5a353c';c.fillRect(-23,-12,46,4);
+  c.fillStyle='#b3121c';c.beginPath();c.ellipse(0,-12,19,29,0,Math.PI,0);c.fill();
+  c.fillStyle='rgba(255,196,150,'+(.35+.6*face)+')';c.beginPath();c.ellipse(side*10,-23,4+6*face,11,0,0,7);c.fill();
+  BattleStage.light(c,side*8,-23,40,'255,120,80',.3+.35*face);c.restore()
  })
 }
 function drawRoom(w,h){

@@ -2,12 +2,12 @@
 (function(root){
  'use strict';
  // Sol : contour que les pieds ne quittent pas. « exits » : passage pris quand on pousse contre le bord, dans la zone donnée ; « open » : dès qu'on y avance, sans attendre le bord.
- // « beacons » : gyrophares, en alerte ; « lamps » : lanternes rouges peintes [x, y, rayon de la lueur].
+ // « beacons » : gyrophares, en alerte : [x, y du support, pente du support, penché des verticales, taille] ; « lamps » : lanternes rouges peintes [x, y, rayon de la lueur].
  // « scale » : [y, taille] au fond puis devant. « front » : élément peint devant le personnage. « deep » : le sol continue sous les commandes.
  const ROOMS={
   galerie:{
    art:'mine/galerie.webp?v=1',alertArt:'mine/galerie-alerte.webp?v=1',scale:[[575,4.9],[900,6]],
-   beacons:[[770,246],[1352,332]],lamps:[[264,388,95],[660,366,95],[880,366,95],[1160,280,95],[1380,452,90]],
+   beacons:[[770,252,0,0,.95],[1373,358,.38,0,.72]],lamps:[[264,388,95],[660,366,95],[880,366,95],[1160,280,95],[1380,452,90]],
    floor:[[34,606],[160,624],[250,622],[330,606],[520,598],[612,594],[640,572],[915,572],[936,594],[1000,606],[1010,625],[1262,625],[1300,606],[1340,590],[1395,590],[1432,650],[1442,706],[1470,714],[1330,842],[196,938],[72,800]],
    // Éboulement : la sortie de gauche est bouchée.
    alertFloor:[[352,606],[520,598],[612,594],[640,572],[915,572],[936,594],[1000,606],[1010,625],[1262,625],[1300,606],[1340,590],[1395,590],[1432,650],[1442,706],[1470,714],[1330,842],[196,938],[104,830],[150,782],[222,734],[306,690],[336,640]],
@@ -20,7 +20,7 @@
    exits:[{to:'galerie',area:[180,600,225,890],way:[-1,0]}]
   },
   collecte:{
-   deep:true,alertArt:'mine/collecte-alerte.webp?v=1',scale:[[530,6.4],[940,11.6]],beacons:[[300,190],[1366,234]],lamps:[[80,300,130],[269,318,75],[191,393,45],[528,305,95],[1177,305,100]],
+   deep:true,alertArt:'mine/collecte-alerte.webp?v=1',scale:[[530,6.4],[940,11.6]],beacons:[[300,203,.152,0,1],[1354,235,-.155,0,.95]],lamps:[[80,300,130],[269,318,75],[191,393,45],[528,305,95],[1177,305,100]],
    floor:[[178,588],[216,532],[392,532],[412,560],[486,566],[590,574],[612,594],[1010,594],[1124,592],[1216,578],[1290,580],[1478,604],[1500,640],[1500,962],[214,962],[190,900]],
    front:[[0,0],[160,0],[160,218],[126,222],[126,372],[118,376],[118,712],[165,735],[165,905],[38,1007],[0,1024]],
    exits:[{to:'galerie',area:[190,520,405,560],way:[0,-1]},{to:'securite',area:[1250,565,1490,625],way:[0,-1]}]
@@ -28,7 +28,7 @@
   securite:{
    deep:true,alertArt:'mine/securite-alerte.webp?v=1',scale:[[360,6],[960,8]],
    // Salle vue de haut : inclinaison de la caméra, et point où convergent les verticales.
-   pitch:.72,plumb:[640,2250],beacons:[[262,122],[1338,318]],lamps:[[401,146,95],[1213,304,120]],
+   pitch:.72,plumb:[640,2250],beacons:[[226,146,-.42,-.2,.9],[1299,328,-.24,.1,.85]],lamps:[[401,146,95],[1213,304,120]],
    floor:[[40,616],[142,538],[190,496],[360,388],[446,350],[590,390],[692,416],[718,446],[1000,552],[1060,538],[1172,578],[1236,604],[1284,642],[1322,694],[1352,736],[1262,956],[138,990],[44,880]],
    exits:[{to:'collecte',area:[170,370,385,530],way:[-1,-1]},{to:'mine',area:[1180,575,1320,690],way:[1,-1]}]
   }
