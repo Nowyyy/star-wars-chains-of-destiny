@@ -1,5 +1,6 @@
 # Journal des modifications
 
+- Mine : gyrophares dans les salles en alerte, marche plus rapide, entrée par toute la largeur du tunnel et sortie par toute l'ouverture de la galerie ; retour du poste de sécurité par la route.
 - Intérieur de la mine : galerie, extraction, collecte et poste de sécurité reliés entre eux et à l'entrée, sols détectés, état d'alerte avec éboulement.
 - Matin : réveil dans la chambre, repas, puis billet du père ; plus d'étape d'habillage.
 - Documentation du prologue mise à jour : réveil, billet du père, clones, choix des armures, zones de la mine, progression et rencontres. Nouveau document [PROGRESSION](docs/gameplay/PROGRESSION.md). Aucun changement du jeu.
