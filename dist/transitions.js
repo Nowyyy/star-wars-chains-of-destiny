@@ -126,8 +126,8 @@
   const key=from+'>'+to;let exit=[],spawn,enter=[];
   if(Mine.knows(key)){
    exit=Mine.DEPARTS[key]?.map(([x,y])=>[x,y??p.y])??[minePoint(clamp(p.x*1712/850,1262,1440),596)];
-   // Le poste de sécurité ressort au pied du rocher, à droite du tunnel.
-   const points=Mine.ENTRIES[key]??(from==='securite'?[minePoint(1452,612),minePoint(1330,690)]:[minePoint(1305,596),minePoint(1290,690)]);
+   // Sortie du poste de sécurité : retour par la route, depuis la droite de l'image, puis le héros remonte sur le trottoir.
+   const points=Mine.ENTRIES[key]??(from==='securite'?[minePoint(1775,838),minePoint(1400,832),minePoint(1325,772),minePoint(1290,705)]:[minePoint(1305,596),minePoint(1290,690)]);
    return {exit,spawn:points[0],enter:points.slice(1)}
   }
   switch(key){

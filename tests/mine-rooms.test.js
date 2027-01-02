@@ -39,4 +39,6 @@ for(let y=630;y<=820;y+=10)for(const way of [[-8,0],[-6,-4]]){let p={x:330,y,to:
 for(const x of [60,100,140]){let p={x,y:760,to:null};for(let i=0;i<60&&!p.to;i++)p=M.step('galerie',p.x,p.y,0,-5);assert.equal(p.to,'mine','vers la lumière')}
 // Le poste de sécurité est vu de plus haut ; les verticales s'écartent vers les bords
 {const left=M.view('securite',200,500),right=M.view('securite',1250,500);assert(left.pitch>M.view('galerie',200,700).pitch);assert(left.tilt<-.1&&right.tilt>.1&&Math.abs(right.tilt)<.5);assert.equal(M.view('galerie',200,700).tilt,0);assert.equal(M.view('port',0,0).pitch,.34)}
+// Retour du poste de sécurité : hors champ à droite, sur la route, puis le trottoir
+{const {spawn,enter}=plan('securite','mine',{x:0,y:0}),px=([x,y])=>[x*1712/850,y*919];assert(px(spawn)[0]>1712+40&&px(spawn)[1]>780,'départ sur la route, hors champ');assert(px(enter[0])[1]>780,'marche sur la route');assert(px(enter.at(-1))[1]<745,'arrivée sur le trottoir');for(let i=1;i<enter.length;i++)assert(enter[i][0]<enter[i-1][0]&&enter[i][1]<enter[i-1][1])}
 console.log('OK salles de la mine : sols, passages, éboulement, arrivées et raccords');

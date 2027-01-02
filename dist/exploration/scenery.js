@@ -108,7 +108,8 @@ function drawStreet(w,h){
  const footY=height*corridorY,worldX=corridorX*ZoneTransitions.zoneScale(zone)[0]+(zone==='residential'?length*.05:0);
  const scale=Math.max(w/(w>h?length:560),h/height),viewW=w/scale,viewH=h/scale;
  const camX=Math.max(0,Math.min(length-viewW,worldX-viewW/2));
- const camY=zone==='mine'?0:Math.max(0,Math.min(height-viewH,footY-viewH*(alley?.76:.8)));
+ // À l'entrée de la mine, la caméra ne descend que si les pieds sortent du cadre : retour par la route, téléphone couché.
+ const camY=zone==='mine'?Math.max(0,Math.min(height-viewH,footY+26-viewH)):Math.max(0,Math.min(height-viewH,footY-viewH*(alley?.76:.8)));
  c.save();c.scale(scale,scale);c.translate(-camX,-camY);gameView.align(c,true);
  box(0,0,length,height,'#332637');
  const art=zoneArt[zone];if(art.naturalWidth){Mips.draw(c,art,0,0,length,height);groundBelow(art,length,height)}
