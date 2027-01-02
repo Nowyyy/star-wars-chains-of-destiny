@@ -117,6 +117,34 @@ function drawStreet(w,h){
  if(alley)alleyDust(length,height);
  drawPlayer(worldX,footY);c.restore()
 }
+// Gyrophares : deux faisceaux opposés balaient la salle en un tour de trois secondes, sans clignoter. Immobiles si les animations sont réduites.
+const BEACON_TURN=3000;
+function drawBeacons({beacons,sweep:[cx,cy,rx,ry],hull}){
+ const turn=calmWalk.matches?.9:clock/BEACON_TURN*Math.PI*2;
+ c.save();
+ if(hull){c.beginPath();for(const point of hull)c.lineTo(...point);c.closePath();c.clip()}
+ // Salle un peu plus sombre : le balayage ressort.
+ c.fillStyle='rgba(14,2,14,.26)';c.fillRect(0,0,1536,1024);
+ beacons.forEach(([x,y],i)=>{
+  for(const half of [0,Math.PI]){
+   const angle=turn*(i%2?-1:1)+half+i*1.1,near=Math.sin(angle),X=cx+rx*Math.cos(angle),Y=cy+ry*near,size=270+80*near;
+   c.globalCompositeOperation='lighter';
+   // Tache de lumière sur le sol ou le mur, puis faisceau qui part de la lampe.
+   c.save();c.translate(X,Y);c.scale(1,.52);const spot=c.createRadialGradient(0,0,0,0,0,size);spot.addColorStop(0,'rgba(255,64,38,.62)');spot.addColorStop(.45,'rgba(255,42,28,.26)');spot.addColorStop(1,'rgba(255,30,20,0)');c.fillStyle=spot;c.fillRect(-size,-size,2*size,2*size);c.restore();
+   const beam=c.createLinearGradient(x,y,X,Y);beam.addColorStop(0,'rgba(255,100,70,.15)');beam.addColorStop(1,'rgba(255,50,30,0)');
+   const side=Math.atan2(Y-y,X-x)+Math.PI/2,u=Math.cos(side),v=Math.sin(side);c.fillStyle=beam;
+   // Trois cônes emboîtés : bord adouci.
+   for(const open of [.5,.34,.18]){const spread=size*open;c.beginPath();c.moveTo(x+5*u,y-12+5*v);c.lineTo(X+spread*u,Y+spread*v);c.lineTo(X-spread*u,Y-spread*v);c.lineTo(x-5*u,y-12-5*v);c.fill()}
+  }
+  // La lampe : socle, dôme rouge, réflecteur qui tourne ; plus vive quand elle regarde vers nous.
+  const face=Math.abs(Math.sin(turn*(i%2?-1:1)+i*1.1)),glint=Math.cos(turn*(i%2?-1:1)+i*1.1);
+  c.globalCompositeOperation='source-over';c.fillStyle='#1d1218';c.fillRect(x-27,y-5,54,12);c.fillStyle='#4a2a30';c.fillRect(x-23,y-8,46,5);
+  c.fillStyle='#b3121c';c.beginPath();c.ellipse(x,y-8,19,29,0,Math.PI,0);c.fill();
+  c.fillStyle='rgba(255,196,150,'+(.35+.6*face)+')';c.beginPath();c.ellipse(x+glint*10,y-19,4+6*face,11,0,0,7);c.fill();
+  c.globalCompositeOperation='lighter';BattleStage.light(c,x,y-18,70+95*face,'255,74,44',.35+.5*face)
+ });
+ c.restore()
+}
 function drawRoom(w,h){
  const mine=inMine(),art=zoneArt[mine?MineRooms.artOf(zone,!!s.mineAlert):zone],x=corridorX,y=corridorY,scale=w>h?Math.max(w/1536,h/800):Math.max(w/960,h/1024);
  // Keep the floor anchored vertically. Let the actor travel across the frame.
@@ -129,6 +157,7 @@ function drawRoom(w,h){
  explorationGlow(zone);drawPlayer(x,y);
  const front=mine&&MineRooms.ROOMS[zone].front;
  if(front&&art.naturalWidth){c.save();c.beginPath();for(const point of front)c.lineTo(...point);c.closePath();c.clip();Mips.draw(c,art,0,0,art.naturalWidth,art.naturalHeight);c.restore()}
+ if(mine&&art===zoneArt[MineRooms.ROOMS[zone].alertArt])drawBeacons(MineRooms.ROOMS[zone]);
  c.restore()
 }
 // Aurek walks out of the player, stands beside the speaker, then walks back.

@@ -37,7 +37,7 @@ function updateTransition(dt){
  }else if(tr.phase==='fadein'){
   tr.fade=Math.max(0,tr.fade-dt/.32);if(tr.fade<=0)tr.phase='enter'
  }else{
-  const step=ZoneTransitions.advance(zonePosition(),tr.waypoints,(inHouse()?205:inMine()?170:135)*dt,...ZoneTransitions.zoneScale(zone));
+  const step=ZoneTransitions.advance(zonePosition(),tr.waypoints,(inHouse()?205:inMine()?250:135)*dt,...ZoneTransitions.zoneScale(zone));
   setZonePosition(step);faceGround(step.heading);walking=!step.done;
   if(!step.done)return;
   if(tr.phase==='exit'){tr.phase='fadeout';tr.fade=0}

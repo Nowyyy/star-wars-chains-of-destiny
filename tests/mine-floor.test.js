@@ -9,7 +9,7 @@ for(let x=0;x<=1712;x+=20)for(const dx of [-3,0,3]){const [,y]=px(walk(at(x,700)
 assert(px(walk(at(600,700),-3,0))[0]>=239,'camion à gauche');
 assert(px(walk(at(1200,740),3,0))[0]<=1467,'rocher à droite');
 assert(px(walk(at(800,700),0,-.01))[1]>=635,'façade');
-assert(px(walk(at(1300,700),0,-.01))[1]<610,'entrée du tunnel');
+for(let x=1210;x<=1430;x+=20)for(const dx of [-.5,0,.5])assert.equal(walk(at(x,680),dx,-.01).to,'galerie','toute la largeur du tunnel, depuis '+x);
 assert.equal(walk(at(285,700),0,-.01).to,'corridor');
 assert.equal(walk(at(800,700),0,-.01).to,null);assert.equal(walk(at(1300,700),0,-.01).to,'galerie','tunnel vers la galerie');
 const [x,y]=plan('corridor','mine',at(0,0)).enter.at(-1),stay=mineStep(x,y,0,0);
